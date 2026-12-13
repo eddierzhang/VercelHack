@@ -13,7 +13,7 @@ export type Store = {
   kind: "blob" | "workspace";
 };
 
-const hasBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+export const hasBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 
 export function openStore(sandbox: TextSandbox): Store {
   if (!hasBlob()) {

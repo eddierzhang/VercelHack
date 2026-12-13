@@ -30,9 +30,9 @@ Mon 07:00 PT (or "run now" on the Board)  ── eve schedule ──▶ Board th
 | **Vercel Board** | `agent/extensions/board.ts` | `@eve/board`; the agent posts as `radar`. Runs start, get approved and report back here. Uses the deployment's OIDC token, so there's no secret. |
 | **Vercel Sandbox** | `agent/lib/fanout.ts` | One box per competitor fetch, plus one for the chains and one for the brief. Only fetch boxes keep internet access. |
 | **AI Gateway** | `agent/agent.ts` | Routes the agent's model calls: spotting real changes, predictions, the brief's question. |
-| **Vercel Blob** | `agent/lib/store.ts`, `publish_brief.ts` | Private: weekly page snapshots, signals, predictions. Public: published briefs. |
+| **Vercel Blob** | `agent/lib/store.ts`, `publish_brief.ts` | One private store: weekly page snapshots, signals, predictions and published briefs. The web app serves briefs at `/briefs/<runId>`. Without a store, a brief is shown only in the run that built it. |
 | **Factory Droids** | `.factory/droids/`, `.github/workflows/droid-tasks.yml` | Add competitors and chain rules as PRs. Today they start from a GitHub issue labeled `droid:add-competitor` or `droid:add-chain`; starting them from a Board task is next. Needs the `FACTORY_API_KEY` repo secret. |
-| **Web app** | `apps/web/` | Next.js 16 frontend. `vercel.ts` deploys it beside the agent, which serves `/eve/v1/*`. |
+| **Web app** | `apps/web/` | Next.js 16 site that runs the agent from the browser: start a demo or the weekly radar, watch the steps, approve publishing, read the brief, ask follow-ups. `vercel.ts` deploys it beside the agent, which serves `/eve/v1/*`. |
 
 ## Files
 
@@ -45,7 +45,7 @@ agent/
   tools/snapshot_competitors.ts        fan-out: one sandbox per competitor, diff against last week
   tools/run_chains.ts                  records signals/predictions, runs the runway chains
   tools/build_brief.ts                 renders the brief page in a sandbox
-  tools/publish_brief.ts               uploads to Vercel Blob; always needs approval
+  tools/publish_brief.ts               sends the brief to the web app and saves it to Blob; always needs approval
   lib/fanout.ts                        Vercel Sandbox backend + local-process backend
   lib/store.ts                         durable storage: private Blob, or the workspace in dev
   sandbox/workspace/                   seeded into each session's sandbox (/workspace)
@@ -81,6 +81,8 @@ During `npm run dev`, tools run as local processes unless you set `RADAR_BACKEND
 npx eve link
 npx eve deploy
 ```
+
+Open the site and press **Run the demo**. The eve channel in `agent/channels/eve.ts` uses `none()`, so anyone who can open the site can run the agent; replace it with real sign-in before handling private data. For saved briefs and week-over-week comparison, connect a **private** Vercel Blob store to the project.
 
 Then, on the Board, ask the agent: "Watch `radar`. When someone posts 'run now', run this week's Runway Radar." The watch also carries the approval replies for the Monday thread.
 
