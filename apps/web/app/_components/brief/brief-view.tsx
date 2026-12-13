@@ -2,13 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import type { Brief, ChainResult } from "@engine/schemas";
+import type { Brief, Chain, ChainResult } from "@engine/schemas";
 import { CashChart } from "../charts/cash-chart";
 import { AssumedBadge, PublicBadge, SampleBadge, SpeculationBadge } from "../ui/badges";
 import { Section } from "../ui/section";
 import { Term, Trace, type TraceRow } from "../ui/trace";
 import { AssumptionSlider } from "./assumption-slider";
+import { BriefChat } from "./chat";
 import { ChainRow } from "./chain-row";
+import { WhatIfBox } from "./what-if";
 import { PageDiff } from "./diff";
 import {
   changeWord,
@@ -25,6 +27,7 @@ import {
 } from "@/lib/brief-model";
 import { issueUrl, pageHref } from "@/lib/config";
 import * as f from "@/lib/format";
+import { parseWhatIf, serializeWhatIf, type WhatIf } from "@/lib/what-if";
 
 type Props = {
   brief: Brief;
@@ -32,14 +35,19 @@ type Props = {
   status: "published" | "draft";
   /** Where the self-contained HTML version can be downloaded, when there is one. */
   downloadHref?: string;
-  /** Extra panels (what-if, chat) rendered after the brief's own sections. */
-  children?: ReactNode;
+  /** Every chain in the watchlist, for what-if questions about chains this brief did not use. */
+  library: Chain[];
+  /** Whether the reader is signed in: what-if and chat use the team's analyst. */
+  canAsk: boolean;
+  /** The run's session, when the brief is being read from its run. */
+  sessionId?: string;
 };
 
-export function BriefView({ brief, status, downloadHref, children }: Props) {
+export function BriefView({ brief, status, downloadHref, library, canAsk, sessionId }: Props) {
   const params = useSearchParams();
   const [overrides, setOverrides] = useState<Overrides>(() => parseOverrides(params.get("a"), brief.chains));
   const [open, setOpen] = useState<string | null>(() => params.get("open"));
+  const [whatIf, setWhatIf] = useState<WhatIf | null>(() => parseWhatIf(params.get("w"), params.get("q"), library));
   const [copied, setCopied] = useState(false);
 
   // Keep the address bar in step with the view, so a copied link reproduces it.
@@ -57,11 +65,13 @@ export function BriefView({ brief, status, downloadHref, children }: Props) {
       else next.delete("a");
       if (open) next.set("open", open);
       else next.delete("open");
+      if (whatIf) next.set("w", serializeWhatIf(whatIf)), next.set("q", whatIf.question);
+      else next.delete("w"), next.delete("q");
       const query = next.toString();
       window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
     }, 250);
     return () => clearTimeout(timer);
-  }, [overrides, open]);
+  }, [overrides, open, whatIf]);
 
   const results = useMemo(() => rerun(brief, overrides), [brief, overrides]);
   const items = useMemo(() => new Map(itemsOf(brief).map((item) => [item.id, item])), [brief]);
@@ -503,7 +513,8 @@ export function BriefView({ brief, status, downloadHref, children }: Props) {
         )}
       </Section>
 
-      {children}
+      <WhatIfBox brief={brief} library={library} value={whatIf} onChange={setWhatIf} canAsk={canAsk} />
+      <BriefChat brief={brief} sessionId={sessionId} canAsk={canAsk} />
 
       <footer className="border-t border-border pt-3 text-xs text-muted">
         Runway is a month-by-month cash projection from your company numbers. Each chain changes one or two inputs and reruns it.

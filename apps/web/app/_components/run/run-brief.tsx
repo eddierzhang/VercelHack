@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { briefSchema } from "@engine/schemas";
+import { briefSchema, type Chain } from "@engine/schemas";
 import { BriefView } from "../brief/brief-view";
 import { useRun } from "./use-run";
 
 /** The brief a run built, read from the run itself: a draft until approved, and the only copy when nothing is stored. */
-export function RunBrief({ sessionId }: { sessionId: string }) {
+export function RunBrief({ sessionId, library }: { sessionId: string; library: Chain[] }) {
   const { state, loading } = useRun(sessionId);
   const back = (
     <p className="no-print mb-3 text-sm">
@@ -45,6 +45,9 @@ export function RunBrief({ sessionId }: { sessionId: string }) {
       <BriefView
         brief={parsed.data}
         status={published ? "published" : "draft"}
+        library={library}
+        canAsk
+        sessionId={sessionId}
         downloadHref={state.published?.stored && state.runId ? `/briefs/${state.runId}/download` : undefined}
       />
     </>
