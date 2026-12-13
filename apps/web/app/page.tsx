@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { RunControls } from "./_components/active-run";
 import { RunButtons } from "./_components/run-buttons";
+import { StartupForm } from "./_components/startup-form";
 import { SampleBadge } from "./_components/ui/badges";
 import { Term } from "./_components/ui/trace";
 import * as f from "@/lib/format";
@@ -103,6 +104,15 @@ async function HomeBody({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
           <RunButtons primary={latest ? "live" : "sample"} />
         </RunControls>
         <p className="text-sm text-muted">Next run: Monday 07:00 PT.</p>
+      </section>
+
+      <section aria-labelledby="your-startup" className="flex flex-col gap-2">
+        <h2 id="your-startup" className="font-semibold">Run it for your startup</h2>
+        <p className="text-sm text-muted">
+          Give your site, your numbers and the competitors you actually face. The radar reads their pricing pages and recent
+          news, then works out what each one does to your runway.
+        </p>
+        <StartupForm />
       </section>
 
       <section aria-labelledby="recent">

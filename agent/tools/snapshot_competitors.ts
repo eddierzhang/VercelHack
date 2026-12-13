@@ -33,17 +33,17 @@ export default defineTool({
       .array(
         z.object({
           name: z.string(),
-          url: z.string().describe("Homepage."),
+          url: z.string().describe("Homepage; the pricing page's site root when you only have that."),
           pricingUrl: z.string(),
           changelogUrl: z.string().optional(),
           newsQuery: z.string().optional().describe("Defaults to the quoted name."),
-          whyPicked: z.string().describe("One line: same buyer, same core job."),
+          whyPicked: z.string().describe("One line: same buyer, same core job. 'Named by you' when the person listed it."),
         }),
       )
       .min(1)
-      .max(3)
+      .max(5)
       .optional()
-      .describe("One-off run: competitors found for a startup the user named. Replaces competitors.json for this run."),
+      .describe("One-off run: the competitors the person named, or ones you found for them. Replaces competitors.json for this run."),
   }),
   async execute({ demo, competitorIds, competitors: adhoc }, ctx) {
     const sandbox = await ctx.getSandbox();
