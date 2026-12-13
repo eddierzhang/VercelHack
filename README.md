@@ -31,7 +31,7 @@ Mon 07:00 PT (or "run now" on the Board)  ── eve schedule ──▶ Board th
 | **Vercel Sandbox** | `agent/lib/fanout.ts` | One box per competitor fetch, plus one for the chains and one for the brief. Only fetch boxes keep internet access. |
 | **AI Gateway** | `agent/agent.ts` | Routes the agent's model calls: spotting real changes, predictions, the brief's question. |
 | **Vercel Blob** | `agent/lib/store.ts`, `publish_brief.ts` | One private store: weekly page snapshots, signals, predictions and published briefs. The web app serves briefs at `/briefs/<runId>`. Without a store, a brief is shown only in the run that built it. |
-| **Factory Droids** | `.factory/droids/`, `.github/workflows/droid-tasks.yml` | Add competitors and chain rules as PRs. Today they start from a GitHub issue labeled `droid:add-competitor` or `droid:add-chain`; starting them from a Board task is next. Needs the `FACTORY_API_KEY` repo secret. |
+| **Factory Droids** | `.factory/droids/`, `agent/tools/run_droid.ts`, `agent/lib/droid.ts` | A Board task is claimed by the agent, which runs the Droid on a fresh clone in a Vercel Sandbox, runs the repo checks, and opens a PR. See [Droid tasks](#droid-tasks-board--droid--pr). A labeled GitHub issue (`.github/workflows/droid-tasks.yml`) still works as a fallback. |
 | **Web app** | `apps/web/` | Next.js 16 site that runs the agent from the browser: start a demo or the weekly radar, watch the steps, approve publishing, read the brief, ask follow-ups. `vercel.ts` deploys it beside the agent, which serves `/eve/v1/*`. |
 
 ## Files
@@ -108,9 +108,35 @@ Then, on the Board, ask the agent: "Watch `radar`. When someone posts 'run now',
 
 To trigger the schedule without waiting for Monday, run `vercel schedules invoke eve.weekly-radar`. In `eve dev`, use `curl -X POST localhost:2000/eve/v1/dev/schedules/weekly-radar`.
 
+## Droid tasks: Board → Droid → PR
+
+```
+post in #radar-requests ──▶ agent creates a task in #radar-tasks (label add-competitor | add-chain)
+                             │
+                 watch claims│ the ready task
+                             ▼
+                    run_droid │ Vercel Sandbox: clone repo → droid exec → typecheck + check:chains
+                             │                 → push branch → open PR (draft if checks fail)
+                             ▼
+  reply in task thread: PR link, files, check output ──▶ block_task "Review and merge PR #N"
+                             │
+       person replies ──▶ check_pr ──▶ merged: complete_task · closed: fail_task
+```
+
+Setup, once per deployment:
+
+1. Project environment variables: `FACTORY_API_KEY` (Factory), and `GITHUB_TOKEN`, a fine-grained token on this repo with **Contents** and **Pull requests** read/write. Optional: `GITHUB_REPO` (default `eddierzhang/VercelHack`) and `GITHUB_BASE_BRANCH` (default `main`).
+2. Create the Board channels `radar-requests` and `radar-tasks`.
+3. Ask the agent on the Board:
+   - "Watch `radar-requests`. When someone asks to add a competitor or chain rule, create a Droid task as your instructions say."
+   - "Watch `radar-tasks` and claim ready tasks labeled `add-competitor` or `add-chain`. Work each one as your instructions say."
+4. Post in `radar-requests`: "Add competitor tl;dv, pricing https://tldv.io/pricing".
+
+The agent claims only tasks its own project created. To let people create tasks in `radar-tasks` directly, add their principal IDs to the claim watch's `from` list.
+
 ## Change what it watches
 
-- **Competitor:** add an entry to `agent/sandbox/workspace/competitors.json`, or file a task for the `add-competitor` droid.
+- **Competitor:** add an entry to `agent/sandbox/workspace/competitors.json`, or post the request in the Board's `radar-requests` channel and the `add-competitor` Droid opens a PR.
 - **Chain rule:** add an entry to `chains.json` with `params`, `assumptions` (each with a `why`), optional `derive`, `effects` and `steps`. Effect types: `growth`, `newDealPrice`, `churn`, `margin`, `opex`, `price`. Run `npm run check:chains`.
 - **Startup:** edit `profile.json`.
 
@@ -124,5 +150,6 @@ The agent's instructions tell it not to edit these files itself and to point peo
 | `fetch_pages.py` | Fetched a live pricing page and Google News RSS. |
 | `npm run typecheck`, `npm run check:chains` | Pass. |
 | Vercel Sandbox, Blob storage, Board schedule and approval, live model calls | **Not run yet.** These need a linked Vercel project. |
+| Board → Droid → PR (`run_droid`, `check_pr`) | Typechecks and builds; the sandbox script passes `bash -n`. **Not run yet:** needs a deployment with `FACTORY_API_KEY` and `GITHUB_TOKEN`. |
 
 The demo startup and the demo competitor (Scribely) are fictional. Runway figures come from editable assumptions, not forecasts.
