@@ -1,26 +1,43 @@
 {
-  "name": "vercelhack",
-  "version": "0.1.0",
-  "private": true,
+  "name": "runway-radar",
+  "version": "0.0.0",
+  "type": "module",
+  "imports": {
+    "#*": "./agent/*",
+    "#evals/*": "./evals/*"
+  },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "build": "eve build",
+    "deploy": "eve deploy",
+    "dev": "eve dev",
+    "eval": "eve eval",
+    "start": "eve start",
+    "typecheck": "tsc",
+    "dev:web": "next dev apps/web",
+    "dev:all": "vercel dev --local",
+    "build:web": "next build apps/web"
   },
   "dependencies": {
+    "@eve/board": "^0.2.1",
+    "@vercel/blob": "^2.9.0",
+    "@vercel/connect": "2.9.2",
+    "@vercel/sandbox": "^5.3.1",
+    "ai": "^7.0.172",
+    "eve": "^1.11.0",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "26.x",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": "26.x"
   }
 }
