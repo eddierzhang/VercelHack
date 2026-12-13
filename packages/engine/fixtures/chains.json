@@ -1,0 +1,2860 @@
+{
+ "baseline": {
+  "runway": 13.5,
+  "breakevenMonth": 29,
+  "cashShort": 2976669,
+  "cash": [
+   4200000,
+   3890000,
+   3578264,
+   3265114,
+   2950909,
+   2636042,
+   2320951,
+   2006118,
+   1692072,
+   1379395,
+   1068727,
+   760770,
+   456291,
+   156131,
+   -138792,
+   -427472,
+   -708815,
+   -981623,
+   -1244595,
+   -1496309,
+   -1735219,
+   -1959642,
+   -2167747,
+   -2357543,
+   -2526866,
+   -2673365,
+   -2794488,
+   -2887461,
+   -2949276,
+   -2976669,
+   -2966099,
+   -2913724,
+   -2815383,
+   -2666561,
+   -2462369,
+   -2197507
+  ]
+ },
+ "cases": [
+  {
+   "item": {
+    "id": "price_cut",
+    "trigger": "price_cut",
+    "params": {
+     "cut": 0.3
+    }
+   },
+   "result": {
+    "id": "price_cut",
+    "trigger": "price_cut",
+    "chainName": "Competitor cuts price",
+    "label": "Competitor cuts price",
+    "steps": [
+     "Competitor cuts price 30%",
+     "We match 50% of it on new deals \u2192 price per new seat \u221215%",
+     "Monthly growth 8% \u2192 3.5%",
+     "Net burn at month 6 +$27k a month",
+     "Runway 13.5 \u2192 12.3 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 12.3,
+    "runwayDelta": -1.2,
+    "runwayRange": [
+     11.9,
+     12.6
+    ],
+    "breakevenMonth": null,
+    "cashShort": null,
+    "cash": [
+     4200000,
+     3890000,
+     3574916,
+     3254685,
+     2929246,
+     2598534,
+     2262490,
+     1921049,
+     1574152,
+     1221737,
+     863743,
+     500110,
+     130779,
+     -244310,
+     -625214,
+     -1011991,
+     -1404697,
+     -1803387,
+     -2208116,
+     -2618937,
+     -3035901,
+     -3459059,
+     -3888459,
+     -4324149,
+     -4766174,
+     -5214578,
+     -5669401,
+     -6130684,
+     -6598463,
+     -7072771,
+     -7553642,
+     -8041104,
+     -8535183,
+     -9035902,
+     -9543279,
+     -10057331
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.035,
+    "params": {
+     "cut": 0.3
+    },
+    "derived": {
+     "newDealPriceChange": -0.15,
+     "growthHit": -0.03
+    },
+    "assumptions": [
+     {
+      "name": "matchShare",
+      "value": 0.5,
+      "default": 0.5,
+      "why": "We match half the cut on new deals to stay in the running.",
+      "min": 0,
+      "max": 1,
+      "decision": true
+     },
+     {
+      "name": "growthPerTenPctCut",
+      "value": 0.01,
+      "default": 0.01,
+      "why": "Each 10% cut costs us about 1 point of monthly growth.",
+      "min": 0.005,
+      "max": 0.02
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "price_cut-matchShare-0",
+    "trigger": "price_cut",
+    "params": {
+     "cut": 0.3
+    },
+    "overrides": {
+     "matchShare": 0
+    }
+   },
+   "result": {
+    "id": "price_cut-matchShare-0",
+    "trigger": "price_cut",
+    "chainName": "Competitor cuts price",
+    "label": "Competitor cuts price",
+    "steps": [
+     "Competitor cuts price 30%",
+     "We match 0% of it on new deals \u2192 price per new seat \u22120%",
+     "Monthly growth 8% \u2192 5%",
+     "Net burn at month 6 +$18k a month",
+     "Runway 13.5 \u2192 12.6 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 12.6,
+    "runwayDelta": -0.9,
+    "runwayRange": [
+     12.1,
+     13.0
+    ],
+    "breakevenMonth": null,
+    "cashShort": null,
+    "cash": [
+     4200000,
+     3890000,
+     3576032,
+     3258128,
+     2936327,
+     2610674,
+     2281221,
+     1948027,
+     1611160,
+     1270697,
+     926722,
+     579331,
+     228627,
+     -125274,
+     -482244,
+     -842144,
+     -1204824,
+     -1570117,
+     -1937843,
+     -2307809,
+     -2679802,
+     -3053595,
+     -3428941,
+     -3805577,
+     -4183215,
+     -4561551,
+     -4940255,
+     -5318975,
+     -5697333,
+     -6074925,
+     -6451319,
+     -6826054,
+     -7198637,
+     -7568543,
+     -7935212,
+     -8298046
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.05,
+    "params": {
+     "cut": 0.3
+    },
+    "derived": {
+     "newDealPriceChange": -0.0,
+     "growthHit": -0.03
+    },
+    "assumptions": [
+     {
+      "name": "matchShare",
+      "value": 0.0,
+      "default": 0.5,
+      "why": "We match half the cut on new deals to stay in the running.",
+      "min": 0,
+      "max": 1,
+      "decision": true
+     },
+     {
+      "name": "growthPerTenPctCut",
+      "value": 0.01,
+      "default": 0.01,
+      "why": "Each 10% cut costs us about 1 point of monthly growth.",
+      "min": 0.005,
+      "max": 0.02
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "price_cut-matchShare-1",
+    "trigger": "price_cut",
+    "params": {
+     "cut": 0.3
+    },
+    "overrides": {
+     "matchShare": 1
+    }
+   },
+   "result": {
+    "id": "price_cut-matchShare-1",
+    "trigger": "price_cut",
+    "chainName": "Competitor cuts price",
+    "label": "Competitor cuts price",
+    "steps": [
+     "Competitor cuts price 30%",
+     "We match 100% of it on new deals \u2192 price per new seat \u221230%",
+     "Monthly growth 8% \u2192 2%",
+     "Net burn at month 6 +$34k a month",
+     "Runway 13.5 \u2192 12.1 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 12.1,
+    "runwayDelta": -1.4,
+    "runwayRange": [
+     11.7,
+     12.3
+    ],
+    "breakevenMonth": null,
+    "cashShort": null,
+    "cash": [
+     4200000,
+     3890000,
+     3573800,
+     3251276,
+     2922302,
+     2586748,
+     2244483,
+     1895372,
+     1539280,
+     1176065,
+     805586,
+     427698,
+     42252,
+     -350903,
+     -751921,
+     -1160959,
+     -1578178,
+     -2003742,
+     -2437817,
+     -2880573,
+     -3332185,
+     -3792828,
+     -4262685,
+     -4741939,
+     -5230777,
+     -5729393,
+     -6237981,
+     -6756740,
+     -7285875,
+     -7825593,
+     -8376105,
+     -8937627,
+     -9510379,
+     -10094587,
+     -10690478,
+     -11298288
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.02,
+    "params": {
+     "cut": 0.3
+    },
+    "derived": {
+     "newDealPriceChange": -0.3,
+     "growthHit": -0.03
+    },
+    "assumptions": [
+     {
+      "name": "matchShare",
+      "value": 1.0,
+      "default": 0.5,
+      "why": "We match half the cut on new deals to stay in the running.",
+      "min": 0,
+      "max": 1,
+      "decision": true
+     },
+     {
+      "name": "growthPerTenPctCut",
+      "value": 0.01,
+      "default": 0.01,
+      "why": "Each 10% cut costs us about 1 point of monthly growth.",
+      "min": 0.005,
+      "max": 0.02
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "price_cut-growthPerTenPctCut-0.005",
+    "trigger": "price_cut",
+    "params": {
+     "cut": 0.3
+    },
+    "overrides": {
+     "growthPerTenPctCut": 0.005
+    }
+   },
+   "result": {
+    "id": "price_cut-growthPerTenPctCut-0.005",
+    "trigger": "price_cut",
+    "chainName": "Competitor cuts price",
+    "label": "Competitor cuts price",
+    "steps": [
+     "Competitor cuts price 30%",
+     "We match 50% of it on new deals \u2192 price per new seat \u221215%",
+     "Monthly growth 8% \u2192 5%",
+     "Net burn at month 6 +$18k a month",
+     "Runway 13.5 \u2192 12.6 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 12.6,
+    "runwayDelta": -0.9,
+    "runwayRange": [
+     11.9,
+     12.6
+    ],
+    "breakevenMonth": null,
+    "cashShort": null,
+    "cash": [
+     4200000,
+     3890000,
+     3576032,
+     3258128,
+     2936327,
+     2610674,
+     2281221,
+     1948027,
+     1611160,
+     1270697,
+     926722,
+     579331,
+     228627,
+     -125274,
+     -482244,
+     -842144,
+     -1204824,
+     -1570117,
+     -1937843,
+     -2307809,
+     -2679802,
+     -3053595,
+     -3428941,
+     -3805577,
+     -4183215,
+     -4561551,
+     -4940255,
+     -5318975,
+     -5697333,
+     -6074925,
+     -6451319,
+     -6826054,
+     -7198637,
+     -7568543,
+     -7935212,
+     -8298046
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.05,
+    "params": {
+     "cut": 0.3
+    },
+    "derived": {
+     "newDealPriceChange": -0.15,
+     "growthHit": -0.015
+    },
+    "assumptions": [
+     {
+      "name": "matchShare",
+      "value": 0.5,
+      "default": 0.5,
+      "why": "We match half the cut on new deals to stay in the running.",
+      "min": 0,
+      "max": 1,
+      "decision": true
+     },
+     {
+      "name": "growthPerTenPctCut",
+      "value": 0.005,
+      "default": 0.01,
+      "why": "Each 10% cut costs us about 1 point of monthly growth.",
+      "min": 0.005,
+      "max": 0.02
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "price_cut-growthPerTenPctCut-0.02",
+    "trigger": "price_cut",
+    "params": {
+     "cut": 0.3
+    },
+    "overrides": {
+     "growthPerTenPctCut": 0.02
+    }
+   },
+   "result": {
+    "id": "price_cut-growthPerTenPctCut-0.02",
+    "trigger": "price_cut",
+    "chainName": "Competitor cuts price",
+    "label": "Competitor cuts price",
+    "steps": [
+     "Competitor cuts price 30%",
+     "We match 50% of it on new deals \u2192 price per new seat \u221215%",
+     "Monthly growth 8% \u2192 0.5%",
+     "Net burn at month 6 +$41k a month",
+     "Runway 13.5 \u2192 11.9 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 11.9,
+    "runwayDelta": -1.6,
+    "runwayRange": [
+     11.9,
+     12.6
+    ],
+    "breakevenMonth": null,
+    "cashShort": null,
+    "cash": [
+     4200000,
+     3890000,
+     3572684,
+     3247900,
+     2915493,
+     2575306,
+     2227176,
+     1870939,
+     1506428,
+     1133470,
+     751892,
+     361516,
+     -37841,
+     -446365,
+     -864243,
+     -1291670,
+     -1728843,
+     -2175961,
+     -2633230,
+     -3100860,
+     -3579063,
+     -4068057,
+     -4568064,
+     -5079310,
+     -5602026,
+     -6136449,
+     -6682818,
+     -7241379,
+     -7812381,
+     -8396080,
+     -8992736,
+     -9602616,
+     -10225989,
+     -10863132,
+     -11514327,
+     -12179861
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.005,
+    "params": {
+     "cut": 0.3
+    },
+    "derived": {
+     "newDealPriceChange": -0.15,
+     "growthHit": -0.06
+    },
+    "assumptions": [
+     {
+      "name": "matchShare",
+      "value": 0.5,
+      "default": 0.5,
+      "why": "We match half the cut on new deals to stay in the running.",
+      "min": 0,
+      "max": 1,
+      "decision": true
+     },
+     {
+      "name": "growthPerTenPctCut",
+      "value": 0.02,
+      "default": 0.01,
+      "why": "Each 10% cut costs us about 1 point of monthly growth.",
+      "min": 0.005,
+      "max": 0.02
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "feature_launch",
+    "trigger": "feature_launch",
+    "params": {}
+   },
+   "result": {
+    "id": "feature_launch",
+    "trigger": "feature_launch",
+    "chainName": "Competitor launches our core feature",
+    "label": "Competitor launches our core feature",
+    "steps": [
+     "More lost deals: growth \u22122 pts for 6 months",
+     "Churn +1 pt for 6 months",
+     "Monthly growth 8% \u2192 5%",
+     "Net burn at month 6 +$18k a month",
+     "Runway 13.5 \u2192 12.9 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 12.9,
+    "runwayDelta": -0.6,
+    "runwayRange": [
+     12.5,
+     13.1
+    ],
+    "breakevenMonth": 32,
+    "cashShort": 4323104,
+    "cash": [
+     4200000,
+     3890000,
+     3576032,
+     3258128,
+     2936327,
+     2610674,
+     2281221,
+     1948027,
+     1614151,
+     1280059,
+     946263,
+     613326,
+     281870,
+     -47426,
+     -373815,
+     -696479,
+     -1014524,
+     -1326971,
+     -1632752,
+     -1930700,
+     -2219544,
+     -2497894,
+     -2764241,
+     -3016939,
+     -3254196,
+     -3474063,
+     -3674423,
+     -3852973,
+     -4007212,
+     -4134421,
+     -4231653,
+     -4295705,
+     -4323104,
+     -4310082,
+     -4252553,
+     -4146087
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.05,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.02,
+      "default": -0.02,
+      "why": "More lost deals: about 2 points of monthly growth.",
+      "min": -0.04,
+      "max": -0.01
+     },
+     {
+      "name": "churnHit",
+      "value": 0.01,
+      "default": 0.01,
+      "why": "Some customers try the competitor: churn +1 point.",
+      "min": 0,
+      "max": 0.02
+     },
+     {
+      "name": "months",
+      "value": 6.0,
+      "default": 6,
+      "why": "The effect fades after about six months as we respond.",
+      "min": 3,
+      "max": 12
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "feature_launch-growthHit--0.04",
+    "trigger": "feature_launch",
+    "params": {},
+    "overrides": {
+     "growthHit": -0.04
+    }
+   },
+   "result": {
+    "id": "feature_launch-growthHit--0.04",
+    "trigger": "feature_launch",
+    "chainName": "Competitor launches our core feature",
+    "label": "Competitor launches our core feature",
+    "steps": [
+     "More lost deals: growth \u22124 pts for 6 months",
+     "Churn +1 pt for 6 months",
+     "Monthly growth 8% \u2192 3%",
+     "Net burn at month 6 +$29k a month",
+     "Runway 13.5 \u2192 12.5 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 12.5,
+    "runwayDelta": -1.0,
+    "runwayRange": [
+     12.3,
+     13.1
+    ],
+    "breakevenMonth": 34,
+    "cashShort": 5313281,
+    "cash": [
+     4200000,
+     3890000,
+     3574544,
+     3253545,
+     2926916,
+     2594567,
+     2256408,
+     1912349,
+     1566738,
+     1219973,
+     872489,
+     524770,
+     177348,
+     -169190,
+     -514201,
+     -856976,
+     -1196742,
+     -1532647,
+     -1863763,
+     -2189073,
+     -2507466,
+     -2817732,
+     -3118546,
+     -3408469,
+     -3685929,
+     -3949215,
+     -4196468,
+     -4425663,
+     -4634597,
+     -4820878,
+     -4981906,
+     -5114859,
+     -5216671,
+     -5284015,
+     -5313281,
+     -5300555
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.03,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.04,
+      "default": -0.02,
+      "why": "More lost deals: about 2 points of monthly growth.",
+      "min": -0.04,
+      "max": -0.01
+     },
+     {
+      "name": "churnHit",
+      "value": 0.01,
+      "default": 0.01,
+      "why": "Some customers try the competitor: churn +1 point.",
+      "min": 0,
+      "max": 0.02
+     },
+     {
+      "name": "months",
+      "value": 6.0,
+      "default": 6,
+      "why": "The effect fades after about six months as we respond.",
+      "min": 3,
+      "max": 12
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "feature_launch-growthHit--0.01",
+    "trigger": "feature_launch",
+    "params": {},
+    "overrides": {
+     "growthHit": -0.01
+    }
+   },
+   "result": {
+    "id": "feature_launch-growthHit--0.01",
+    "trigger": "feature_launch",
+    "chainName": "Competitor launches our core feature",
+    "label": "Competitor launches our core feature",
+    "steps": [
+     "More lost deals: growth \u22121 pt for 6 months",
+     "Churn +1 pt for 6 months",
+     "Monthly growth 8% \u2192 6%",
+     "Net burn at month 6 +$13k a month",
+     "Runway 13.5 \u2192 13.1 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 13.1,
+    "runwayDelta": -0.4,
+    "runwayRange": [
+     12.5,
+     13.3
+    ],
+    "breakevenMonth": 31,
+    "cashShort": 3856252,
+    "cash": [
+     4200000,
+     3890000,
+     3576776,
+     3260442,
+     2941125,
+     2618967,
+     2294122,
+     1966763,
+     1639189,
+     1311903,
+     985456,
+     660458,
+     337574,
+     17537,
+     -298852,
+     -610716,
+     -917097,
+     -1216948,
+     -1509125,
+     -1792380,
+     -2065355,
+     -2326568,
+     -2574407,
+     -2807115,
+     -3022783,
+     -3219335,
+     -3394514,
+     -3545869,
+     -3670736,
+     -3766225,
+     -3829199,
+     -3856252,
+     -3843692,
+     -3787514,
+     -3683377,
+     -3526575
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.06,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.01,
+      "default": -0.02,
+      "why": "More lost deals: about 2 points of monthly growth.",
+      "min": -0.04,
+      "max": -0.01
+     },
+     {
+      "name": "churnHit",
+      "value": 0.01,
+      "default": 0.01,
+      "why": "Some customers try the competitor: churn +1 point.",
+      "min": 0,
+      "max": 0.02
+     },
+     {
+      "name": "months",
+      "value": 6.0,
+      "default": 6,
+      "why": "The effect fades after about six months as we respond.",
+      "min": 3,
+      "max": 12
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "feature_launch-churnHit-0",
+    "trigger": "feature_launch",
+    "params": {},
+    "overrides": {
+     "churnHit": 0
+    }
+   },
+   "result": {
+    "id": "feature_launch-churnHit-0",
+    "trigger": "feature_launch",
+    "chainName": "Competitor launches our core feature",
+    "label": "Competitor launches our core feature",
+    "steps": [
+     "More lost deals: growth \u22122 pts for 6 months",
+     "Churn +0 pts for 6 months",
+     "Monthly growth 8% \u2192 6%",
+     "Net burn at month 6 +$13k a month",
+     "Runway 13.5 \u2192 13.1 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 13.1,
+    "runwayDelta": -0.4,
+    "runwayRange": [
+     12.7,
+     13.3
+    ],
+    "breakevenMonth": 31,
+    "cashShort": 3856252,
+    "cash": [
+     4200000,
+     3890000,
+     3576776,
+     3260442,
+     2941125,
+     2618967,
+     2294122,
+     1966763,
+     1639189,
+     1311903,
+     985456,
+     660458,
+     337574,
+     17537,
+     -298852,
+     -610716,
+     -917097,
+     -1216948,
+     -1509125,
+     -1792380,
+     -2065355,
+     -2326568,
+     -2574407,
+     -2807115,
+     -3022783,
+     -3219335,
+     -3394514,
+     -3545869,
+     -3670736,
+     -3766225,
+     -3829199,
+     -3856252,
+     -3843692,
+     -3787514,
+     -3683377,
+     -3526575
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.06,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.02,
+      "default": -0.02,
+      "why": "More lost deals: about 2 points of monthly growth.",
+      "min": -0.04,
+      "max": -0.01
+     },
+     {
+      "name": "churnHit",
+      "value": 0.0,
+      "default": 0.01,
+      "why": "Some customers try the competitor: churn +1 point.",
+      "min": 0,
+      "max": 0.02
+     },
+     {
+      "name": "months",
+      "value": 6.0,
+      "default": 6,
+      "why": "The effect fades after about six months as we respond.",
+      "min": 3,
+      "max": 12
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "feature_launch-churnHit-0.02",
+    "trigger": "feature_launch",
+    "params": {},
+    "overrides": {
+     "churnHit": 0.02
+    }
+   },
+   "result": {
+    "id": "feature_launch-churnHit-0.02",
+    "trigger": "feature_launch",
+    "chainName": "Competitor launches our core feature",
+    "label": "Competitor launches our core feature",
+    "steps": [
+     "More lost deals: growth \u22122 pts for 6 months",
+     "Churn +2 pts for 6 months",
+     "Monthly growth 8% \u2192 4%",
+     "Net burn at month 6 +$24k a month",
+     "Runway 13.5 \u2192 12.7 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 12.7,
+    "runwayDelta": -0.8,
+    "runwayRange": [
+     12.4,
+     13.1
+    ],
+    "breakevenMonth": 33,
+    "cashShort": 4808616,
+    "cash": [
+     4200000,
+     3890000,
+     3575288,
+     3255829,
+     2931591,
+     2602541,
+     2268652,
+     1929895,
+     1590011,
+     1249429,
+     908625,
+     568119,
+     228488,
+     -109636,
+     -445559,
+     -778521,
+     -1107687,
+     -1432145,
+     -1750898,
+     -2062856,
+     -2366829,
+     -2661521,
+     -2945516,
+     -3217273,
+     -3475115,
+     -3717214,
+     -3941584,
+     -4146064,
+     -4328308,
+     -4485763,
+     -4615660,
+     -4714990,
+     -4780489,
+     -4808616,
+     -4795528,
+     -4737058
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.04,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.02,
+      "default": -0.02,
+      "why": "More lost deals: about 2 points of monthly growth.",
+      "min": -0.04,
+      "max": -0.01
+     },
+     {
+      "name": "churnHit",
+      "value": 0.02,
+      "default": 0.01,
+      "why": "Some customers try the competitor: churn +1 point.",
+      "min": 0,
+      "max": 0.02
+     },
+     {
+      "name": "months",
+      "value": 6.0,
+      "default": 6,
+      "why": "The effect fades after about six months as we respond.",
+      "min": 3,
+      "max": 12
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "feature_launch-months-3",
+    "trigger": "feature_launch",
+    "params": {},
+    "overrides": {
+     "months": 3
+    }
+   },
+   "result": {
+    "id": "feature_launch-months-3",
+    "trigger": "feature_launch",
+    "chainName": "Competitor launches our core feature",
+    "label": "Competitor launches our core feature",
+    "steps": [
+     "More lost deals: growth \u22122 pts for 3 months",
+     "Churn +1 pt for 3 months",
+     "Monthly growth 8% \u2192 5%",
+     "Net burn at month 6 +$10k a month",
+     "Runway 13.5 \u2192 13.1 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 13.1,
+    "runwayDelta": -0.4,
+    "runwayRange": [
+     12.6,
+     13.3
+    ],
+    "breakevenMonth": 31,
+    "cashShort": 3644835,
+    "cash": [
+     4200000,
+     3890000,
+     3576032,
+     3258128,
+     2936327,
+     2613258,
+     2289308,
+     1964907,
+     1640527,
+     1316691,
+     993970,
+     672996,
+     354458,
+     39115,
+     -272205,
+     -578595,
+     -879063,
+     -1172528,
+     -1457809,
+     -1733616,
+     -1998547,
+     -2251073,
+     -2489529,
+     -2712103,
+     -2916828,
+     -3101561,
+     -3263975,
+     -3401544,
+     -3511522,
+     -3590931,
+     -3636538,
+     -3644835,
+     -3612019,
+     -3533964,
+     -3406201,
+     -3223882
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.05,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.02,
+      "default": -0.02,
+      "why": "More lost deals: about 2 points of monthly growth.",
+      "min": -0.04,
+      "max": -0.01
+     },
+     {
+      "name": "churnHit",
+      "value": 0.01,
+      "default": 0.01,
+      "why": "Some customers try the competitor: churn +1 point.",
+      "min": 0,
+      "max": 0.02
+     },
+     {
+      "name": "months",
+      "value": 3.0,
+      "default": 6,
+      "why": "The effect fades after about six months as we respond.",
+      "min": 3,
+      "max": 12
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "feature_launch-months-12",
+    "trigger": "feature_launch",
+    "params": {},
+    "overrides": {
+     "months": 12
+    }
+   },
+   "result": {
+    "id": "feature_launch-months-12",
+    "trigger": "feature_launch",
+    "chainName": "Competitor launches our core feature",
+    "label": "Competitor launches our core feature",
+    "steps": [
+     "More lost deals: growth \u22122 pts for 12 months",
+     "Churn +1 pt for 12 months",
+     "Monthly growth 8% \u2192 5%",
+     "Net burn at month 6 +$18k a month",
+     "Runway 13.5 \u2192 12.6 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 12.6,
+    "runwayDelta": -0.9,
+    "runwayRange": [
+     12.3,
+     13.1
+    ],
+    "breakevenMonth": 35,
+    "cashShort": 5697586,
+    "cash": [
+     4200000,
+     3890000,
+     3576032,
+     3258128,
+     2936327,
+     2610674,
+     2281221,
+     1948027,
+     1611160,
+     1270697,
+     926722,
+     579331,
+     228627,
+     -125274,
+     -478235,
+     -829598,
+     -1178638,
+     -1524559,
+     -1866493,
+     -2203486,
+     -2534497,
+     -2858389,
+     -3173921,
+     -3479738,
+     -3774363,
+     -4056190,
+     -4323465,
+     -4574283,
+     -4806572,
+     -5018075,
+     -5206344,
+     -5368717,
+     -5502302,
+     -5603961,
+     -5670287,
+     -5697586
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.05,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.02,
+      "default": -0.02,
+      "why": "More lost deals: about 2 points of monthly growth.",
+      "min": -0.04,
+      "max": -0.01
+     },
+     {
+      "name": "churnHit",
+      "value": 0.01,
+      "default": 0.01,
+      "why": "Some customers try the competitor: churn +1 point.",
+      "min": 0,
+      "max": 0.02
+     },
+     {
+      "name": "months",
+      "value": 12.0,
+      "default": 6,
+      "why": "The effect fades after about six months as we respond.",
+      "min": 3,
+      "max": 12
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "funding",
+    "trigger": "funding",
+    "params": {}
+   },
+   "result": {
+    "id": "funding",
+    "trigger": "funding",
+    "chainName": "Competitor raises a large round",
+    "label": "Competitor raises a large round",
+    "steps": [
+     "Competitor spends more on sales",
+     "From month 3 our growth \u22121 pt",
+     "Net burn at month 6 +$3k a month",
+     "Runway 13.5 \u2192 13.3 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 13.3,
+    "runwayDelta": -0.2,
+    "runwayRange": [
+     13.1,
+     13.5
+    ],
+    "breakevenMonth": 34,
+    "cashShort": 4456113,
+    "cash": [
+     4200000,
+     3890000,
+     3578264,
+     3265114,
+     2950909,
+     2635105,
+     2317999,
+     1999917,
+     1681213,
+     1362278,
+     1043537,
+     725453,
+     408533,
+     93326,
+     -219570,
+     -529506,
+     -835776,
+     -1137618,
+     -1434204,
+     -1724638,
+     -2007952,
+     -2283098,
+     -2548944,
+     -2804269,
+     -3047752,
+     -3277971,
+     -3493391,
+     -3692359,
+     -3873091,
+     -4033667,
+     -4172022,
+     -4285930,
+     -4372997,
+     -4430648,
+     -4456113,
+     -4446416
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.08,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.01,
+      "default": -0.01,
+      "why": "They spend more on sales, so deals get tougher.",
+      "min": -0.02,
+      "max": 0
+     },
+     {
+      "name": "startMonth",
+      "value": 3.0,
+      "default": 3,
+      "why": "New sales hires take about a quarter to ramp.",
+      "min": 1,
+      "max": 6
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "funding-growthHit--0.02",
+    "trigger": "funding",
+    "params": {},
+    "overrides": {
+     "growthHit": -0.02
+    }
+   },
+   "result": {
+    "id": "funding-growthHit--0.02",
+    "trigger": "funding",
+    "chainName": "Competitor raises a large round",
+    "label": "Competitor raises a large round",
+    "steps": [
+     "Competitor spends more on sales",
+     "From month 3 our growth \u22122 pts",
+     "Net burn at month 6 +$6k a month",
+     "Runway 13.5 \u2192 13.1 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 13.1,
+    "runwayDelta": -0.4,
+    "runwayRange": [
+     13.0,
+     13.5
+    ],
+    "breakevenMonth": null,
+    "cashShort": null,
+    "cash": [
+     4200000,
+     3890000,
+     3578264,
+     3265114,
+     2950909,
+     2634168,
+     2315066,
+     1993794,
+     1670562,
+     1345598,
+     1019151,
+     691494,
+     362921,
+     33751,
+     -295669,
+     -624963,
+     -953727,
+     -1281522,
+     -1607877,
+     -1932283,
+     -2254193,
+     -2573018,
+     -2888124,
+     -3198831,
+     -3504411,
+     -3804078,
+     -4096994,
+     -4382259,
+     -4658910,
+     -4925914,
+     -5182169,
+     -5426494,
+     -5657627,
+     -5874219,
+     -6074830,
+     -6257921
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.08,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.02,
+      "default": -0.01,
+      "why": "They spend more on sales, so deals get tougher.",
+      "min": -0.02,
+      "max": 0
+     },
+     {
+      "name": "startMonth",
+      "value": 3.0,
+      "default": 3,
+      "why": "New sales hires take about a quarter to ramp.",
+      "min": 1,
+      "max": 6
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "funding-growthHit-0",
+    "trigger": "funding",
+    "params": {},
+    "overrides": {
+     "growthHit": 0
+    }
+   },
+   "result": {
+    "id": "funding-growthHit-0",
+    "trigger": "funding",
+    "chainName": "Competitor raises a large round",
+    "label": "Competitor raises a large round",
+    "steps": [
+     "Competitor spends more on sales",
+     "From month 3 our growth +0 pts",
+     "Net burn at month 6 +$0k a month",
+     "Runway 13.5 \u2192 13.5 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 13.5,
+    "runwayDelta": 0.0,
+    "runwayRange": [
+     13.1,
+     13.5
+    ],
+    "breakevenMonth": 29,
+    "cashShort": 2976669,
+    "cash": [
+     4200000,
+     3890000,
+     3578264,
+     3265114,
+     2950909,
+     2636042,
+     2320951,
+     2006118,
+     1692072,
+     1379395,
+     1068727,
+     760770,
+     456291,
+     156131,
+     -138792,
+     -427472,
+     -708815,
+     -981623,
+     -1244595,
+     -1496309,
+     -1735219,
+     -1959642,
+     -2167747,
+     -2357543,
+     -2526866,
+     -2673365,
+     -2794488,
+     -2887461,
+     -2949276,
+     -2976669,
+     -2966099,
+     -2913724,
+     -2815383,
+     -2666561,
+     -2462369,
+     -2197507
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.08,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": 0.0,
+      "default": -0.01,
+      "why": "They spend more on sales, so deals get tougher.",
+      "min": -0.02,
+      "max": 0
+     },
+     {
+      "name": "startMonth",
+      "value": 3.0,
+      "default": 3,
+      "why": "New sales hires take about a quarter to ramp.",
+      "min": 1,
+      "max": 6
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "funding-startMonth-1",
+    "trigger": "funding",
+    "params": {},
+    "overrides": {
+     "startMonth": 1
+    }
+   },
+   "result": {
+    "id": "funding-startMonth-1",
+    "trigger": "funding",
+    "chainName": "Competitor raises a large round",
+    "label": "Competitor raises a large round",
+    "steps": [
+     "Competitor spends more on sales",
+     "From month 1 our growth \u22121 pt",
+     "Net burn at month 6 +$5k a month",
+     "Runway 13.5 \u2192 13.2 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 13.2,
+    "runwayDelta": -0.3,
+    "runwayRange": [
+     13.0,
+     13.5
+    ],
+    "breakevenMonth": 35,
+    "cashShort": 4637629,
+    "cash": [
+     4200000,
+     3890000,
+     3578264,
+     3264311,
+     2948378,
+     2630725,
+     2311642,
+     1991443,
+     1670475,
+     1349116,
+     1027783,
+     706925,
+     387036,
+     68653,
+     -247641,
+     -561213,
+     -871374,
+     -1177379,
+     -1478420,
+     -1773620,
+     -2062034,
+     -2342637,
+     -2614323,
+     -2875895,
+     -3126063,
+     -3363435,
+     -3586509,
+     -3793666,
+     -3983161,
+     -4153114,
+     -4301501,
+     -4426144,
+     -4524697,
+     -4594638,
+     -4633255,
+     -4637629
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.08,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.01,
+      "default": -0.01,
+      "why": "They spend more on sales, so deals get tougher.",
+      "min": -0.02,
+      "max": 0
+     },
+     {
+      "name": "startMonth",
+      "value": 1.0,
+      "default": 3,
+      "why": "New sales hires take about a quarter to ramp.",
+      "min": 1,
+      "max": 6
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "funding-startMonth-6",
+    "trigger": "funding",
+    "params": {},
+    "overrides": {
+     "startMonth": 6
+    }
+   },
+   "result": {
+    "id": "funding-startMonth-6",
+    "trigger": "funding",
+    "chainName": "Competitor raises a large round",
+    "label": "Competitor raises a large round",
+    "steps": [
+     "Competitor spends more on sales",
+     "From month 6 our growth \u22121 pt",
+     "Net burn at month 6 +$0k a month",
+     "Runway 13.5 \u2192 13.4 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 13.4,
+    "runwayDelta": -0.1,
+    "runwayRange": [
+     13.2,
+     13.5
+    ],
+    "breakevenMonth": 34,
+    "cashShort": 4190952,
+    "cash": [
+     4200000,
+     3890000,
+     3578264,
+     3265114,
+     2950909,
+     2636042,
+     2320951,
+     2006118,
+     1690891,
+     1375676,
+     1060915,
+     747091,
+     434728,
+     124397,
+     -183281,
+     -487634,
+     -787931,
+     -1083381,
+     -1373127,
+     -1656244,
+     -1931727,
+     -2198495,
+     -2455376,
+     -2701108,
+     -2934328,
+     -3153565,
+     -3357234,
+     -3543627,
+     -3710906,
+     -3857087,
+     -3980038,
+     -4077464,
+     -4146896,
+     -4185677,
+     -4190952,
+     -4159652
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.08,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.01,
+      "default": -0.01,
+      "why": "They spend more on sales, so deals get tougher.",
+      "min": -0.02,
+      "max": 0
+     },
+     {
+      "name": "startMonth",
+      "value": 6.0,
+      "default": 3,
+      "why": "New sales hires take about a quarter to ramp.",
+      "min": 1,
+      "max": 6
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "model_price_drop",
+    "trigger": "model_price_drop",
+    "params": {}
+   },
+   "result": {
+    "id": "model_price_drop",
+    "trigger": "model_price_drop",
+    "chainName": "Model prices fall",
+    "label": "Model prices fall",
+    "steps": [
+     "Inference cost +40% \u2192 saving of 11.2% of revenue",
+     "We pass 50% on \u2192 prices \u22125.6%",
+     "Gross margin +9.6 pts",
+     "Net burn at month 6 \u2212$11k a month",
+     "Runway 13.5 \u2192 14.1 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 14.1,
+    "runwayDelta": 0.6,
+    "runwayRange": [
+     13.5,
+     14.7
+    ],
+    "breakevenMonth": 28,
+    "cashShort": 2308599,
+    "cash": [
+     4200000,
+     3896720,
+     3592242,
+     3286930,
+     2981190,
+     2675466,
+     2370249,
+     2066079,
+     1763550,
+     1463312,
+     1166077,
+     872628,
+     583817,
+     300579,
+     23933,
+     -245010,
+     -505035,
+     -754822,
+     -992929,
+     -1217790,
+     -1427698,
+     -1620800,
+     -1795077,
+     -1948340,
+     -2078207,
+     -2182093,
+     -2257194,
+     -2300464,
+     -2308599,
+     -2278018,
+     -2204836,
+     -2084840,
+     -1913468,
+     -1685773,
+     -1396398,
+     -1039538
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.08,
+    "params": {},
+    "derived": {
+     "saving": 0.11200000000000002,
+     "priceChange": -0.05600000000000001,
+     "marginChange": 0.09610169491525422
+    },
+    "assumptions": [
+     {
+      "name": "inferenceCut",
+      "value": 0.4,
+      "default": 0.4,
+      "why": "Provider price cuts lower our inference cost by about 40%.",
+      "min": 0.2,
+      "max": 0.6
+     },
+     {
+      "name": "passThrough",
+      "value": 0.5,
+      "default": 0.5,
+      "why": "Rivals pass half the saving on as price cuts, so we must too.",
+      "min": 0,
+      "max": 1
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "model_price_drop-inferenceCut-0.2",
+    "trigger": "model_price_drop",
+    "params": {},
+    "overrides": {
+     "inferenceCut": 0.2
+    }
+   },
+   "result": {
+    "id": "model_price_drop-inferenceCut-0.2",
+    "trigger": "model_price_drop",
+    "chainName": "Model prices fall",
+    "label": "Model prices fall",
+    "steps": [
+     "Inference cost +20% \u2192 saving of 5.6% of revenue",
+     "We pass 50% on \u2192 prices \u22122.8%",
+     "Gross margin +4.7 pts",
+     "Net burn at month 6 \u2212$5k a month",
+     "Runway 13.5 \u2192 13.8 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 13.8,
+    "runwayDelta": 0.3,
+    "runwayRange": [
+     13.5,
+     14.4
+    ],
+    "breakevenMonth": 28,
+    "cashShort": 2628938,
+    "cash": [
+     4200000,
+     3893360,
+     3585253,
+     3276022,
+     2966049,
+     2655754,
+     2345600,
+     2036099,
+     1727811,
+     1421353,
+     1117402,
+     816699,
+     520054,
+     228355,
+     -57430,
+     -336241,
+     -606925,
+     -868223,
+     -1118762,
+     -1357049,
+     -1581459,
+     -1790221,
+     -1981412,
+     -2152941,
+     -2302536,
+     -2427729,
+     -2525841,
+     -2593962,
+     -2628938,
+     -2627344,
+     -2585467,
+     -2499282,
+     -2364426,
+     -2176167,
+     -1929383,
+     -1618523
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.08,
+    "params": {},
+    "derived": {
+     "saving": 0.05600000000000001,
+     "priceChange": -0.028000000000000004,
+     "marginChange": 0.046666666666666634
+    },
+    "assumptions": [
+     {
+      "name": "inferenceCut",
+      "value": 0.2,
+      "default": 0.4,
+      "why": "Provider price cuts lower our inference cost by about 40%.",
+      "min": 0.2,
+      "max": 0.6
+     },
+     {
+      "name": "passThrough",
+      "value": 0.5,
+      "default": 0.5,
+      "why": "Rivals pass half the saving on as price cuts, so we must too.",
+      "min": 0,
+      "max": 1
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "model_price_drop-inferenceCut-0.6",
+    "trigger": "model_price_drop",
+    "params": {},
+    "overrides": {
+     "inferenceCut": 0.6
+    }
+   },
+   "result": {
+    "id": "model_price_drop-inferenceCut-0.6",
+    "trigger": "model_price_drop",
+    "chainName": "Model prices fall",
+    "label": "Model prices fall",
+    "steps": [
+     "Inference cost +60% \u2192 saving of 16.8% of revenue",
+     "We pass 50% on \u2192 prices \u22128.4%",
+     "Gross margin +14.9 pts",
+     "Net burn at month 6 \u2212$16k a month",
+     "Runway 13.5 \u2192 14.4 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 14.4,
+    "runwayDelta": 0.9,
+    "runwayRange": [
+     13.5,
+     15.6
+    ],
+    "breakevenMonth": 27,
+    "cashShort": 2006965,
+    "cash": [
+     4200000,
+     3900080,
+     3599230,
+     3297838,
+     2996330,
+     2695177,
+     2394898,
+     2096060,
+     1799289,
+     1505270,
+     1214752,
+     928557,
+     647580,
+     372803,
+     105295,
+     -153779,
+     -403146,
+     -641421,
+     -867096,
+     -1078530,
+     -1273938,
+     -1451379,
+     -1608743,
+     -1743738,
+     -1853877,
+     -1936457,
+     -1988547,
+     -2006965,
+     -1988261,
+     -1928693,
+     -1824204,
+     -1670398,
+     -1462511,
+     -1195379,
+     -863412,
+     -460554
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.08,
+    "params": {},
+    "derived": {
+     "saving": 0.168,
+     "priceChange": -0.084,
+     "marginChange": 0.14855895196506552
+    },
+    "assumptions": [
+     {
+      "name": "inferenceCut",
+      "value": 0.6,
+      "default": 0.4,
+      "why": "Provider price cuts lower our inference cost by about 40%.",
+      "min": 0.2,
+      "max": 0.6
+     },
+     {
+      "name": "passThrough",
+      "value": 0.5,
+      "default": 0.5,
+      "why": "Rivals pass half the saving on as price cuts, so we must too.",
+      "min": 0,
+      "max": 1
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "model_price_drop-passThrough-0",
+    "trigger": "model_price_drop",
+    "params": {},
+    "overrides": {
+     "passThrough": 0
+    }
+   },
+   "result": {
+    "id": "model_price_drop-passThrough-0",
+    "trigger": "model_price_drop",
+    "chainName": "Model prices fall",
+    "label": "Model prices fall",
+    "steps": [
+     "Inference cost +40% \u2192 saving of 11.2% of revenue",
+     "We pass 0% on \u2192 prices \u22120%",
+     "Gross margin +11.2 pts",
+     "Net burn at month 6 \u2212$21k a month",
+     "Runway 13.5 \u2192 14.7 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 14.7,
+    "runwayDelta": 1.2,
+    "runwayRange": [
+     13.5,
+     15.6
+    ],
+    "breakevenMonth": 26,
+    "cashShort": 1719900,
+    "cash": [
+     4200000,
+     3903440,
+     3606219,
+     3308746,
+     3011471,
+     2714889,
+     2419546,
+     2126041,
+     1835028,
+     1547228,
+     1263427,
+     984485,
+     711343,
+     445027,
+     186657,
+     -62548,
+     -301256,
+     -528020,
+     -741263,
+     -939271,
+     -1120178,
+     -1281958,
+     -1422408,
+     -1539137,
+     -1629547,
+     -1690821,
+     -1719900,
+     -1713467,
+     -1667922,
+     -1579367,
+     -1443572,
+     -1255956,
+     -1011553,
+     -704985,
+     -330427,
+     118431
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.08,
+    "params": {},
+    "derived": {
+     "saving": 0.11200000000000002,
+     "priceChange": -0.0,
+     "marginChange": 0.11199999999999999
+    },
+    "assumptions": [
+     {
+      "name": "inferenceCut",
+      "value": 0.4,
+      "default": 0.4,
+      "why": "Provider price cuts lower our inference cost by about 40%.",
+      "min": 0.2,
+      "max": 0.6
+     },
+     {
+      "name": "passThrough",
+      "value": 0.0,
+      "default": 0.5,
+      "why": "Rivals pass half the saving on as price cuts, so we must too.",
+      "min": 0,
+      "max": 1
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "model_price_drop-passThrough-1",
+    "trigger": "model_price_drop",
+    "params": {},
+    "overrides": {
+     "passThrough": 1
+    }
+   },
+   "result": {
+    "id": "model_price_drop-passThrough-1",
+    "trigger": "model_price_drop",
+    "chainName": "Model prices fall",
+    "label": "Model prices fall",
+    "steps": [
+     "Inference cost +40% \u2192 saving of 11.2% of revenue",
+     "We pass 100% on \u2192 prices \u221211.2%",
+     "Gross margin +7.8 pts",
+     "Net burn at month 6 +$0k a month",
+     "Runway 13.5 \u2192 13.5 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 13.5,
+    "runwayDelta": 0.0,
+    "runwayRange": [
+     13.5,
+     14.7
+    ],
+    "breakevenMonth": 29,
+    "cashShort": 2976669,
+    "cash": [
+     4200000,
+     3890000,
+     3578264,
+     3265114,
+     2950909,
+     2636042,
+     2320951,
+     2006118,
+     1692072,
+     1379395,
+     1068727,
+     760770,
+     456291,
+     156131,
+     -138792,
+     -427472,
+     -708815,
+     -981623,
+     -1244595,
+     -1496309,
+     -1735219,
+     -1959642,
+     -2167747,
+     -2357543,
+     -2526866,
+     -2673365,
+     -2794488,
+     -2887461,
+     -2949276,
+     -2976669,
+     -2966099,
+     -2913724,
+     -2815383,
+     -2666561,
+     -2462369,
+     -2197507
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.08,
+    "params": {},
+    "derived": {
+     "saving": 0.11200000000000002,
+     "priceChange": -0.11200000000000002,
+     "marginChange": 0.07819819819819818
+    },
+    "assumptions": [
+     {
+      "name": "inferenceCut",
+      "value": 0.4,
+      "default": 0.4,
+      "why": "Provider price cuts lower our inference cost by about 40%.",
+      "min": 0.2,
+      "max": 0.6
+     },
+     {
+      "name": "passThrough",
+      "value": 1.0,
+      "default": 0.5,
+      "why": "Rivals pass half the saving on as price cuts, so we must too.",
+      "min": 0,
+      "max": 1
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "frontier_lab",
+    "trigger": "frontier_lab",
+    "params": {}
+   },
+   "result": {
+    "id": "frontier_lab",
+    "trigger": "frontier_lab",
+    "chainName": "Frontier lab ships the feature",
+    "label": "Frontier lab ships the feature",
+    "steps": [
+     "Demand shock: growth \u22124 pts, churn +2 pts for 6 months",
+     "Monthly growth 8% \u2192 2%",
+     "Net burn at month 6 +$34k a month",
+     "Runway 13.5 \u2192 12.4 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 12.4,
+    "runwayDelta": -1.1,
+    "runwayRange": [
+     11.9,
+     12.8
+    ],
+    "breakevenMonth": 35,
+    "cashShort": 5837613,
+    "cash": [
+     4200000,
+     3890000,
+     3573800,
+     3251276,
+     2922302,
+     2586748,
+     2244483,
+     1895372,
+     1544307,
+     1191649,
+     837803,
+     483212,
+     128369,
+     -226185,
+     -579852,
+     -931977,
+     -1281839,
+     -1628649,
+     -1971542,
+     -2309571,
+     -2641702,
+     -2966803,
+     -3283640,
+     -3590867,
+     -3887015,
+     -4170486,
+     -4439538,
+     -4692275,
+     -4926635,
+     -5140376,
+     -5331061,
+     -5496043,
+     -5632447,
+     -5737150,
+     -5806764,
+     -5837613
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.02,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.04,
+      "default": -0.04,
+      "why": "Demand shock: buyers wait to see if the free version is enough.",
+      "min": -0.08,
+      "max": -0.02
+     },
+     {
+      "name": "churnHit",
+      "value": 0.02,
+      "default": 0.02,
+      "why": "Some customers switch to the bundled feature.",
+      "min": 0.01,
+      "max": 0.04
+     },
+     {
+      "name": "months",
+      "value": 6.0,
+      "default": 6,
+      "why": "Assume the shock lasts two quarters.",
+      "min": 3,
+      "max": 12
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "frontier_lab-growthHit--0.08",
+    "trigger": "frontier_lab",
+    "params": {},
+    "overrides": {
+     "growthHit": -0.08
+    }
+   },
+   "result": {
+    "id": "frontier_lab-growthHit--0.08",
+    "trigger": "frontier_lab",
+    "chainName": "Frontier lab ships the feature",
+    "label": "Frontier lab ships the feature",
+    "steps": [
+     "Demand shock: growth \u22128 pts, churn +2 pts for 6 months",
+     "Monthly growth 8% \u2192 -2%",
+     "Net burn at month 6 +$52k a month",
+     "Runway 13.5 \u2192 11.9 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 11.9,
+    "runwayDelta": -1.6,
+    "runwayRange": [
+     11.6,
+     12.7
+    ],
+    "breakevenMonth": null,
+    "cashShort": null,
+    "cash": [
+     4200000,
+     3890000,
+     3570824,
+     3242348,
+     2904444,
+     2556982,
+     2199825,
+     1832834,
+     1462459,
+     1088947,
+     712576,
+     333660,
+     -47454,
+     -430381,
+     -814691,
+     -1199910,
+     -1585514,
+     -1970925,
+     -2355507,
+     -2738561,
+     -3119318,
+     -3496935,
+     -3870490,
+     -4238972,
+     -4601277,
+     -4956196,
+     -5302411,
+     -5638485,
+     -5962849,
+     -6273794,
+     -6569460,
+     -6847821,
+     -7106674,
+     -7343623,
+     -7556062,
+     -7741162
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": -0.02,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.08,
+      "default": -0.04,
+      "why": "Demand shock: buyers wait to see if the free version is enough.",
+      "min": -0.08,
+      "max": -0.02
+     },
+     {
+      "name": "churnHit",
+      "value": 0.02,
+      "default": 0.02,
+      "why": "Some customers switch to the bundled feature.",
+      "min": 0.01,
+      "max": 0.04
+     },
+     {
+      "name": "months",
+      "value": 6.0,
+      "default": 6,
+      "why": "Assume the shock lasts two quarters.",
+      "min": 3,
+      "max": 12
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "frontier_lab-growthHit--0.02",
+    "trigger": "frontier_lab",
+    "params": {},
+    "overrides": {
+     "growthHit": -0.02
+    }
+   },
+   "result": {
+    "id": "frontier_lab-growthHit--0.02",
+    "trigger": "frontier_lab",
+    "chainName": "Frontier lab ships the feature",
+    "label": "Frontier lab ships the feature",
+    "steps": [
+     "Demand shock: growth \u22122 pts, churn +2 pts for 6 months",
+     "Monthly growth 8% \u2192 4%",
+     "Net burn at month 6 +$24k a month",
+     "Runway 13.5 \u2192 12.7 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 12.7,
+    "runwayDelta": -0.8,
+    "runwayRange": [
+     11.9,
+     13.0
+    ],
+    "breakevenMonth": 33,
+    "cashShort": 4808616,
+    "cash": [
+     4200000,
+     3890000,
+     3575288,
+     3255829,
+     2931591,
+     2602541,
+     2268652,
+     1929895,
+     1590011,
+     1249429,
+     908625,
+     568119,
+     228488,
+     -109636,
+     -445559,
+     -778521,
+     -1107687,
+     -1432145,
+     -1750898,
+     -2062856,
+     -2366829,
+     -2661521,
+     -2945516,
+     -3217273,
+     -3475115,
+     -3717214,
+     -3941584,
+     -4146064,
+     -4328308,
+     -4485763,
+     -4615660,
+     -4714990,
+     -4780489,
+     -4808616,
+     -4795528,
+     -4737058
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.04,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.02,
+      "default": -0.04,
+      "why": "Demand shock: buyers wait to see if the free version is enough.",
+      "min": -0.08,
+      "max": -0.02
+     },
+     {
+      "name": "churnHit",
+      "value": 0.02,
+      "default": 0.02,
+      "why": "Some customers switch to the bundled feature.",
+      "min": 0.01,
+      "max": 0.04
+     },
+     {
+      "name": "months",
+      "value": 6.0,
+      "default": 6,
+      "why": "Assume the shock lasts two quarters.",
+      "min": 3,
+      "max": 12
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "frontier_lab-churnHit-0.01",
+    "trigger": "frontier_lab",
+    "params": {},
+    "overrides": {
+     "churnHit": 0.01
+    }
+   },
+   "result": {
+    "id": "frontier_lab-churnHit-0.01",
+    "trigger": "frontier_lab",
+    "chainName": "Frontier lab ships the feature",
+    "label": "Frontier lab ships the feature",
+    "steps": [
+     "Demand shock: growth \u22124 pts, churn +1 pt for 6 months",
+     "Monthly growth 8% \u2192 3%",
+     "Net burn at month 6 +$29k a month",
+     "Runway 13.5 \u2192 12.5 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 12.5,
+    "runwayDelta": -1.0,
+    "runwayRange": [
+     12.0,
+     12.9
+    ],
+    "breakevenMonth": 34,
+    "cashShort": 5313281,
+    "cash": [
+     4200000,
+     3890000,
+     3574544,
+     3253545,
+     2926916,
+     2594567,
+     2256408,
+     1912349,
+     1566738,
+     1219973,
+     872489,
+     524770,
+     177348,
+     -169190,
+     -514201,
+     -856976,
+     -1196742,
+     -1532647,
+     -1863763,
+     -2189073,
+     -2507466,
+     -2817732,
+     -3118546,
+     -3408469,
+     -3685929,
+     -3949215,
+     -4196468,
+     -4425663,
+     -4634597,
+     -4820878,
+     -4981906,
+     -5114859,
+     -5216671,
+     -5284015,
+     -5313281,
+     -5300555
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.03,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.04,
+      "default": -0.04,
+      "why": "Demand shock: buyers wait to see if the free version is enough.",
+      "min": -0.08,
+      "max": -0.02
+     },
+     {
+      "name": "churnHit",
+      "value": 0.01,
+      "default": 0.02,
+      "why": "Some customers switch to the bundled feature.",
+      "min": 0.01,
+      "max": 0.04
+     },
+     {
+      "name": "months",
+      "value": 6.0,
+      "default": 6,
+      "why": "Assume the shock lasts two quarters.",
+      "min": 3,
+      "max": 12
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "frontier_lab-churnHit-0.04",
+    "trigger": "frontier_lab",
+    "params": {},
+    "overrides": {
+     "churnHit": 0.04
+    }
+   },
+   "result": {
+    "id": "frontier_lab-churnHit-0.04",
+    "trigger": "frontier_lab",
+    "chainName": "Frontier lab ships the feature",
+    "label": "Frontier lab ships the feature",
+    "steps": [
+     "Demand shock: growth \u22124 pts, churn +4 pts for 6 months",
+     "Monthly growth 8% \u2192 0%",
+     "Net burn at month 6 +$44k a month",
+     "Runway 13.5 \u2192 12.1 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 12.1,
+    "runwayDelta": -1.4,
+    "runwayRange": [
+     11.7,
+     12.6
+    ],
+    "breakevenMonth": null,
+    "cashShort": null,
+    "cash": [
+     4200000,
+     3890000,
+     3572312,
+     3246782,
+     2913254,
+     2571567,
+     2221558,
+     1863061,
+     1501859,
+     1138253,
+     772582,
+     405221,
+     36586,
+     -332863,
+     -702617,
+     -1072115,
+     -1440741,
+     -1807816,
+     -2172595,
+     -2534261,
+     -2891919,
+     -3244590,
+     -3591203,
+     -3930587,
+     -4261466,
+     -4582445,
+     -4892006,
+     -5188493,
+     -5470103,
+     -5734874,
+     -5980672,
+     -6205175,
+     -6405862,
+     -6579990,
+     -6724584,
+     -6836412
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.0,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.04,
+      "default": -0.04,
+      "why": "Demand shock: buyers wait to see if the free version is enough.",
+      "min": -0.08,
+      "max": -0.02
+     },
+     {
+      "name": "churnHit",
+      "value": 0.04,
+      "default": 0.02,
+      "why": "Some customers switch to the bundled feature.",
+      "min": 0.01,
+      "max": 0.04
+     },
+     {
+      "name": "months",
+      "value": 6.0,
+      "default": 6,
+      "why": "Assume the shock lasts two quarters.",
+      "min": 3,
+      "max": 12
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "frontier_lab-months-3",
+    "trigger": "frontier_lab",
+    "params": {},
+    "overrides": {
+     "months": 3
+    }
+   },
+   "result": {
+    "id": "frontier_lab-months-3",
+    "trigger": "frontier_lab",
+    "chainName": "Frontier lab ships the feature",
+    "label": "Frontier lab ships the feature",
+    "steps": [
+     "Demand shock: growth \u22124 pts, churn +2 pts for 3 months",
+     "Monthly growth 8% \u2192 2%",
+     "Net burn at month 6 +$19k a month",
+     "Runway 13.5 \u2192 12.8 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 12.8,
+    "runwayDelta": -0.7,
+    "runwayRange": [
+     12.1,
+     13.0
+    ],
+    "breakevenMonth": 32,
+    "cashShort": 4364663,
+    "cash": [
+     4200000,
+     3890000,
+     3573800,
+     3251276,
+     2922302,
+     2591485,
+     2259168,
+     1925730,
+     1591591,
+     1257215,
+     923111,
+     589843,
+     258028,
+     -71655,
+     -398462,
+     -721578,
+     -1040111,
+     -1353085,
+     -1659435,
+     -1957997,
+     -2247504,
+     -2526571,
+     -2793692,
+     -3047226,
+     -3285385,
+     -3506228,
+     -3707641,
+     -3887328,
+     -4042794,
+     -4171330,
+     -4269994,
+     -4335593,
+     -4364663,
+     -4353445,
+     -4297865,
+     -4193505
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.02,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.04,
+      "default": -0.04,
+      "why": "Demand shock: buyers wait to see if the free version is enough.",
+      "min": -0.08,
+      "max": -0.02
+     },
+     {
+      "name": "churnHit",
+      "value": 0.02,
+      "default": 0.02,
+      "why": "Some customers switch to the bundled feature.",
+      "min": 0.01,
+      "max": 0.04
+     },
+     {
+      "name": "months",
+      "value": 3.0,
+      "default": 6,
+      "why": "Assume the shock lasts two quarters.",
+      "min": 3,
+      "max": 12
+     }
+    ]
+   }
+  },
+  {
+   "item": {
+    "id": "frontier_lab-months-12",
+    "trigger": "frontier_lab",
+    "params": {},
+    "overrides": {
+     "months": 12
+    }
+   },
+   "result": {
+    "id": "frontier_lab-months-12",
+    "trigger": "frontier_lab",
+    "chainName": "Frontier lab ships the feature",
+    "label": "Frontier lab ships the feature",
+    "steps": [
+     "Demand shock: growth \u22124 pts, churn +2 pts for 12 months",
+     "Monthly growth 8% \u2192 2%",
+     "Net burn at month 6 +$34k a month",
+     "Runway 13.5 \u2192 12.1 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 12.1,
+    "runwayDelta": -1.4,
+    "runwayRange": [
+     11.6,
+     12.8
+    ],
+    "breakevenMonth": null,
+    "cashShort": null,
+    "cash": [
+     4200000,
+     3890000,
+     3573800,
+     3251276,
+     2922302,
+     2586748,
+     2244483,
+     1895372,
+     1539280,
+     1176065,
+     805586,
+     427698,
+     42252,
+     -350903,
+     -746259,
+     -1143409,
+     -1541898,
+     -1941225,
+     -2340836,
+     -2740121,
+     -3138407,
+     -3534957,
+     -3928958,
+     -4319523,
+     -4705676,
+     -5086352,
+     -5460385,
+     -5826501,
+     -6183312,
+     -6529299,
+     -6862810,
+     -7182045,
+     -7485040,
+     -7769663,
+     -8033590,
+     -8274297
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.02,
+    "params": {},
+    "derived": {},
+    "assumptions": [
+     {
+      "name": "growthHit",
+      "value": -0.04,
+      "default": -0.04,
+      "why": "Demand shock: buyers wait to see if the free version is enough.",
+      "min": -0.08,
+      "max": -0.02
+     },
+     {
+      "name": "churnHit",
+      "value": 0.02,
+      "default": 0.02,
+      "why": "Some customers switch to the bundled feature.",
+      "min": 0.01,
+      "max": 0.04
+     },
+     {
+      "name": "months",
+      "value": 12.0,
+      "default": 6,
+      "why": "Assume the shock lasts two quarters.",
+      "min": 3,
+      "max": 12
+     }
+    ]
+   }
+  }
+ ]
+}
