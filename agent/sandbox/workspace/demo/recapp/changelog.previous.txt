@@ -1,0 +1,2 @@
+Recapp changelog (DEMO FIXTURE)
+Nov 20: Dark mode.

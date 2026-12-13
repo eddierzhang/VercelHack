@@ -105,6 +105,8 @@ Then, on the Board, ask the agent: "Watch `radar`. When someone posts 'run now',
 | `RADAR_BOARD_CHANNEL` | Board channel for the Monday thread. Default `radar`. |
 | `BLOB_READ_WRITE_TOKEN` | Set automatically when you connect a Vercel Blob store. |
 | `RADAR_BACKEND` | `vercel` or `local`, to force a sandbox backend. |
+| `GITHUB_TOKEN`, `FACTORY_API_KEY` | Droid runs: push branches and open PRs. See [Droid tasks](#droid-tasks-board--droid--pr). |
+| `DROID_FROM_WEB` | `on` lets the `/droids` dashboard start Droids. Off by default, because the site is public. |
 
 To trigger the schedule without waiting for Monday, run `vercel schedules invoke eve.weekly-radar`. In `eve dev`, use `curl -X POST localhost:2000/eve/v1/dev/schedules/weekly-radar`.
 
@@ -122,6 +124,8 @@ post in #radar-requests ──▶ agent creates a task in #radar-tasks (label ad
                              │
        person replies ──▶ check_pr ──▶ merged: complete_task · closed: fail_task
 ```
+
+The site's `/droids` page shows every Droid PR (status, checks, where it came from) and, with `DROID_FROM_WEB=on`, starts a Droid with each step shown live: clone, install, Droid, checks, push, PR.
 
 Setup, once per deployment:
 
@@ -152,4 +156,4 @@ The agent's instructions tell it not to edit these files itself and to point peo
 | Vercel Sandbox, Blob storage, Board schedule and approval, live model calls | **Not run yet.** These need a linked Vercel project. |
 | Board → Droid → PR (`run_droid`, `check_pr`) | Typechecks and builds; the sandbox script passes `bash -n`. **Not run yet:** needs a deployment with `FACTORY_API_KEY` and `GITHUB_TOKEN`. |
 
-The demo startup and the demo competitor (Scribely) are fictional. Runway figures come from editable assumptions, not forecasts.
+The demo startup (Notewell) and the demo competitors (Scribely, Minutely, Recapp) are fictional. Runway figures come from editable assumptions, not forecasts.

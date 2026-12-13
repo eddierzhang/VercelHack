@@ -6,7 +6,7 @@
       "type": "price",
       "change": "Pro plan cut from $20 to $14 per seat a month (−30%)",
       "date": "2026-12-13",
-      "sourceUrl": "demo/current.txt",
+      "sourceUrl": "demo/scribely/pricing.txt",
       "source": "public",
       "trigger": "price_cut",
       "params": { "cut": 0.3 }
@@ -16,10 +16,21 @@
       "competitor": "Scribely (demo)",
       "type": "launch",
       "change": "Launched action-item sync to Asana and Linear (beta)",
-      "date": "2026-12-13",
-      "sourceUrl": "demo/current.txt",
+      "date": "2026-12-10",
+      "sourceUrl": "demo/scribely/changelog.txt",
       "source": "public",
       "trigger": "feature_launch",
+      "params": {}
+    },
+    {
+      "id": "minutely-series-b",
+      "competitor": "Minutely (demo)",
+      "type": "funding",
+      "change": "Raised a $40M Series B to expand its North American sales team",
+      "date": "2026-12-09",
+      "sourceUrl": "demo/minutely/news.txt",
+      "source": "public",
+      "trigger": "funding",
       "params": {}
     }
   ],
@@ -31,13 +42,27 @@
       "confidence": "low",
       "confidenceWhy": "A price cut plus a new integration in the same week suggests a push for seats, but there is no direct sign.",
       "evidence": [
-        { "text": "Pro price cut", "url": "demo/current.txt" },
-        { "text": "Action-item sync beta", "url": "demo/current.txt" }
+        { "text": "Pro price cut", "url": "demo/scribely/pricing.txt" },
+        { "text": "Action-item sync beta", "url": "demo/scribely/changelog.txt" }
       ],
       "whatWouldChangeMind": "A changelog entry moving sync out of beta, or a Free plan page that mentions integrations.",
       "trigger": "price_cut",
       "params": { "cut": 0.5 }
+    },
+    {
+      "id": "minutely-team-discount",
+      "competitor": "Minutely (demo)",
+      "prediction": "May discount its Team plan to win mid-market deals",
+      "confidence": "medium",
+      "confidenceWhy": "A new sales team funded by a fresh round usually leads with discounts in its first quarters.",
+      "evidence": [
+        { "text": "$40M Series B for sales expansion", "url": "demo/minutely/news.txt" },
+        { "text": "Team plan at $24, above Scribely's new Pro price", "url": "demo/minutely/pricing.txt" }
+      ],
+      "whatWouldChangeMind": "Sales-led annual discounts showing up on the pricing page, or none after two months.",
+      "trigger": "price_cut",
+      "params": { "cut": 0.2 }
     }
   ],
-  "question": "Do we match Scribely on price, or hold and compete on accuracy?"
+  "question": "Do we answer Scribely's price cut, or hold price and compete on accuracy while Minutely ramps its sales team?"
 }

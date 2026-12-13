@@ -1,0 +1,4 @@
+Scribely changelog (DEMO FIXTURE)
+Dec 10: Action items now sync to Asana and Linear (beta).
+Nov 28: Faster transcript search.
+Nov 14: Speaker labels in exports.

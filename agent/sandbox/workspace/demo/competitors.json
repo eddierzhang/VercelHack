@@ -1,0 +1,8 @@
+{
+  "note": "Recorded fixture for demos. All three competitors are fictional.",
+  "competitors": [
+    { "id": "scribely", "name": "Scribely (demo)", "pages": ["pricing", "changelog"] },
+    { "id": "minutely", "name": "Minutely (demo)", "pages": ["pricing", "news"] },
+    { "id": "recapp", "name": "Recapp (demo)", "pages": ["pricing", "changelog"] }
+  ]
+}

@@ -55,7 +55,8 @@ def main():
 
     brief = {
         "meta": {"runDate": dt.date.today().isoformat(), "startup": profile["name"],
-                 "competitors": sorted({x["competitor"] for x in run["signals"]}), "demo": True},
+                 "competitors": [c["name"] for c in json.loads((WS / "demo" / "competitors.json").read_text())["competitors"]],
+                 "demo": True},
         "profile": profile if sources else None,
         "profileSources": sources,
         "baselineRunway": engine["baselineRunway"],

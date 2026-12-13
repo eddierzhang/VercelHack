@@ -1,0 +1,3 @@
+Scribely changelog (DEMO FIXTURE)
+Nov 28: Faster transcript search.
+Nov 14: Speaker labels in exports.

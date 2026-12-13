@@ -133,7 +133,7 @@ function RadarSession({ saved, onReset }: { saved: Saved; onReset: () => void })
 
       {!started && (
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          The demo uses a recorded change from a fictional competitor and takes a minute or two. The
+          The demo uses recorded changes from three fictional competitors and takes a minute or two. The
           weekly radar fetches the live pages of the competitors in{" "}
           <code className="font-mono">competitors.json</code>.{" "}
           <a className="underline underline-offset-4" href="/brief.html">

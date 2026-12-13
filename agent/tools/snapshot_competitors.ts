@@ -21,8 +21,8 @@ export default defineTool({
     "Start this week's run: fetch each competitor's pricing page, changelog and recent news, one isolated sandbox " +
     "per competitor, and compare each page with last week's saved copy. Returns a run id and, for every page whose " +
     "text changed, the previous and current text so you can judge whether anything material changed. Also returns " +
-    "open predictions from earlier weeks. Pass demo: true to use the recorded fixture of a fictional competitor, " +
-    "which always contains a change. Pass competitors for a one-off run against competitors you found yourself: " +
+    "open predictions from earlier weeks. Pass demo: true to use the recorded fixture of three fictional competitors, " +
+    "which always contains changes. Pass competitors for a one-off run against competitors you found yourself: " +
     "their current pages are returned as a first look, and nothing is saved to the weekly history.",
   inputSchema: z.object({
     demo: z.boolean().default(false).describe("Use the recorded demo fixture instead of live pages."),
@@ -51,24 +51,32 @@ export default defineTool({
     const previousPredictions = await readJson<unknown[]>(store, "predictions.json", []);
 
     if (demo) {
-      const [before, after] = await Promise.all([
-        readRequired(sandbox, "demo/previous.txt"),
-        readRequired(sandbox, "demo/current.txt"),
-      ]);
-      const meta = { runId, runDate: today, demo: true, competitors: ["Scribely (demo)"] };
-      await sandbox.writeTextFile({ path: `${runDir(runId)}/snapshot.json`, content: JSON.stringify(meta) });
-      return {
-        runId,
-        demo: true,
-        competitors: [
-          {
-            id: "scribely",
-            name: "Scribely (demo)",
-            pages: [{ kind: "pricing", url: "demo/current.txt", changed: true, previousText: before, currentText: after }],
-          },
-        ],
-        previousPredictions,
+      // Recorded fixture: three fictional competitors, one page pair per kind.
+      // The web app serves each current page at /demo/<id>/<kind>.txt for source links.
+      const fixture = JSON.parse(await readRequired(sandbox, "demo/competitors.json")) as {
+        competitors: { id: string; name: string; pages: string[] }[];
       };
+      const competitors = await Promise.all(
+        fixture.competitors.map(async (c) => ({
+          id: c.id,
+          name: c.name,
+          pages: await Promise.all(
+            c.pages.map(async (kind) => {
+              const [before, after] = await Promise.all([
+                readRequired(sandbox, `demo/${c.id}/${kind}.previous.txt`),
+                readRequired(sandbox, `demo/${c.id}/${kind}.current.txt`),
+              ]);
+              const url = `demo/${c.id}/${kind}.txt`;
+              return before === after
+                ? { kind, url, changed: false, since: "last week" }
+                : { kind, url, changed: true, since: "last week", previousText: before, currentText: after };
+            }),
+          ),
+        })),
+      );
+      const meta = { runId, runDate: today, demo: true, competitors: competitors.map((c) => c.name) };
+      await sandbox.writeTextFile({ path: `${runDir(runId)}/snapshot.json`, content: JSON.stringify(meta) });
+      return { runId, demo: true, competitors, previousPredictions };
     }
 
     const all = JSON.parse(await readRequired(sandbox, "competitors.json")).competitors as Competitor[];

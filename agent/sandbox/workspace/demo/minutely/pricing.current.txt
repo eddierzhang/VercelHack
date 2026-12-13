@@ -1,0 +1,3 @@
+Minutely pricing (DEMO FIXTURE: fictional competitor)
+Starter: $12 per seat per month.
+Team: $24 per seat per month. Shared workspaces, integrations.

@@ -154,7 +154,7 @@ def build(data):
         for chain, a in assumptions
     )
 
-    demo = "<div class='demo'>Demo run: signals come from a recorded fixture of a fictional competitor.</div>" if meta.get("demo") else ""
+    demo = "<div class='demo'>Demo run: signals come from a recorded fixture of three fictional competitors.</div>" if meta.get("demo") else ""
     if meta.get("adhoc"):
         demo = ("<div class='demo'>First look at these competitors: changes come from the last 14 days of news, "
                 "not a week-over-week comparison.</div>")
