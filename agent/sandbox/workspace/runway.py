@@ -115,7 +115,7 @@ def build_effects(chain, names):
 
 def fmt(value, spec):
     if spec == "pct":
-        return f"{value * 100:.1f}%".replace(".0%", "%")
+        return f"{value * 100:.1f}%".replace(".0%", "%").replace("-", "−")
     if spec == "+pct":
         return f"{value * 100:+.1f}%".replace(".0%", "%").replace("-", "−")
     if spec == "pts":

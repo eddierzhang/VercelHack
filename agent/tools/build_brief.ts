@@ -19,8 +19,12 @@ export default defineTool({
       .array(z.object({ id: z.string(), status: z.enum(["came true", "missed", "open"]) }))
       .default([])
       .describe("Status of each earlier prediction, by id."),
+    competitorPrices: z
+      .record(z.string(), z.string())
+      .default({})
+      .describe("One-off runs: each competitor's current main price as read from its page, by name, e.g. { Otter: '$16.99/seat/mo (Pro)' }."),
   }),
-  async execute({ runId, question, scorecard }, ctx) {
+  async execute({ runId, question, scorecard, competitorPrices: prices }, ctx) {
     const sandbox = await ctx.getSandbox();
     const dir = runDir(runId);
     const [builder, analysisText] = await Promise.all([
@@ -41,16 +45,25 @@ export default defineTool({
       madeOn: analysis.meta.runDate,
       status: "open",
     }));
-    if (!analysis.meta.demo) await store.write("predictions.json", JSON.stringify([...updated, ...fresh]));
+    const keepHistory = !analysis.meta.demo && !analysis.meta.adhoc;
+    if (keepHistory) await store.write("predictions.json", JSON.stringify([...updated, ...fresh]));
 
     const brief = {
-      meta: { runDate: analysis.meta.runDate, startup: JSON.parse(await readRequired(sandbox, "profile.json")).name,
-              competitors: analysis.meta.competitors, demo: analysis.meta.demo },
+      meta: {
+        runDate: analysis.meta.runDate,
+        startup: analysis.profile?.name ?? JSON.parse(await readRequired(sandbox, "profile.json")).name,
+        competitors: analysis.meta.competitors,
+        demo: analysis.meta.demo,
+        adhoc: Boolean(analysis.meta.adhoc),
+      },
+      profile: analysis.profile,
+      profileSources: analysis.profileSources,
+      found: (analysis.meta.found ?? []).map((f: { name: string }) => ({ ...f, currentPrice: prices[f.name] ?? "" })),
       baselineRunway: analysis.baselineRunway,
       signals: analysis.signals,
       predictions: analysis.predictions,
       results: analysis.results,
-      scorecard: updated,
+      scorecard: keepHistory ? updated : [],
       question,
     };
     const [built] = await runJobs([
@@ -65,6 +78,6 @@ export default defineTool({
       },
     ]);
     await sandbox.writeTextFile({ path: `${dir}/brief.html`, content: built!.output });
-    return { runId, briefPath: `${dir}/brief.html`, bytes: built!.output.length, predictionsSaved: analysis.meta.demo ? 0 : fresh.length };
+    return { runId, briefPath: `${dir}/brief.html`, bytes: built!.output.length, predictionsSaved: keepHistory ? fresh.length : 0 };
   },
 });

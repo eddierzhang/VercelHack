@@ -32,11 +32,13 @@ a { color:#1f4fa3; }
 <div class="meta">Notewell · baseline runway 13.5 months · watching Scribely (demo)</div>
 <div class='demo'>Demo run: signals come from a recorded fixture of a fictional competitor.</div>
 
+
+
 <h2>What changed</h2>
 <table><thead><tr><th>Competitor</th><th>Change</th><th>Date</th><th>Source</th><th>Label</th><th>Runway</th></tr></thead><tbody><tr><td>Scribely (demo)</td><td>Pro plan cut from $20 to $14 per seat a month (−30%)</td><td>2026-12-13</td><td><a href="demo/current.txt" rel="noopener">source</a></td><td><span class='tag'>public</span></td><td class='neg'>−1.2 mo</td></tr><tr><td>Scribely (demo)</td><td>Launched action-item sync to Asana and Linear (beta)</td><td>2026-12-13</td><td><a href="demo/current.txt" rel="noopener">source</a></td><td><span class='tag'>public</span></td><td class='neg'>−0.6 mo</td></tr></tbody></table>
 
 <h2>What it does to our runway</h2>
-<div class='chainblock'><h3>Scribely (demo): Competitor cuts price</h3><div class="chain"><div class="step">Competitor cuts price 30%</div><span class="arrow">→</span><div class="step">We match 50% of it on new deals → price per new seat −15%</div><span class="arrow">→</span><div class="step">Monthly growth 8% → 3.5%</div><span class="arrow">→</span><div class="step">Net burn at month 6 +$27k a month</div><span class="arrow">→</span><div class="step last">Runway 13.5 → 12.3 months</div></div></div><div class='chainblock'><h3>Scribely (demo): Competitor launches our core feature</h3><div class="chain"><div class="step">More lost deals: growth −2 pts for 6 months</div><span class="arrow">→</span><div class="step">Churn +1 pts for 6 months</div><span class="arrow">→</span><div class="step">Monthly growth 8% → 5%</div><span class="arrow">→</span><div class="step">Net burn at month 6 +$18k a month</div><span class="arrow">→</span><div class="step last">Runway 13.5 → 12.9 months</div></div></div>
+<div class='chainblock'><h3>Scribely (demo): Competitor cuts price</h3><div class="chain"><div class="step">Competitor cuts price 30%</div><span class="arrow">→</span><div class="step">We match 50% of it on new deals → price per new seat −15%</div><span class="arrow">→</span><div class="step">Monthly growth 8% → 3.5%</div><span class="arrow">→</span><div class="step">Net burn at month 6 +$27k a month</div><span class="arrow">→</span><div class="step last">Runway 13.5 → 12.3 months</div></div></div><div class='chainblock'><h3>Scribely (demo): Competitor launches our core feature</h3><div class="chain"><div class="step">More lost deals: growth −2 pts for 6 months</div><span class="arrow">→</span><div class="step">Churn +1 pt for 6 months</div><span class="arrow">→</span><div class="step">Monthly growth 8% → 5%</div><span class="arrow">→</span><div class="step">Net burn at month 6 +$18k a month</div><span class="arrow">→</span><div class="step last">Runway 13.5 → 12.9 months</div></div></div>
 
 <h2>Likely next moves</h2>
 <p class="muted">Speculation from public signals only, sorted by runway impact if it ships.</p>
@@ -46,8 +48,7 @@ a { color:#1f4fa3; }
         <div class="muted">Evidence: <a href="demo/current.txt" rel="noopener">Pro price cut</a> · <a href="demo/current.txt" rel="noopener">Action-item sync beta</a></div>
         <div><b>If it ships:</b> <div class="chain"><div class="step">Competitor cuts price 50%</div><span class="arrow">→</span><div class="step">We match 50% of it on new deals → price per new seat −25%</div><span class="arrow">→</span><div class="step">Monthly growth 8% → 0.5%</div><span class="arrow">→</span><div class="step">Net burn at month 6 +$41k a month</div><span class="arrow">→</span><div class="step last">Runway 13.5 → 11.9 months</div></div></div>
         <div class="muted">What would change our mind: A changelog entry moving sync out of beta, or a Free plan page that mentions integrations.</div></div>
-<h3>Prediction scorecard</h3>
-<p class='muted'>No past predictions yet.</p>
+<h3>Prediction scorecard</h3><p class='muted'>No past predictions yet.</p>
 
 <h2>Assumptions used</h2>
 <table><thead><tr><th>Chain</th><th>Assumption</th><th>Value</th><th>Why</th></tr></thead><tbody><tr><td>Competitor cuts price</td><td><code>matchShare</code></td><td>0.5</td><td>We match half the cut on new deals to stay in the running.</td></tr><tr><td>Competitor cuts price</td><td><code>growthPerTenPctCut</code></td><td>0.01</td><td>Each 10% cut costs us about 1 point of monthly growth.</td></tr><tr><td>Competitor launches our core feature</td><td><code>growthHit</code></td><td>-0.02</td><td>More lost deals: about 2 points of monthly growth.</td></tr><tr><td>Competitor launches our core feature</td><td><code>churnHit</code></td><td>0.01</td><td>Some customers try the competitor: churn +1 point.</td></tr><tr><td>Competitor launches our core feature</td><td><code>months</code></td><td>6</td><td>The effect fades after about six months as we respond.</td></tr></tbody></table>

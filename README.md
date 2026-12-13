@@ -46,6 +46,8 @@ agent/
   tools/run_chains.ts                  records signals/predictions, runs the runway chains
   tools/build_brief.ts                 renders the brief page in a sandbox
   tools/publish_brief.ts               uploads to Vercel Blob; always needs approval
+  tools/web_search.ts, web_fetch.ts    find competitors and read the startup's site (one-off runs)
+  lib/profile.ts                       typed-in startup numbers and their defaults
   lib/fanout.ts                        Vercel Sandbox backend + local-process backend
   lib/store.ts                         durable storage: private Blob, or the workspace in dev
   sandbox/workspace/                   seeded into each session's sandbox (/workspace)
@@ -74,6 +76,18 @@ npm run dev:all           # web app + agent (Vercel CLI 59.16+)
 ```
 
 During `npm run dev`, tools run as local processes unless you set `RADAR_BACKEND=vercel` and have run `vercel link` and `vercel env pull`. Without a Blob store, snapshots are kept in the agent's workspace under `store/`.
+
+## Demo
+
+Type any of these in chat (`npm run dev`, or the web app) or post it in the Board's `radar` channel:
+
+| Prompt | What happens |
+| --- | --- |
+| `Run a demo` | Uses the recorded fixture of a fictional competitor, so a price cut always shows up. |
+| `Run Runway Radar for https://yourstartup.com — MRR 50k, burn 200k a month, cash 2M` | One-off run: reads your site, finds 3 competitors with web search, reads their pricing and last 14 days of news, and runs the chains on your numbers. Saves nothing to the weekly history. Growth, churn and margin are optional; missing ones are labeled as assumed. |
+| `Run this week's radar` | Weekly run on `profile.json` and `competitors.json`, compared with last week's snapshots. |
+
+To try other numbers without the agent: `python3 scripts/run_local.py --profile my-profile.json`, where the file has at least `name`, `mrr`, `netBurn` and `cash`.
 
 ## Deploy
 

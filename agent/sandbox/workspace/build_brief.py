@@ -52,6 +52,45 @@ def chain_row(result):
     return '<div class="chain">' + '<span class="arrow">→</span>'.join(boxes) + "</div>"
 
 
+INPUT_ROWS = [
+    ("mrr", "MRR", "usd"), ("netBurn", "Net burn / month", "usd"), ("cash", "Cash", "usd"),
+    ("monthlyGrowth", "New MRR growth / month", "pct"), ("monthlyChurn", "Churn / month", "pct"),
+    ("grossMargin", "Gross margin", "pct"), ("pricePerSeat", "Price per seat / month", "usd0"),
+]
+
+
+def fmt_input(v, kind):
+    if kind == "usd":
+        return f"${v / 1000:,.0f}k" if abs(v) < 1_000_000 else f"${v / 1_000_000:,.2f}M"
+    if kind == "usd0":
+        return f"${v:,.2f}".replace(".00", "")
+    return f"{v * 100:.1f}%".replace(".0%", "%")
+
+
+def inputs_table(profile, sources):
+    if not profile or not sources:
+        return ""
+    rows = "".join(
+        f"<tr><td>{label}</td><td>{fmt_input(profile[key], kind)}</td>"
+        f"<td><span class='tag'>{esc(sources.get(key, 'assumed'))}</span></td></tr>"
+        for key, label, kind in INPUT_ROWS if profile.get(key) is not None
+    )
+    return ("<h2>Startup inputs</h2><table><thead><tr><th>Input</th><th>Value</th><th>Label</th></tr></thead>"
+            f"<tbody>{rows}</tbody></table>")
+
+
+def found_table(found):
+    if not found:
+        return ""
+    rows = "".join(
+        f"<tr><td>{link(f.get('url'), f['name'])}</td><td>{esc(f.get('currentPrice') or '—')} {link(f.get('pricingUrl'), 'pricing')}</td>"
+        f"<td>{esc(f.get('whyPicked', ''))}</td></tr>"
+        for f in found
+    )
+    return ("<h2>Competitors found</h2><table><thead><tr><th>Competitor</th><th>Current price</th><th>Why picked</th></tr></thead>"
+            f"<tbody>{rows}</tbody></table>")
+
+
 def headline(data, by_id):
     base = data["baselineRunway"]
     hits = [(by_id[s["id"]], s) for s in data.get("signals", []) if s["id"] in by_id]
@@ -116,6 +155,11 @@ def build(data):
     )
 
     demo = "<div class='demo'>Demo run: signals come from a recorded fixture of a fictional competitor.</div>" if meta.get("demo") else ""
+    if meta.get("adhoc"):
+        demo = ("<div class='demo'>First look at these competitors: changes come from the last 14 days of news, "
+                "not a week-over-week comparison.</div>")
+    url = (data.get("profile") or {}).get("url")
+    site = f" · {link(url, url)}" if url else ""
 
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -148,8 +192,10 @@ a {{ color:{C['accent']}; }}
 </style></head><body><main>
 <div class="eyebrow">Runway Radar · weekly brief · {esc(meta.get('runDate', ''))}</div>
 <h1>{esc(headline(data, by_id))}</h1>
-<div class="meta">{esc(meta.get('startup', ''))} · baseline runway {months(data['baselineRunway'])} months · watching {esc(', '.join(meta.get('competitors', [])))}</div>
+<div class="meta">{esc(meta.get('startup', ''))}{site} · baseline runway {months(data['baselineRunway'])} months · watching {esc(', '.join(meta.get('competitors', [])))}</div>
 {demo}
+{inputs_table(data.get('profile'), data.get('profileSources'))}
+{found_table(data.get('found'))}
 
 <h2>What changed</h2>
 <table><thead><tr><th>Competitor</th><th>Change</th><th>Date</th><th>Source</th><th>Label</th><th>Runway</th></tr></thead><tbody>{sig_rows}</tbody></table>
@@ -160,8 +206,7 @@ a {{ color:{C['accent']}; }}
 <h2>Likely next moves</h2>
 <p class="muted">Speculation from public signals only, sorted by runway impact if it ships.</p>
 {pred_cards}
-<h3>Prediction scorecard</h3>
-{score_html}
+{'' if meta.get('adhoc') else '<h3>Prediction scorecard</h3>' + score_html}
 
 <h2>Assumptions used</h2>
 <table><thead><tr><th>Chain</th><th>Assumption</th><th>Value</th><th>Why</th></tr></thead><tbody>{assumption_rows}</tbody></table>

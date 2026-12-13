@@ -22,12 +22,28 @@ export default defineTool({
     "per competitor, and compare each page with last week's saved copy. Returns a run id and, for every page whose " +
     "text changed, the previous and current text so you can judge whether anything material changed. Also returns " +
     "open predictions from earlier weeks. Pass demo: true to use the recorded fixture of a fictional competitor, " +
-    "which always contains a change.",
+    "which always contains a change. Pass competitors for a one-off run against competitors you found yourself: " +
+    "their current pages are returned as a first look, and nothing is saved to the weekly history.",
   inputSchema: z.object({
     demo: z.boolean().default(false).describe("Use the recorded demo fixture instead of live pages."),
     competitorIds: z.array(z.string()).optional().describe("Ids from competitors.json. Omit for all."),
+    competitors: z
+      .array(
+        z.object({
+          name: z.string(),
+          url: z.string().describe("Homepage."),
+          pricingUrl: z.string(),
+          changelogUrl: z.string().optional(),
+          newsQuery: z.string().optional().describe("Defaults to the quoted name."),
+          whyPicked: z.string().describe("One line: same buyer, same core job."),
+        }),
+      )
+      .min(1)
+      .max(3)
+      .optional()
+      .describe("One-off run: competitors found for a startup the user named. Replaces competitors.json for this run."),
   }),
-  async execute({ demo, competitorIds }, ctx) {
+  async execute({ demo, competitorIds, competitors: adhoc }, ctx) {
     const sandbox = await ctx.getSandbox();
     const store = openStore(sandbox);
     const runId = newRunId();
@@ -56,7 +72,17 @@ export default defineTool({
     }
 
     const all = JSON.parse(await readRequired(sandbox, "competitors.json")).competitors as Competitor[];
-    const chosen = competitorIds?.length ? all.filter((c) => competitorIds.includes(c.id)) : all;
+    const chosen: Competitor[] = adhoc
+      ? adhoc.map((c, i) => ({
+          id: c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `competitor-${i + 1}`,
+          name: c.name,
+          pricingUrl: c.pricingUrl,
+          changelogUrl: c.changelogUrl ?? null,
+          newsQuery: c.newsQuery ?? `"${c.name}"`,
+        }))
+      : competitorIds?.length
+        ? all.filter((c) => competitorIds.includes(c.id))
+        : all;
     if (!chosen.length) throw new Error(`No competitors match. Known: ${all.map((c) => c.id).join(", ")}`);
 
     const fetcher = await readRequired(sandbox, "fetch_pages.py");
@@ -73,6 +99,34 @@ export default defineTool({
       })),
       backend,
     );
+
+    if (adhoc) {
+      // One-off run: no history to compare with, and nothing is saved to the weekly store.
+      const found = adhoc.map((c, i) => {
+        const { pages } = JSON.parse(outputs[i]!.output) as { pages: Page[] };
+        return {
+          name: c.name,
+          url: c.url,
+          pricingUrl: c.pricingUrl,
+          whyPicked: c.whyPicked,
+          pages: pages.map((p) =>
+            p.ok && p.text
+              ? { kind: p.kind, url: p.url, firstLook: true, currentText: p.text.slice(0, EXCERPT) }
+              : { kind: p.kind, url: p.url, error: p.error ?? "empty page" },
+          ),
+        };
+      });
+      const meta = {
+        runId,
+        runDate: today,
+        demo: false,
+        adhoc: true,
+        competitors: adhoc.map((c) => c.name),
+        found: adhoc.map(({ name, url, pricingUrl, whyPicked }) => ({ name, url, pricingUrl, whyPicked })),
+      };
+      await sandbox.writeTextFile({ path: `${runDir(runId)}/snapshot.json`, content: JSON.stringify(meta) });
+      return { runId, adhoc: true, backend: describeBackend(backend, chosen.length), competitors: found };
+    }
 
     const competitors = [];
     for (const [i, out] of outputs.entries()) {
