@@ -41,6 +41,11 @@ export default function Home() {
         <p className="mt-1 text-zinc-500 dark:text-zinc-400">
           Ask a question and the agent answers, using its tools when needed.
         </p>
+        <p className="mt-3">
+          <a href="/brief.html" className="font-medium underline underline-offset-4">
+            See the Runway Radar demo brief
+          </a>
+        </p>
       </header>
 
       <form onSubmit={run} className="flex flex-col gap-4">
