@@ -1,0 +1,91 @@
+// Runs work in isolated boxes: one Vercel Sandbox per job in production,
+// one host process in a scratch directory during local development.
+
+export type BoxFile = { path: string; content: string };
+export type BoxJob = {
+  name: string;
+  files: BoxFile[];
+  command: string; // shell command, run from the box's working directory
+  needsNumpy?: boolean;
+  outputFile?: string; // read this file back instead of stdout
+  internet?: boolean; // keep network access while the command runs (page fetches); default: cut off
+};
+export type BoxResult = { name: string; output: string; seconds: number };
+
+export type Backend = "vercel" | "local";
+
+export function pickBackend(): Backend {
+  const forced = process.env.RADAR_BACKEND;
+  if (forced === "vercel" || forced === "local") return forced;
+  return process.env.VERCEL || process.env.VERCEL_OIDC_TOKEN ? "vercel" : "local";
+}
+
+export function describeBackend(backend: Backend, jobs: number): string {
+  return backend === "vercel"
+    ? `${jobs} Vercel Sandboxes (one per job)`
+    : `${jobs} local processes (one per job)`;
+}
+
+const PIP_NUMPY =
+  'python3 -c "import numpy" 2>/dev/null || python3 -m pip install --quiet numpy ' +
+  "|| python3 -m pip install --quiet --break-system-packages numpy";
+
+async function runInVercelSandbox(job: BoxJob): Promise<string> {
+  const { Sandbox } = await import("@vercel/sandbox");
+  const sandbox = await Sandbox.create({
+    resources: { vcpus: 2 },
+    timeout: 10 * 60 * 1000,
+    tags: { app: "runway-radar", job: job.name.slice(0, 60) },
+  });
+  try {
+    await sandbox.writeFiles(job.files.map((f) => ({ path: f.path, content: f.content })));
+    if (job.needsNumpy) {
+      const setup = await sandbox.runCommand("bash", ["-lc", PIP_NUMPY]);
+      if (setup.exitCode !== 0) throw new Error(`numpy install failed: ${await setup.stderr()}`);
+    }
+    // Jobs that don't fetch pages run with the box cut off from the internet.
+    if (!job.internet) await sandbox.updateNetworkPolicy("deny-all");
+    const run = await sandbox.runCommand("bash", ["-lc", job.command]);
+    if (run.exitCode !== 0) throw new Error(`${job.name} failed: ${await run.stderr()}`);
+    if (!job.outputFile) return await run.stdout();
+    const buf = await sandbox.readFileToBuffer({ path: job.outputFile });
+    if (!buf) throw new Error(`${job.name}: ${job.outputFile} was not written`);
+    return buf.toString("utf8");
+  } finally {
+    await sandbox.stop().catch(() => undefined);
+  }
+}
+
+async function runLocally(job: BoxJob): Promise<string> {
+  const { mkdtemp, writeFile, readFile, rm, mkdir } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join, dirname } = await import("node:path");
+  const { execFile } = await import("node:child_process");
+  const dir = await mkdtemp(join(tmpdir(), `box-${job.name.replace(/[^a-z0-9_-]/gi, "_")}-`));
+  const sh = (cmd: string) =>
+    new Promise<string>((resolve, reject) =>
+      execFile("bash", ["-c", cmd], { cwd: dir, maxBuffer: 64 * 1024 * 1024 }, (err, stdout, stderr) =>
+        err ? reject(new Error(`${job.name} failed: ${stderr || err.message}`)) : resolve(stdout),
+      ),
+    );
+  try {
+    for (const f of job.files) {
+      await mkdir(dirname(join(dir, f.path)), { recursive: true });
+      await writeFile(join(dir, f.path), f.content);
+    }
+    const stdout = await sh(job.command);
+    return job.outputFile ? await readFile(join(dir, job.outputFile), "utf8") : stdout;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+export async function runJobs(jobs: BoxJob[], backend: Backend = pickBackend()): Promise<BoxResult[]> {
+  return Promise.all(
+    jobs.map(async (job) => {
+      const started = Date.now();
+      const output = backend === "vercel" ? await runInVercelSandbox(job) : await runLocally(job);
+      return { name: job.name, output, seconds: (Date.now() - started) / 1000 };
+    }),
+  );
+}

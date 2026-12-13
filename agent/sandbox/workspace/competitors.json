@@ -1,0 +1,32 @@
+{
+  "competitors": [
+    {
+      "id": "otter",
+      "name": "Otter.ai",
+      "pricingUrl": "https://otter.ai/pricing",
+      "changelogUrl": null,
+      "newsQuery": "\"Otter.ai\"",
+      "lastPrices": [],
+      "lastFunding": null
+    },
+    {
+      "id": "fireflies",
+      "name": "Fireflies.ai",
+      "pricingUrl": "https://fireflies.ai/pricing",
+      "changelogUrl": null,
+      "newsQuery": "\"Fireflies.ai\"",
+      "lastPrices": [],
+      "lastFunding": null
+    },
+    {
+      "id": "fathom",
+      "name": "Fathom",
+      "pricingUrl": "https://fathom.video/pricing",
+      "changelogUrl": null,
+      "newsQuery": "\"Fathom\" AI notetaker",
+      "lastPrices": [],
+      "lastFunding": null
+    }
+  ],
+  "fieldNotes": "lastPrices entries are {plan, pricePerSeat, period, source: 'public' | 'assumed', url}. Only mark 'public' when copied from a page, with its URL."
+}

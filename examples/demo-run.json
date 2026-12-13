@@ -1,0 +1,43 @@
+{
+  "signals": [
+    {
+      "id": "scribely-pro-price",
+      "competitor": "Scribely (demo)",
+      "type": "price",
+      "change": "Pro plan cut from $20 to $14 per seat a month (−30%)",
+      "date": "2026-12-13",
+      "sourceUrl": "demo/current.txt",
+      "source": "public",
+      "trigger": "price_cut",
+      "params": { "cut": 0.3 }
+    },
+    {
+      "id": "scribely-action-sync",
+      "competitor": "Scribely (demo)",
+      "type": "launch",
+      "change": "Launched action-item sync to Asana and Linear (beta)",
+      "date": "2026-12-13",
+      "sourceUrl": "demo/current.txt",
+      "source": "public",
+      "trigger": "feature_launch",
+      "params": {}
+    }
+  ],
+  "predictions": [
+    {
+      "id": "scribely-free-tier",
+      "competitor": "Scribely (demo)",
+      "prediction": "May bundle action-item sync into the Free plan",
+      "confidence": "low",
+      "confidenceWhy": "A price cut plus a new integration in the same week suggests a push for seats, but there is no direct sign.",
+      "evidence": [
+        { "text": "Pro price cut", "url": "demo/current.txt" },
+        { "text": "Action-item sync beta", "url": "demo/current.txt" }
+      ],
+      "whatWouldChangeMind": "A changelog entry moving sync out of beta, or a Free plan page that mentions integrations.",
+      "trigger": "price_cut",
+      "params": { "cut": 0.5 }
+    }
+  ],
+  "question": "Do we match Scribely on price, or hold and compete on accuracy?"
+}

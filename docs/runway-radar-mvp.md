@@ -145,4 +145,4 @@ The brief is one web page that fits on a laptop screen without scrolling past th
 5. **Assumptions used:** each default the chains relied on, so the reader can argue with it.
 6. **Question for the team:** one sentence written by the agent, never a recommendation to cut prices or hire.
 
-The page reuses the report builder from the stress-test project, which already renders a summary block, tables and SVG charts.
+The page is built by `agent/sandbox/workspace/build_brief.py` as one self-contained HTML file. `examples/sample-brief.html` shows the demo output.
