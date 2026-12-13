@@ -26,7 +26,10 @@ const getCurrentTime = tool({
 
 export const agent = new ToolLoopAgent({
   model: MODEL,
-  instructions: "You are a helpful assistant. Use your tools when they help answer the question.",
+  instructions:
+    "You are a helpful assistant. Use your tools when they help answer the question. " +
+    "Your answer is shown as plain text, so write in plain sentences and paragraphs with no Markdown: " +
+    "no asterisks, pound signs, backticks, or bullet symbols.",
   tools: { getCurrentTime },
   stopWhen: isStepCount(10),
 });
