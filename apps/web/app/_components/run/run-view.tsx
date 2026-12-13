@@ -296,7 +296,7 @@ function StepBody({ stepKey, state, headline, previewHref }: { stepKey: StepKey;
 
 // Shaped like the run: a heading, then five timeline rows.
 export function RunSkeleton() {
-  const bar = "animate-pulse rounded bg-card";
+  const bar = "animate-pulse rounded bg-border/60";
   return (
     <div aria-busy="true" aria-label="Loading the run" className="flex flex-col gap-5">
       <div className={`${bar} h-4 w-32`} />

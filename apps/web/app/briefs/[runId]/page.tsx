@@ -47,7 +47,7 @@ export function BriefProblem({ problem }: { problem: string }) {
 
 // Shaped like the brief: headline and chart, the changes table, then the first chain.
 export function BriefSkeleton() {
-  const bar = "animate-pulse rounded bg-card";
+  const bar = "animate-pulse rounded bg-border/60";
   return (
     <div aria-busy="true" aria-label="Loading the brief" className="flex flex-col gap-5">
       <div className="grid gap-6 md:grid-cols-[1fr_300px]">

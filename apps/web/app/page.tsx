@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { RunControls } from "./_components/active-run";
 import { RunButtons } from "./_components/run-buttons";
 import { SampleBadge } from "./_components/ui/badges";
+import { HeroRunway } from "./_components/ui/hero";
 import { Section } from "./_components/ui/section";
 import { Term } from "./_components/ui/trace";
 import * as f from "@/lib/format";
@@ -45,13 +46,18 @@ async function HomeBody({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
       <Section id="standing-panel" title={<span className="flex items-center gap-2">Where your runway stands {profile.sample && <SampleBadge />}</span>}>
         {latest ? (
           <>
-            <h1 id="standing" className="text-3xl font-bold tracking-tight">
-              Your <Term name="runway" /> is {f.months(latest.runway)}
+            <h1 id="standing" className="text-sm font-medium text-muted">
+              Your <Term name="runway" />, as of {f.date(latest.runDate)}
             </h1>
-            <p className="mt-1 text-muted">
-              {before
-                ? `${f.monthsChange(latest.runway - before.runway)} since last week's brief (${f.date(before.runDate)}).`
-                : `${f.monthsChange(latest.runway - latest.baselineRunway)} from your baseline; there is no earlier brief to compare with.`}{" "}
+            <div className="mt-2">
+              {before ? (
+                <HeroRunway value={latest.runway} delta={latest.runway - before.runway} compared={`since the brief of ${f.date(before.runDate)}`} />
+              ) : (
+                <HeroRunway value={latest.runway} delta={latest.runway - latest.baselineRunway} compared="from your baseline" />
+              )}
+            </div>
+            <p className="mt-3 text-muted">
+              {!before && "There is no earlier brief to compare with. "}
               <BreakevenLine />
             </p>
             <p className="mt-2">
@@ -62,10 +68,13 @@ async function HomeBody({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
           </>
         ) : (
           <>
-            <h1 id="standing" className="text-3xl font-bold tracking-tight">
-              Your baseline <Term name="runway" /> is {f.months(baseline.runway)}
+            <h1 id="standing" className="text-sm font-medium text-muted">
+              Your baseline <Term name="runway" />
             </h1>
-            <p className="mt-1 text-muted">
+            <div className="mt-2">
+              <HeroRunway value={baseline.runway} />
+            </div>
+            <p className="mt-3 text-muted">
               No data yet: no brief has been published, so this is the projection from your company numbers alone. <BreakevenLine />
             </p>
           </>
@@ -140,7 +149,7 @@ function BreakevenLine() {
 }
 
 function HomeSkeleton() {
-  const bar = "animate-pulse rounded bg-card";
+  const bar = "animate-pulse rounded bg-border/60";
   return (
     <div aria-busy="true" aria-label="Loading your runway" className="flex flex-col gap-6">
       <div className={`${bar} h-4 w-48`} />

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import type { Brief, Chain, ChainResult } from "@engine/schemas";
 import { CashChart } from "../charts/cash-chart";
 import { AssumedBadge, PublicBadge, SampleBadge, SpeculationBadge } from "../ui/badges";
+import { HeroRunway } from "../ui/hero";
 import { Section } from "../ui/section";
 import { Term, Trace, type TraceRow } from "../ui/trace";
 import { AssumptionSlider } from "./assumption-slider";
@@ -131,23 +132,37 @@ export function BriefView({ brief, status, downloadHref, library, canAsk, sessio
       )}
 
       {/* 1. Headline */}
-      <header className="panel grid gap-x-6 gap-y-2 rounded-xl border-2 border-foreground/15 bg-background p-4 md:grid-cols-[1fr_300px]">
+      <header className="panel grid items-start gap-x-8 gap-y-4 rounded-xl border border-border bg-background px-5 py-4 shadow-sm md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <div>
           <p className="flex flex-wrap items-center gap-2 text-xs font-medium tracking-wide text-muted uppercase">
             Weekly brief · {f.date(brief.meta.runDate)}
             {sample && <SampleBadge />}
           </p>
+          <div className="mt-3">
+            {worst ? (
+              <HeroRunway
+                value={worst.result.runwayAfter}
+                range={worst.result.runwayRange}
+                delta={headlineDelta}
+                compared={comparedWith}
+                testId="headline-runway"
+                wrap={(figure) => (
+                  <Trace title="How this runway figure was worked out" rows={runwayRows(worst.result)}>
+                    {figure}
+                  </Trace>
+                )}
+              />
+            ) : (
+              <HeroRunway value={brief.baselineRunway} delta={0} compared="this week" testId="headline-runway" />
+            )}
+          </div>
           {worst ? (
-            <h1 className="mt-1 text-2xl leading-tight font-bold tracking-tight" data-testid="headline">
-              Your <Term name="runway" /> is{" "}
-              <Trace title="How this runway figure was worked out" rows={runwayRows(worst.result)}>
-                <span data-testid="headline-runway">{f.monthsRange(worst.result.runwayAfter, worst.result.runwayRange)}</span>
-              </Trace>
-              , {f.monthsChange(headlineDelta)} {comparedWith}, after {worst.signal.competitor}&apos;s {changeWord(worst.signal.type)}
+            <h1 className="mt-3 text-lg leading-snug font-semibold" data-testid="headline">
+              Your <Term name="runway" /> after {worst.signal.competitor}&apos;s {changeWord(worst.signal.type)}
             </h1>
           ) : (
-            <h1 className="mt-1 text-2xl leading-tight font-bold tracking-tight" data-testid="headline">
-              No material changes this week. Your <Term name="runway" /> is unchanged at {f.months(brief.baselineRunway)}.
+            <h1 className="mt-3 text-lg leading-snug font-semibold" data-testid="headline">
+              No material changes this week. Your <Term name="runway" /> is unchanged.
             </h1>
           )}
           <p className="mt-1 text-sm text-muted">

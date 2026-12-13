@@ -8,6 +8,12 @@ export function months(n: number): string {
   return `${text} ${text === "1" ? "month" : "months"}`;
 }
 
+/** { number: "12.3", unit: "months" }: for a figure shown large with its unit beside it. */
+export function monthsParts(n: number): { number: string; unit: string } {
+  const number = trim(n);
+  return { number, unit: number === "1" ? "month" : "months" };
+}
+
 /** "12.3 months (11.9 to 12.6)". The range is left out when it is a single value. */
 export function monthsRange(n: number, range: readonly [number, number]): string {
   if (trim(range[0]) === trim(range[1])) return months(n);
