@@ -2,11 +2,11 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 
 import type { PageRecord } from "../../packages/engine/brief.ts";
+import { loadCompetitors, type Competitor } from "../lib/competitors";
 import { describeBackend, pickBackend, runJobs } from "../lib/fanout";
 import { openStore, readJson } from "../lib/store";
 import { newRunId, readRequired, runDir } from "../lib/workspace";
 
-type Competitor = { id: string; name: string; pricingUrl?: string | null; changelogUrl?: string | null; newsQuery?: string };
 type Page = { kind: string; url: string; ok: boolean; text?: string; error?: string };
 type Snapshot = { date: string; hash: string; text: string; url: string };
 
@@ -28,7 +28,7 @@ export default defineTool({
     "returned as a first look, and nothing is saved to the weekly history.",
   inputSchema: z.object({
     demo: z.boolean().default(false).describe("Use the recorded demo fixture instead of live pages."),
-    competitorIds: z.array(z.string()).optional().describe("Ids from competitors.json. Omit for all."),
+    competitorIds: z.array(z.string()).optional().describe("Competitor ids. Omit for all watched competitors."),
     competitors: z
       .array(
         z.object({
@@ -90,7 +90,10 @@ export default defineTool({
       return { runId, demo: true, competitors, notChecked: [], previousPredictions };
     }
 
-    const all = JSON.parse(await readRequired(sandbox, "competitors.json")).competitors as Competitor[];
+    // The reviewed list plus the competitors earlier scans added on their own.
+    const { watched: all, config: watchConfig } = await loadCompetitors(sandbox, store);
+    // A one-off run never looks for new competitors to add to the weekly watchlist.
+    const config = adhoc ? { ...watchConfig, enabled: false } : watchConfig;
     const chosen: Competitor[] = adhoc
       ? adhoc.map((c, i) => ({
           id: c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `competitor-${i + 1}`,
@@ -106,6 +109,31 @@ export default defineTool({
 
     const fetcher = await readRequired(sandbox, "fetch_pages.py");
     const backend = pickBackend();
+    // News searches for our category: where the analyst looks for competitors not watched yet.
+    const leadsJob = Promise.all(
+      (config.enabled ? config.searches.slice(0, 4) : []).map(async (query, i) => {
+        try {
+          const [out] = await runJobs(
+            [
+              {
+                name: `leads-${i}`,
+                internet: true,
+                files: [
+                  { path: "fetch_pages.py", content: fetcher },
+                  { path: "competitor.json", content: JSON.stringify({ id: `leads-${i}`, name: query, newsQuery: query }) },
+                ],
+                command: "python3 fetch_pages.py competitor.json",
+              },
+            ],
+            backend,
+          );
+          const page = (JSON.parse(out!.output) as { pages: Page[] }).pages.find((p) => p.kind === "news");
+          return page?.ok && page.text ? { search: query, headlines: page.text.slice(0, 3000) } : null;
+        } catch {
+          return null; // leads are a bonus; a failed search never stops the scan
+        }
+      }),
+    );
     // One box per competitor. A box that fails is reported, and the others carry on.
     const outputs = await Promise.all(
       chosen.map(async (c) => {
@@ -206,6 +234,7 @@ export default defineTool({
       );
     }
 
+    const leads = (await leadsJob).filter((l) => l !== null);
     const meta = {
       runId,
       runDate: today,
@@ -223,6 +252,8 @@ export default defineTool({
       competitors,
       notChecked,
       previousPredictions,
+      // For add_competitors: recent headlines in our category, and who is already watched.
+      newCompetitorLeads: config.enabled ? { watched: all.map((c) => c.name), blocked: config.blocked, maxPerScan: config.maxPerScan, headlines: leads } : null,
     };
   },
 });

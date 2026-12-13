@@ -28,12 +28,15 @@ export function Section({ id, title, aside, children, className = "" }: {
   className?: string;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={`scroll-mt-20 ${className}`}>
-      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
+    // A panel: its own border, a titled header band, then the content.
+    <section id={id} aria-labelledby={`${id}-title`} className={`panel scroll-mt-20 overflow-hidden rounded-xl border border-border bg-background shadow-sm ${className}`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-b border-border bg-card px-4 py-2.5">
         <h2 id={`${id}-title`} className="text-base font-semibold">{title}</h2>
         {aside && <div className="text-xs text-muted">{aside}</div>}
       </div>
-      <SectionBoundary name={typeof title === "string" ? title : id}>{children}</SectionBoundary>
+      <div className="px-4 py-4">
+        <SectionBoundary name={typeof title === "string" ? title : id}>{children}</SectionBoundary>
+      </div>
     </section>
   );
 }

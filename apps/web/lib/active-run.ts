@@ -1,6 +1,6 @@
-// Remembers, in this browser, the run that is still going or waiting for approval, so the
+// Remembers, in this browser, the run that is still going, so the
 // top bar and Home can point back to it.
-export type ActiveRun = { sessionId: string; status: "running" | "needs-approval" };
+export type ActiveRun = { sessionId: string; status: "running" };
 
 const KEY = "runway-radar-active-run";
 const EVENT = "runway-radar-active-run";
@@ -35,6 +35,31 @@ export function onActiveRunChange(listener: () => void): () => void {
     window.removeEventListener(EVENT, listener);
     window.removeEventListener("storage", listener);
   };
+}
+
+const LAST_KEY = "runway-radar-last-run";
+export type LastRun = { sessionId: string; finishedAt: number };
+
+/** The most recent run that finished in this browser, so Home can show it when nothing is stored. */
+export function readLastRun(): LastRun | null {
+  try {
+    const raw = localStorage.getItem(LAST_KEY);
+    return raw ? (JSON.parse(raw) as LastRun) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Keeps the newest: reopening an older run does not replace a later one. */
+export function writeLastRun(run: LastRun): void {
+  try {
+    const current = readLastRun();
+    if (current && (current.sessionId === run.sessionId || current.finishedAt >= run.finishedAt)) return;
+    localStorage.setItem(LAST_KEY, JSON.stringify(run));
+    window.dispatchEvent(new Event(EVENT));
+  } catch {
+    // See writeActiveRun.
+  }
 }
 
 const FAILED_KEY = "runway-radar-failed-run";

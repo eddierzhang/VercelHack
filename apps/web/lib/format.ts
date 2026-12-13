@@ -8,6 +8,12 @@ export function months(n: number): string {
   return `${text} ${text === "1" ? "month" : "months"}`;
 }
 
+/** { number: "12.3", unit: "months" }: for a figure shown large with its unit beside it. */
+export function monthsParts(n: number): { number: string; unit: string } {
+  const number = trim(n);
+  return { number, unit: number === "1" ? "month" : "months" };
+}
+
 /** "12.3 months (11.9 to 12.6)". The range is left out when it is a single value. */
 export function monthsRange(n: number, range: readonly [number, number]): string {
   if (trim(range[0]) === trim(range[1])) return months(n);
@@ -79,6 +85,33 @@ export function label(name: string): string {
 }
 
 /** "1m 05s", "12s" */
+/** A run id ("20261213-224515", UTC) as a moment in time; null when it is not one. */
+export function runMoment(runId: string): Date | null {
+  const m = /^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})$/.exec(runId);
+  if (!m) return null;
+  const parsed = new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}Z`);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+/** "Dec 13, 2026 at 10:45 PM UTC". Pass null to use the reader's own time zone (in the browser only). */
+export function dateTime(when: Date, zone: string | null = "UTC"): string {
+  const timeZone = zone ?? undefined;
+  const day = when.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone });
+  const time = when.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone, timeZoneName: "short" });
+  return `${day} at ${time}`;
+}
+
+/** "just now", "3 hours ago", "yesterday", "5 days ago" */
+export function ago(when: Date, now: Date = new Date()): string {
+  const minutes = Math.max(0, Math.round((now.getTime() - when.getTime()) / 60000));
+  if (minutes < 2) return "just now";
+  if (minutes < 60) return `${minutes} minutes ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return hours === 1 ? "1 hour ago" : `${hours} hours ago`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? "yesterday" : `${days} days ago`;
+}
+
 export function elapsed(ms: number): string {
   const seconds = Math.max(0, Math.round(ms / 1000));
   return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, "0")}s`;

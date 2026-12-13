@@ -28,5 +28,20 @@
       "lastFunding": null
     }
   ],
-  "fieldNotes": "lastPrices entries are {plan, pricePerSeat, period, source: 'public' | 'assumed', url}. Only mark 'public' when copied from a page, with its URL."
+  "autoAdd": {
+    "enabled": true,
+    "maxPerScan": 2,
+    "maxTotal": 10,
+    "keywords": [
+      "meeting",
+      "transcri",
+      "note"
+    ],
+    "searches": [
+      "AI meeting notes app",
+      "AI notetaker alternatives"
+    ],
+    "blocked": []
+  },
+  "fieldNotes": "lastPrices entries are {plan, pricePerSeat, period, source: 'public' | 'assumed', url}. Only mark 'public' when copied from a page, with its URL. autoAdd lets each scan add similar competitors without review: a candidate's pricing page must load, show a price and contain one of 'keywords'. 'searches' are news searches used to find candidates. 'blocked' lists names or domains the scan must never watch; adding one also removes it if it was added automatically."
 }

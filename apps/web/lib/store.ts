@@ -67,6 +67,34 @@ export async function loadIndex(): Promise<BriefIndexEntry[]> {
   }
 }
 
+export type AddedCompetitor = { id: string; name: string; pricingUrl: string; addedOn: string; why: string; evidenceUrl: string | null };
+
+/** Competitors that scans added on their own, newest first. Never cached. */
+export async function loadAddedCompetitors(): Promise<AddedCompetitor[]> {
+  const text = await readText("competitors.added.json");
+  try {
+    const list = text === null ? [] : (JSON.parse(text) as AddedCompetitor[]);
+    return list
+      .filter((c) => typeof c?.id === "string" && typeof c?.name === "string" && /^https:\/\//.test(String(c?.pricingUrl)))
+      .sort((a, b) => String(b.addedOn).localeCompare(String(a.addedOn)));
+  } catch {
+    return [];
+  }
+}
+
+export type LatestScan = { runId: string; at: string; changes: number; baselineRunway: number };
+
+/** The most recent live scan, whether or not it published a brief. Never cached. */
+export async function loadLatestScan(): Promise<LatestScan | null> {
+  const text = await readText("scans/latest.json");
+  try {
+    const scan = text === null ? null : (JSON.parse(text) as LatestScan);
+    return scan && RUN_ID.test(String(scan.runId)) && !Number.isNaN(Date.parse(scan.at)) ? scan : null;
+  } catch {
+    return null;
+  }
+}
+
 export type StoredPrediction = { id: string; competitor: string; prediction: string; madeOn: string; status: string };
 
 export async function loadPredictions(): Promise<StoredPrediction[]> {
@@ -76,17 +104,4 @@ export async function loadPredictions(): Promise<StoredPrediction[]> {
   } catch {
     return [];
   }
-}
-
-/** Saved by the approval action so the agent can record the note with the brief. */
-export async function saveApprovalNote(runId: string, note: string): Promise<boolean> {
-  if (!hasStore() || !RUN_ID.test(runId)) return false;
-  const { put } = await import("@vercel/blob");
-  await put(`radar/approvals/${runId}.json`, JSON.stringify({ where: "web", note, at: new Date().toISOString() }), {
-    access: "private",
-    addRandomSuffix: false,
-    allowOverwrite: true,
-    contentType: "application/json",
-  });
-  return true;
 }

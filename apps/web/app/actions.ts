@@ -6,7 +6,6 @@ import { z } from "zod";
 import { GATE_COOKIE, gateToken } from "@engine/gate";
 import { gateConfigured, requireUser } from "@/lib/auth";
 import { eveClient } from "@/lib/eve";
-import { saveApprovalNote } from "@/lib/store";
 
 const MESSAGES = {
   sample: "Run a demo of this week's Runway Radar.",
@@ -33,33 +32,28 @@ const money = z.number().finite();
 
 const customRunSchema = z.object({
   startup: z.object({
+    name: z.string().trim().min(1).max(80),
     url,
-    name: z.string().trim().max(80).optional(),
-    mrr: money.positive(),
-    netBurn: money,
-    cash: money.positive(),
+    // Optional: without MRR, burn and cash the runway uses the sample numbers, labeled as sample.
+    mrr: money.positive().optional(),
+    netBurn: money.optional(),
+    cash: money.positive().optional(),
     monthlyGrowth: z.number().min(-0.5).max(2).optional(),
     monthlyChurn: z.number().min(0).max(1).optional(),
     grossMargin: z.number().min(-1).max(1).optional(),
     pricePerSeat: money.nonnegative().optional(),
   }),
   competitors: z
-    .array(
-      z.object({
-        name: z.string().trim().min(1).max(80),
-        pricingUrl: url,
-        changelogUrl: url.optional(),
-      }),
-    )
+    .array(z.object({ name: z.string().trim().min(1).max(80), url }))
     .min(1)
     .max(5),
 });
 export type CustomRunInput = z.input<typeof customRunSchema>;
 
 /**
- * A one-off run for the visitor's own startup against the competitors they named. The agent
- * reads the startup's site but does not search for competitors, and nothing is saved to the
- * weekly history.
+ * A one-off run for the visitor's own startup against the competitors they named, from names
+ * and links alone. The agent reads every site, finds each competitor's pricing page itself and
+ * runs the rest of the radar. Nothing is saved to the weekly history.
  */
 export async function startCustomRun(input: CustomRunInput): Promise<{ error: string }> {
   await requireUser();
@@ -69,13 +63,18 @@ export async function startCustomRun(input: CustomRunInput): Promise<{ error: st
     return { error: `Check ${issue?.path.join(" → ") || "the form"}: ${issue?.message ?? "invalid value"}.` };
   }
   const { startup, competitors } = parsed.data;
+  const core = [startup.mrr, startup.netBurn, startup.cash].filter((v) => v !== undefined).length;
+  if (core !== 0 && core !== 3) return { error: "Give all three of MRR, monthly burn and cash, or leave all three empty." };
   const message =
-    "Run Runway Radar once for my startup against the competitors I list. Use exactly these competitors and do " +
-    "not search for others. Read my startup's site for what it sells and its price.\n\n" +
+    "[Startup form] Run Runway Radar once for my startup against the competitors I list. Use exactly these " +
+    "competitors and do not search for others. Read my startup's site for what it sells and its price, and find " +
+    "each competitor's pricing page from its link.\n\n" +
     "```json\n" +
     JSON.stringify({ startup, competitors }, null, 2) +
     "\n```\n\n" +
-    "Monthly figures are in USD; rates are fractions (0.05 = 5% a month). Growth is new MRR growth before churn.";
+    (core === 3
+      ? "Monthly figures are in USD; rates are fractions (0.05 = 5% a month). Growth is new MRR growth before churn."
+      : "I did not give my numbers: don't ask for them. Run on the sample numbers and say the runway figures are sample data.");
   let sessionId: string;
   try {
     const client = await eveClient();
@@ -92,30 +91,6 @@ export async function startRunFromForm(formData: FormData): Promise<void> {
   const kind = formData.get("kind") === "sample" ? "sample" : "live";
   const result = await startRun(kind);
   redirect(`/?problem=${encodeURIComponent(result.error)}`);
-}
-
-/**
- * Answers a brief's approval request. The new state is not returned: the Run page takes it
- * from the next event the agent sends, the same path a Board reply follows.
- */
-export async function answerApproval(input: {
-  sessionId: string;
-  interactionId: string;
-  decision: "approve" | "deny";
-  runId: string | null;
-  note: string;
-}): Promise<{ ok: boolean; message?: string }> {
-  await requireUser();
-  try {
-    const note = input.note.trim().slice(0, 500);
-    if (note && input.runId) await saveApprovalNote(input.runId, note);
-    const client = await eveClient();
-    await client.sessions.attach(input.sessionId).respond([{ interactionId: input.interactionId, optionId: input.decision }]);
-    return { ok: true };
-  } catch (error) {
-    console.error("answerApproval failed", error);
-    return { ok: false, message: "Your answer did not reach the analyst. The brief is unchanged; try again." };
-  }
 }
 
 export async function signIn(_: { error: string } | null, formData: FormData): Promise<{ error: string }> {

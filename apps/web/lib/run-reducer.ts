@@ -3,9 +3,9 @@
 
 export type RunEvent = { type: string; data?: Record<string, any>; meta?: { at?: string } };
 
-export const STEP_KEYS = ["snapshot", "decide", "chains", "brief", "approval"] as const;
+export const STEP_KEYS = ["snapshot", "decide", "chains", "brief", "publish"] as const;
 export type StepKey = (typeof STEP_KEYS)[number];
-export type StepStatus = "waiting" | "running" | "done" | "failed" | "needs-approval";
+export type StepStatus = "waiting" | "running" | "done" | "failed";
 
 export type Step = {
   status: StepStatus;
@@ -19,19 +19,11 @@ export type Step = {
 
 export type CompetitorRow = { id: string; name: string; status: "running" | "done" | "failed"; detail: string | null };
 
-export type Approval = {
-  interactionId: string;
-  prompt: string;
-  options: { id: string; label: string }[];
-  status: "open" | "approved" | "discarded" | "withdrawn";
-  /** Where the answer came from, once there is one. */
-  answeredFrom: "here" | "the Board" | null;
-};
-
 export type RunState = {
   steps: Record<StepKey, Step>;
   competitors: CompetitorRow[];
-  approval: Approval | null;
+  /** Competitors this scan added to the watched list on its own. */
+  added: { id: string; name: string; pricingUrl: string; why: string }[];
   /** A plain-words reason the run stopped early, when it did. */
   error: string | null;
   runId: string | null;
@@ -55,16 +47,16 @@ const TOOL_STEP: Record<string, StepKey> = {
   snapshot_competitors: "snapshot",
   run_chains: "chains",
   build_brief: "brief",
-  publish_brief: "approval",
+  publish_brief: "publish",
 };
 
 const emptyStep = (): Step => ({ status: "waiting", startedAt: null, endedAt: null, input: null, output: null, error: null });
 
 export function initialRunState(): RunState {
   return {
-    steps: { snapshot: emptyStep(), decide: emptyStep(), chains: emptyStep(), brief: emptyStep(), approval: emptyStep() },
+    steps: { snapshot: emptyStep(), decide: emptyStep(), chains: emptyStep(), brief: emptyStep(), publish: emptyStep() },
     competitors: [],
-    approval: null,
+    added: [],
     error: null,
     runId: null,
     sample: false,
@@ -96,9 +88,6 @@ const errorText = (error: unknown): string => {
 export function reduceRun(events: readonly RunEvent[]): RunState {
   let state = initialRunState();
   const calls = new Map<string, StepKey>();
-  const deliveries = new Map<string, string>(); // deliveryId → channel it arrived on
-  const responses = new Map<string, string>(); // responseId → deliveryId
-  let publishCall: string | null = null;
 
   const patch = (key: StepKey, change: Partial<Step>) => {
     state = { ...state, steps: { ...state.steps, [key]: { ...state.steps[key], ...change } } };
@@ -108,10 +97,6 @@ export function reduceRun(events: readonly RunEvent[]): RunState {
     const data = event.data ?? {};
     const at = time(event);
     switch (event.type) {
-      case "delivery.admitted":
-        if (typeof data.deliveryId === "string") deliveries.set(data.deliveryId, String(data.source?.channel ?? ""));
-        break;
-
       case "turn.started":
         // A turn after a finished run is a follow-up question or a new run; keep the run's state until a new one starts.
         state = { ...state, started: true };
@@ -137,7 +122,6 @@ export function reduceRun(events: readonly RunEvent[]): RunState {
             noChanges: signals.length === 0,
           };
         }
-        if (key === "approval") publishCall = data.callId;
         break;
       }
 
@@ -161,9 +145,6 @@ export function reduceRun(events: readonly RunEvent[]): RunState {
               baselineRunway: typeof data.output?.baselineRunway === "number" ? data.output.baselineRunway : null,
             };
           }
-        } else if (key === "approval" && state.approval?.status === "discarded") {
-          // Declined by a person: the step is finished, not broken.
-          patch(key, { status: "done", endedAt: at });
         } else {
           patch(key, { status: "failed", endedAt: at, error: errorText(data.error ?? data.output) });
         }
@@ -177,44 +158,15 @@ export function reduceRun(events: readonly RunEvent[]): RunState {
           const others = state.competitors.filter((c) => c.id !== row.id);
           const index = state.competitors.findIndex((c) => c.id === row.id);
           state = { ...state, competitors: index < 0 ? [...others, row] : state.competitors.map((c) => (c.id === row.id ? row : c)) };
+        } else if (data.kind === "competitor-added") {
+          if (!state.added.some((a) => a.id === value.id)) {
+            state = { ...state, added: [...state.added, { id: value.id, name: value.name, pricingUrl: value.pricingUrl, why: value.why }] };
+          }
         } else if (data.kind === "brief-draft") {
           state = { ...state, brief: value, runId: value?.meta?.runId ?? state.runId };
         } else if (data.kind === "brief-published") {
           state = { ...state, published: { url: value.url ?? null, stored: value.stored === true } };
         }
-        break;
-      }
-
-      case "interaction.opened": {
-        if (data.request?.kind !== "approval" || (publishCall && data.subject?.callId && data.subject.callId !== publishCall)) break;
-        state = {
-          ...state,
-          approval: {
-            interactionId: data.interactionId,
-            prompt: String(data.request.prompt ?? ""),
-            options: (data.request.options ?? []).map((o: { id: string; label: string }) => ({ id: o.id, label: o.label })),
-            status: "open",
-            answeredFrom: null,
-          },
-        };
-        patch("approval", { status: "needs-approval" });
-        break;
-      }
-
-      case "response.submitted":
-        if (typeof data.responseId === "string") responses.set(data.responseId, String(data.deliveryId ?? ""));
-        break;
-
-      case "interaction.settled": {
-        if (!state.approval || data.interactionId !== state.approval.interactionId) break;
-        const channel = deliveries.get(responses.get(data.cause?.responseId ?? "") ?? "") ?? "";
-        const status = data.outcome === "accepted" ? "approved" : data.outcome === "declined" ? "discarded" : "withdrawn";
-        state = {
-          ...state,
-          approval: { ...state.approval, status, answeredFrom: status === "withdrawn" ? null : channel.includes("board") ? "the Board" : "here" },
-        };
-        patch("approval", { status: status === "approved" ? "running" : status === "discarded" ? "done" : "failed", endedAt: status === "approved" ? null : at });
-        if (status === "withdrawn") patch("approval", { error: "The approval request was withdrawn before anyone answered." });
         break;
       }
 
@@ -231,7 +183,7 @@ export function reduceRun(events: readonly RunEvent[]): RunState {
           const stopped = data.outcome === "cancelled" ? "The run was stopped before it finished." : "The run stopped before it finished.";
           state = { ...state, error: stopped };
           for (const key of STEP_KEYS) {
-            if (state.steps[key].status === "running" || state.steps[key].status === "needs-approval") {
+            if (state.steps[key].status === "running") {
               patch(key, { status: "failed", endedAt: at, error: state.steps[key].error ?? stopped });
             }
           }
@@ -251,10 +203,10 @@ export const STEP_WORDS: Record<StepKey, string> = {
   decide: "Deciding which changes matter",
   chains: "Working out the effect on your runway",
   brief: "Writing your brief",
-  approval: "Waiting for your approval",
+  publish: "Publishing your brief",
 };
 
-/** Is the run still going, or waiting on a person? */
+/** Is the run still going? */
 export function isActive(state: RunState): boolean {
   return state.started && !state.finished;
 }

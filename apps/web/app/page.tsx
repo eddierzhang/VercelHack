@@ -1,18 +1,24 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { RunControls } from "./_components/active-run";
+import { BriefView } from "./_components/brief/brief-view";
+import { LocalLatest } from "./_components/home/local-latest";
 import { RunButtons } from "./_components/run-buttons";
 import { StartupForm } from "./_components/startup-form";
 import { SampleBadge } from "./_components/ui/badges";
+import { HeroRunway } from "./_components/ui/hero";
+import { Section } from "./_components/ui/section";
 import { Term } from "./_components/ui/trace";
+import { BriefProblem } from "./briefs/[runId]/page";
 import * as f from "@/lib/format";
-import { hasStore, loadBrief, loadIndex } from "@/lib/store";
-import { baseline, profile } from "@/lib/workspace";
+import { hasStore, loadBrief, loadIndex, loadLatestScan } from "@/lib/store";
+import { baseline, chains, profile } from "@/lib/workspace";
 
+// Home is the latest intel: the newest brief in full, with a way to start a new run above it.
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-5">
       <Suspense fallback={<HomeSkeleton />}>
         <HomeBody searchParams={searchParams} />
       </Suspense>
@@ -21,125 +27,115 @@ export default function Home({ searchParams }: PageProps<"/">) {
 }
 
 async function HomeBody({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
-  await connection(); // the headline is never cached
+  await connection(); // the latest run is never cached
   const problem = (await searchParams).problem;
-  const index = (await loadIndex()).filter((entry) => !entry.demo);
-  const [latest, before] = index;
-  const brief = latest ? await loadBrief(latest.runId) : null;
-  const signals = brief?.ok ? brief.brief.signals.slice(0, 3) : [];
-  const results = brief?.ok ? new Map(brief.brief.results.map((r) => [r.id, r])) : new Map();
   const store = hasStore();
+  const [index, scan] = await Promise.all([loadIndex(), loadLatestScan()]);
+  // The newest brief of your own; a sample-data brief only when there is nothing else.
+  const latest = index.find((entry) => !entry.demo) ?? index[0];
+  const loaded = latest ? await loadBrief(latest.runId) : null;
+  const now = new Date();
+  const briefWhen = latest ? f.runMoment(latest.runId) : null;
+  const scanWhen = scan ? new Date(scan.at) : null;
+  // A later scan that found nothing publishes no brief; say so rather than let the brief look current.
+  const quietScan = scan && scanWhen && latest && scan.runId > latest.runId ? { scan, when: scanWhen } : null;
+  const lastWhen = quietScan?.when ?? briefWhen ?? scanWhen;
+
+  const empty = (
+    <Section id="standing-panel" title={<span className="flex items-center gap-2">Where your runway stands {profile.sample && <SampleBadge />}</span>}>
+      <h1 id="standing" className="text-sm font-medium text-muted">
+        Your baseline <Term name="runway" />
+      </h1>
+      <div className="mt-2">
+        <HeroRunway value={baseline.runway} />
+      </div>
+      <p className="mt-3 text-muted">
+        No data yet: no run has produced a brief, so this is the projection from your company numbers alone. <BreakevenLine />
+      </p>
+      <p className="mt-2 text-sm">
+        <Link className="underline underline-offset-4" href="/briefs/sample">See what a brief looks like, with sample data</Link>
+      </p>
+    </Section>
+  );
 
   return (
     <>
       {typeof problem === "string" && (
-        <p role="alert" className="rounded-lg border border-neg p-3 text-sm">{problem}</p>
-      )}
-      {!store && (
-        <p role="status" className="rounded-lg border border-warn bg-warn-bg p-3 text-sm text-warn">
-          <span className="font-medium">No Blob store is connected.</span> A brief is visible only in the run that built it, and
-          week-over-week comparison is off. Connect a private Vercel Blob store to the project to keep a history.
-        </p>
+        <p role="alert" className="rounded-lg border border-neg bg-background p-3 text-sm">{problem}</p>
       )}
 
-      <section aria-labelledby="standing">
-        <p className="flex items-center gap-2 text-xs font-medium tracking-wide text-muted uppercase">
-          Where your runway stands
-          {profile.sample && <SampleBadge />}
-        </p>
-        {latest ? (
-          <>
-            <h1 id="standing" className="mt-1 text-3xl font-bold tracking-tight">
-              Your <Term name="runway" /> is {f.months(latest.runway)}
-            </h1>
-            <p className="mt-1 text-muted">
-              {before
-                ? `${f.monthsChange(latest.runway - before.runway)} since last week's brief (${f.date(before.runDate)}).`
-                : `${f.monthsChange(latest.runway - latest.baselineRunway)} from your baseline; there is no earlier brief to compare with.`}{" "}
-              <BreakevenLine />
-            </p>
-            <p className="mt-2">
-              <Link className="underline underline-offset-4" href={`/briefs/${latest.runId}`}>
-                Read the brief of {f.date(latest.runDate)}
-              </Link>
-            </p>
-          </>
-        ) : (
-          <>
-            <h1 id="standing" className="mt-1 text-3xl font-bold tracking-tight">
-              Your baseline <Term name="runway" /> is {f.months(baseline.runway)}
-            </h1>
-            <p className="mt-1 text-muted">
-              No data yet: no brief has been published, so this is the projection from your company numbers alone. <BreakevenLine />
-            </p>
-          </>
-        )}
-      </section>
-
-      {latest && (
-        <section aria-labelledby="latest-changes">
-          <h2 id="latest-changes" className="mb-1 font-semibold">Latest changes</h2>
-          {signals.length === 0 ? (
-            <p className="text-sm text-muted">No change: nothing material in the latest brief.</p>
-          ) : (
-            <ul className="flex flex-col gap-1 text-sm">
-              {signals.map((signal) => {
-                const result = results.get(signal.id);
-                return (
-                  <li key={signal.id}>
-                    <Link className="underline-offset-4 hover:underline" href={`/briefs/${latest.runId}?open=${encodeURIComponent(signal.id)}#signal-${signal.id}`}>
-                      <span className="font-medium">{signal.competitor}:</span> {signal.change}
-                      {result && <span className="font-semibold"> · your runway {f.monthsSigned(result.runwayDelta)} from baseline</span>}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-      )}
-
-      <section aria-label="Run" className="flex flex-col gap-2">
-        <RunControls>
-          <RunButtons primary={latest ? "live" : "sample"} />
-        </RunControls>
-        <p className="text-sm text-muted">Next run: Monday 07:00 PT.</p>
-      </section>
-
-      <section aria-labelledby="your-startup" className="flex flex-col gap-2">
-        <h2 id="your-startup" className="font-semibold">Run it for your startup</h2>
-        <p className="text-sm text-muted">
-          Give your site, your numbers and the competitors you actually face. The radar reads their pricing pages and recent
-          news, then works out what each one does to your runway.
-        </p>
-        <StartupForm />
-      </section>
-
-      <section aria-labelledby="recent">
-        <h2 id="recent" className="mb-1 font-semibold">Recent briefs</h2>
-        {index.length === 0 ? (
-          <p className="text-sm text-muted">
-            {store ? "No data yet: no brief has been published." : "No data yet: briefs are not kept without a Blob store."}{" "}
-            <Link className="underline underline-offset-4" href="/briefs/sample">See a brief with sample data</Link>.
+      <RunBar>
+        {lastWhen ? (
+          <p data-testid="last-run">
+            <span className="font-semibold">Last run: {f.dateTime(lastWhen)}</span>{" "}
+            <span className="text-muted">({f.ago(lastWhen, now)}{latest?.demo && !quietScan ? ", sample data" : ""})</span>
           </p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="text-xs text-muted">
-              <tr><th className="py-1 font-medium">Date</th><th className="py-1 font-medium">Runway</th><th className="py-1 font-medium">Changes</th></tr>
-            </thead>
-            <tbody>
-              {index.slice(0, 5).map((entry) => (
-                <tr key={entry.runId} className="border-t border-border">
-                  <td className="py-1"><Link className="underline underline-offset-4" href={`/briefs/${entry.runId}`}>{f.date(entry.runDate)}</Link></td>
-                  <td className="py-1">{f.months(entry.runway)}</td>
-                  <td className="py-1">{entry.changes === 0 ? "no change" : entry.changes}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <p className="font-semibold">{store ? "No run yet" : "Latest intel"}</p>
         )}
-      </section>
+        <p className="text-xs text-muted">
+          Next scheduled run: Monday 07:00 PT.{" "}
+          {store && <Link className="underline" href="/briefs">All previous runs</Link>}
+        </p>
+      </RunBar>
+
+      <Section id="your-startup" title="Run it for your startup">
+        <p className="mb-3 text-sm text-muted">
+          Give the name and link of your startup and of the competitors you face. The radar reads their sites, pricing
+          pages and recent news, then works out what each one does to your runway.
+        </p>
+        <StartupForm />
+      </Section>
+
+      {!store && (
+        <p role="status" className="rounded-lg border border-warn bg-warn-bg p-3 text-sm text-warn">
+          <span className="font-medium">No Blob store is connected.</span> Runs are not kept, so this page can only show the last run
+          finished in this browser, and week-over-week comparison is off. Connect a private Vercel Blob store to keep every run.
+        </p>
+      )}
+
+      {quietScan && (
+        <p role="status" className="rounded-lg border border-border bg-background p-3 text-sm">
+          <span className="font-medium">
+            The last run found no material changes; your runway is unchanged at {f.months(quietScan.scan.baselineRunway)}.
+          </span>{" "}
+          The brief below is from the last run that did find changes, on {briefWhen ? f.dateTime(briefWhen) : f.date(latest!.runDate)}.
+        </p>
+      )}
+
+      {latest && loaded ? (
+        loaded.ok ? (
+          <BriefView brief={loaded.brief} status="published" permalink={`/briefs/${latest.runId}`} downloadHref={`/briefs/${latest.runId}/download`} library={chains} canAsk />
+        ) : (
+          <BriefProblem problem={loaded.problem} />
+        )
+      ) : store ? (
+        <>
+          {scan && scanWhen && (
+            <p role="status" className="rounded-lg border border-border bg-background p-3 text-sm font-medium">
+              The last run found no material changes; your runway is unchanged at {f.months(scan.baselineRunway)}.
+            </p>
+          )}
+          {empty}
+        </>
+      ) : (
+        <LocalLatest library={chains} empty={empty} />
+      )}
     </>
+  );
+}
+
+/** At the top of Home: when the last run was, and the buttons that start a new one. */
+function RunBar({ children }: { children: ReactNode }) {
+  return (
+    <section aria-label="Runs" className="no-print flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border border-border bg-background px-4 py-3 shadow-sm">
+      <div className="flex flex-col gap-0.5">{children}</div>
+      <div className="flex flex-col gap-2">
+        <RunControls>
+          <RunButtons primary="live" />
+        </RunControls>
+      </div>
+    </section>
   );
 }
 
@@ -153,14 +149,14 @@ function BreakevenLine() {
   );
 }
 
+// Shaped like Home: the run bar, then the brief's headline and first panels.
 function HomeSkeleton() {
-  const bar = "animate-pulse rounded bg-card";
+  const bar = "animate-pulse rounded bg-border/60";
   return (
-    <div aria-busy="true" aria-label="Loading your runway" className="flex flex-col gap-6">
-      <div className={`${bar} h-4 w-48`} />
-      <div className={`${bar} h-10 w-2/3`} />
-      <div className={`${bar} h-5 w-full`} />
-      <div className="flex gap-3"><div className={`${bar} h-10 w-48`} /><div className={`${bar} h-10 w-48`} /></div>
+    <div aria-busy="true" aria-label="Loading your latest run" className="flex flex-col gap-5">
+      <div className={`${bar} h-16`} />
+      <div className={`${bar} h-64`} />
+      <div className={`${bar} h-28`} />
       <div className={`${bar} h-24`} />
     </div>
   );

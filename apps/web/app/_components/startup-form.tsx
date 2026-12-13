@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { startCustomRun, type CustomRunInput } from "@/app/actions";
 
-type Row = { name: string; pricingUrl: string; changelogUrl: string };
+type Row = { name: string; url: string };
 type Saved = {
   url: string;
   name: string;
@@ -17,8 +17,8 @@ type Saved = {
   competitors: Row[];
 };
 
-const KEY = "runway-radar-startup-form";
-const EMPTY_ROW: Row = { name: "", pricingUrl: "", changelogUrl: "" };
+const KEY = "runway-radar-startup-form-v2";
+const EMPTY_ROW: Row = { name: "", url: "" };
 const EMPTY: Saved = {
   url: "",
   name: "",
@@ -48,7 +48,13 @@ function rate(text: string): number | undefined {
   return Number.isFinite(n) ? n / 100 : Number.NaN;
 }
 
-/** Your startup's link and numbers, plus the competitors you name, for a one-off run. */
+/** "otter.ai" → "https://otter.ai". */
+function withScheme(text: string): string {
+  const t = text.trim();
+  return /^https?:\/\//i.test(t) ? t : `https://${t}`;
+}
+
+/** Your startup's name and link, plus the competitors you name, for a one-off run. Numbers are optional. */
 export function StartupForm() {
   const [form, setForm] = useState<Saved>(EMPTY);
   const [problem, setProblem] = useState("");
@@ -87,24 +93,19 @@ export function StartupForm() {
     };
     const bad = Object.entries(numbers).find(([, v]) => v !== undefined && Number.isNaN(v));
     if (bad) return setProblem(`“${bad[0]}” isn't a number. Use forms like 50000, 50k or 2.5M, or 8 for 8%.`);
-    if (numbers.mrr === undefined || numbers.netBurn === undefined || numbers.cash === undefined) {
-      return setProblem("MRR, monthly burn and cash are needed to work out runway.");
-    }
-    const competitors = form.competitors
-      .filter((r) => r.name.trim() || r.pricingUrl.trim())
-      .map((r) => ({
-        name: r.name.trim(),
-        pricingUrl: r.pricingUrl.trim(),
-        ...(r.changelogUrl.trim() ? { changelogUrl: r.changelogUrl.trim() } : {}),
-      }));
-    if (competitors.length === 0) return setProblem("Add at least one competitor with its pricing page.");
+    const core = [numbers.mrr, numbers.netBurn, numbers.cash].filter((v) => v !== undefined).length;
+    if (core !== 0 && core !== 3) return setProblem("Give all three of MRR, monthly burn and cash, or leave all three empty.");
+    const rows = form.competitors.filter((r) => r.name.trim() || r.url.trim());
+    if (rows.some((r) => !r.name.trim() || !r.url.trim())) return setProblem("Each competitor needs both a name and a link.");
+    if (rows.length === 0) return setProblem("Add at least one competitor: its name and a link to its site.");
+    const competitors = rows.map((r) => ({ name: r.name.trim(), url: withScheme(r.url) }));
     const input: CustomRunInput = {
       startup: {
-        url: form.url.trim(),
-        ...(form.name.trim() ? { name: form.name.trim() } : {}),
-        mrr: numbers.mrr,
-        netBurn: numbers.netBurn,
-        cash: numbers.cash,
+        name: form.name.trim(),
+        url: withScheme(form.url),
+        ...(numbers.mrr !== undefined ? { mrr: numbers.mrr } : {}),
+        ...(numbers.netBurn !== undefined ? { netBurn: numbers.netBurn } : {}),
+        ...(numbers.cash !== undefined ? { cash: numbers.cash } : {}),
         ...(numbers.monthlyGrowth !== undefined ? { monthlyGrowth: numbers.monthlyGrowth } : {}),
         ...(numbers.monthlyChurn !== undefined ? { monthlyChurn: numbers.monthlyChurn } : {}),
         ...(numbers.grossMargin !== undefined ? { grossMargin: numbers.grossMargin } : {}),
@@ -131,32 +132,34 @@ export function StartupForm() {
     >
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 font-medium">Your startup</legend>
-        <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
+        <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
           <label className={label}>
-            Website
-            <input required type="url" value={form.url} onChange={set("url")} placeholder="https://yourstartup.com" className={field} />
+            Name
+            <input required value={form.name} onChange={set("name")} placeholder="Notewell" className={field} />
           </label>
           <label className={label}>
-            Name <span className="text-xs text-muted">optional</span>
-            <input value={form.name} onChange={set("name")} placeholder="From the site if blank" className={field} />
-          </label>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <label className={label}>
-            MRR
-            <input required value={form.mrr} onChange={set("mrr")} placeholder="50k" inputMode="decimal" className={field} />
-          </label>
-          <label className={label}>
-            Net burn a month
-            <input required value={form.netBurn} onChange={set("netBurn")} placeholder="200k" inputMode="decimal" className={field} />
-          </label>
-          <label className={label}>
-            Cash in the bank
-            <input required value={form.cash} onChange={set("cash")} placeholder="2M" inputMode="decimal" className={field} />
+            Link
+            <input required value={form.url} onChange={set("url")} placeholder="yourstartup.com" inputMode="url" className={field} />
           </label>
         </div>
         <details className="text-sm">
-          <summary className="cursor-pointer text-muted">More numbers (optional; defaults are labeled as assumed)</summary>
+          <summary className="cursor-pointer text-muted">
+            Your numbers (optional: without MRR, burn and cash the runway uses sample numbers, labeled as sample)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <label className={label}>
+              MRR
+              <input value={form.mrr} onChange={set("mrr")} placeholder="50k" inputMode="decimal" className={field} />
+            </label>
+            <label className={label}>
+              Net burn a month
+              <input value={form.netBurn} onChange={set("netBurn")} placeholder="200k" inputMode="decimal" className={field} />
+            </label>
+            <label className={label}>
+              Cash in the bank
+              <input value={form.cash} onChange={set("cash")} placeholder="2M" inputMode="decimal" className={field} />
+            </label>
+          </div>
           <div className="mt-3 grid gap-3 sm:grid-cols-4">
             <label className={label}>
               Growth % / month
@@ -182,22 +185,14 @@ export function StartupForm() {
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 font-medium">Your competitors</legend>
         {form.competitors.map((row, i) => (
-          <div key={i} className="grid gap-2 sm:grid-cols-[1fr_1.5fr_1.5fr_auto] sm:items-end">
+          <div key={i} className="grid gap-2 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
             <label className={label}>
               {i === 0 && "Name"}
               <input value={row.name} onChange={setRow(i, "name")} placeholder="Otter.ai" aria-label={`Competitor ${i + 1} name`} className={field} />
             </label>
             <label className={label}>
-              {i === 0 && "Pricing page"}
-              <input type="url" value={row.pricingUrl} onChange={setRow(i, "pricingUrl")} placeholder="https://otter.ai/pricing" aria-label={`Competitor ${i + 1} pricing page`} className={field} />
-            </label>
-            <label className={label}>
-              {i === 0 && (
-                <span>
-                  Changelog <span className="text-xs text-muted">optional</span>
-                </span>
-              )}
-              <input type="url" value={row.changelogUrl} onChange={setRow(i, "changelogUrl")} placeholder="https://…/changelog" aria-label={`Competitor ${i + 1} changelog`} className={field} />
+              {i === 0 && "Link"}
+              <input value={row.url} onChange={setRow(i, "url")} placeholder="otter.ai" inputMode="url" aria-label={`Competitor ${i + 1} link`} className={field} />
             </label>
             <button
               type="button"
@@ -230,7 +225,7 @@ export function StartupForm() {
           {pending ? "Starting…" : "Run the radar for my startup"}
         </button>
         <p className="text-xs text-muted">
-          A one-off run: it reads these pages and the last 14 days of news, and nothing is added to the weekly history.
+          A one-off run: the agent reads each site, finds the pricing pages and the last 14 days of news, then runs the runway chains. Nothing is added to the weekly history.
         </p>
       </div>
       {problem && <p role="alert" className="text-sm text-neg">{problem}</p>}
