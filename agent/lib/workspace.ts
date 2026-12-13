@@ -1,4 +1,4 @@
-// Helpers for the files eve seeds into the agent's own sandbox from agent/workspace/.
+// Helpers for the files eve seeds into the agent's own sandbox from agent/sandbox/workspace/.
 
 type TextSandbox = {
   readTextFile(args: { path: string }): PromiseLike<string | null>;

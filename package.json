@@ -15,7 +15,9 @@
     "typecheck": "tsc",
     "dev:web": "next dev apps/web",
     "dev:all": "vercel dev --local",
-    "build:web": "next build apps/web"
+    "build:web": "next build apps/web",
+    "check:chains": "python3 agent/sandbox/workspace/runway.py --profile agent/sandbox/workspace/profile.json --chains agent/sandbox/workspace/chains.json --check",
+    "demo:local": "python3 scripts/run_local.py"
   },
   "dependencies": {
     "@eve/board": "^0.2.1",
