@@ -57,7 +57,7 @@ export default function WatchPage() {
               ({autoAdd.maxTotal} in total). Each one&apos;s pricing page must load, show a price and mention your category
               ({autoAdd.keywords.join(", ")}). Their pages are compared from the scan after they are added.
             </p>
-            <Suspense fallback={<div aria-busy="true" className="h-16 animate-pulse rounded bg-border/60" />}>
+            <Suspense fallback={<div aria-busy="true" className="h-16 animate-pulse rounded bg-card" />}>
               <AddedCompetitors />
             </Suspense>
           </>

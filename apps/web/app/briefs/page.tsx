@@ -13,7 +13,7 @@ export default function HistoryPage() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8">
       <h1 className="text-2xl font-bold tracking-tight">How your <Term name="runway" /> has moved</h1>
-      <Suspense fallback={<div aria-busy="true" className="h-64 animate-pulse rounded bg-border/60" />}>
+      <Suspense fallback={<div aria-busy="true" className="h-64 animate-pulse rounded bg-card" />}>
         <History />
       </Suspense>
     </main>

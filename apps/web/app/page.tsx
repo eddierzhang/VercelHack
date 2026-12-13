@@ -6,7 +6,6 @@ import { BriefView } from "./_components/brief/brief-view";
 import { LocalLatest } from "./_components/home/local-latest";
 import { RunButtons } from "./_components/run-buttons";
 import { SampleBadge } from "./_components/ui/badges";
-import { HeroRunway } from "./_components/ui/hero";
 import { Section } from "./_components/ui/section";
 import { Term } from "./_components/ui/trace";
 import { BriefProblem } from "./briefs/[runId]/page";
@@ -42,13 +41,10 @@ async function HomeBody({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
 
   const empty = (
     <Section id="standing-panel" title={<span className="flex items-center gap-2">Where your runway stands {profile.sample && <SampleBadge />}</span>}>
-      <h1 id="standing" className="text-sm font-medium text-muted">
-        Your baseline <Term name="runway" />
+      <h1 id="standing" className="text-3xl font-bold tracking-tight">
+        Your baseline <Term name="runway" /> is {f.months(baseline.runway)}
       </h1>
-      <div className="mt-2">
-        <HeroRunway value={baseline.runway} />
-      </div>
-      <p className="mt-3 text-muted">
+      <p className="mt-1 text-muted">
         No data yet: no run has produced a brief, so this is the projection from your company numbers alone. <BreakevenLine />
       </p>
       <p className="mt-2 text-sm">
@@ -142,7 +138,7 @@ function BreakevenLine() {
 
 // Shaped like Home: the run bar, then the brief's headline and first panels.
 function HomeSkeleton() {
-  const bar = "animate-pulse rounded bg-border/60";
+  const bar = "animate-pulse rounded bg-card";
   return (
     <div aria-busy="true" aria-label="Loading your latest run" className="flex flex-col gap-5">
       <div className={`${bar} h-16`} />
