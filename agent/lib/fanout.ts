@@ -35,6 +35,9 @@ async function runInVercelSandbox(job: BoxJob): Promise<string> {
   const sandbox = await Sandbox.create({
     resources: { vcpus: 2 },
     timeout: 10 * 60 * 1000,
+    // A job box is thrown away when its command ends. Without this, stopping it saves its
+    // whole filesystem as a snapshot that counts against the account's storage for 30 days.
+    persistent: false,
     tags: { app: "runway-radar", job: job.name.slice(0, 60) },
   });
   try {
@@ -53,6 +56,8 @@ async function runInVercelSandbox(job: BoxJob): Promise<string> {
     return buf.toString("utf8");
   } finally {
     await sandbox.stop().catch(() => undefined);
+    // Remove the box and anything it did save.
+    await sandbox.delete({ deleteOrphanSnapshots: true }).catch(() => undefined);
   }
 }
 
