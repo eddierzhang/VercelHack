@@ -1,25 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const SAMPLE_PROMPT =
   "Cash $4.2M, MRR $120k growing 8%/mo, 2% churn, 62% margin, opex $384k/mo. " +
   "What is our runway, and what happens if a competitor's price cut slows our growth to 6.5%?";
 
-const KEY_STORAGE = "runway-radar-access-key";
-
 export default function Home() {
   const [prompt, setPrompt] = useState(SAMPLE_PROMPT);
-  const [accessKey, setAccessKey] = useState("");
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    try {
-      setAccessKey(localStorage.getItem(KEY_STORAGE) ?? "");
-    } catch {}
-  }, []);
 
   async function run(event: React.FormEvent) {
     event.preventDefault();
@@ -27,21 +18,13 @@ export default function Home() {
     setError("");
     setAnswer("");
     try {
-      localStorage.setItem(KEY_STORAGE, accessKey);
-    } catch {}
-
-    try {
       const res = await fetch("/api/agent", {
         method: "POST",
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${accessKey}`,
-        },
+        headers: { "content-type": "application/json" },
         body: JSON.stringify({ prompt }),
       });
       const data = await res.json().catch(() => ({}));
-      if (res.status === 401) setError("That access key was not accepted.");
-      else if (!res.ok) setError(data.error ?? `Request failed (${res.status}).`);
+      if (!res.ok) setError(data.error ?? `Request failed (${res.status}).`);
       else setAnswer(data.text);
     } catch {
       setError("Could not reach the agent. Check your connection and try again.");
@@ -70,17 +53,6 @@ export default function Home() {
             onChange={(e) => setPrompt(e.target.value)}
             rows={5}
             required
-            className={`${field} font-normal`}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          Access key
-          <input
-            type="password"
-            value={accessKey}
-            onChange={(e) => setAccessKey(e.target.value)}
-            required
-            autoComplete="off"
             className={`${field} font-normal`}
           />
         </label>
