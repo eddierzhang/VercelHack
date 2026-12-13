@@ -1,0 +1,56 @@
+# Board tasks sync to GitHub issues. Label an issue `droid:add-competitor` or
+# `droid:add-chain` and a Factory Droid opens a PR for review.
+name: Droid tasks
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  droid:
+    if: startsWith(github.event.label.name, 'droid:')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - run: npm ci
+
+      - name: Install droid CLI
+        run: |
+          curl -fsSL https://app.factory.ai/cli | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Run droid
+        env:
+          FACTORY_API_KEY: ${{ secrets.FACTORY_API_KEY }}
+          DROID: ${{ github.event.label.name }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          droid exec --auto low "Use the ${DROID#droid:} droid for this task. Title: $ISSUE_TITLE
+
+          $ISSUE_BODY"
+
+      - name: Open PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+        run: |
+          git diff --quiet && { gh issue comment "$ISSUE" --body "Droid made no changes."; exit 0; }
+          branch="droid/issue-$ISSUE"
+          git config user.name "factory-droid"
+          git config user.email "droid@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A
+          git commit -m "$ISSUE_TITLE (#$ISSUE)"
+          git push origin "$branch"
+          gh pr create --title "$ISSUE_TITLE" --body "Closes #$ISSUE. Opened by a Factory Droid; review before merging."
