@@ -131,7 +131,7 @@ export function BriefView({ brief, status, downloadHref, library, canAsk, sessio
       )}
 
       {/* 1. Headline */}
-      <header className="grid gap-x-6 gap-y-2 md:grid-cols-[1fr_300px]">
+      <header className="panel grid gap-x-6 gap-y-2 rounded-xl border-2 border-foreground/15 bg-background p-4 md:grid-cols-[1fr_300px]">
         <div>
           <p className="flex flex-wrap items-center gap-2 text-xs font-medium tracking-wide text-muted uppercase">
             Weekly brief · {f.date(brief.meta.runDate)}

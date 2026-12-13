@@ -63,6 +63,9 @@ body {
 
 /* Printing a brief: everything open, nothing interactive. */
 @media print {
+  .panel {
+    break-inside: avoid;
+  }
   .no-print {
     display: none !important;
   }

@@ -11,9 +11,12 @@ export const gateConfigured = () => Boolean(process.env.RADAR_PASSCODE);
 export const openForLocalDev = () => !gateConfigured() && process.env.NODE_ENV !== "production" && !process.env.VERCEL;
 
 export async function isSignedIn(): Promise<boolean> {
+  // Read the request first, always: the answer belongs to one visitor, so nothing that depends
+  // on it may be prerendered at build time (when no passcode is set, it would bake in "signed out").
+  const cookie = (await cookies()).get(GATE_COOKIE)?.value;
   if (openForLocalDev()) return true;
   if (!gateConfigured()) return false;
-  return (await cookies()).get(GATE_COOKIE)?.value === gateToken(process.env.RADAR_PASSCODE!);
+  return cookie === gateToken(process.env.RADAR_PASSCODE!);
 }
 
 export async function requireUser(): Promise<void> {

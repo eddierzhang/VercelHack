@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { RunControls } from "./_components/active-run";
 import { RunButtons } from "./_components/run-buttons";
 import { SampleBadge } from "./_components/ui/badges";
+import { Section } from "./_components/ui/section";
 import { Term } from "./_components/ui/trace";
 import * as f from "@/lib/format";
 import { hasStore, loadBrief, loadIndex } from "@/lib/store";
@@ -41,14 +42,10 @@ async function HomeBody({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
         </p>
       )}
 
-      <section aria-labelledby="standing">
-        <p className="flex items-center gap-2 text-xs font-medium tracking-wide text-muted uppercase">
-          Where your runway stands
-          {profile.sample && <SampleBadge />}
-        </p>
+      <Section id="standing-panel" title={<span className="flex items-center gap-2">Where your runway stands {profile.sample && <SampleBadge />}</span>}>
         {latest ? (
           <>
-            <h1 id="standing" className="mt-1 text-3xl font-bold tracking-tight">
+            <h1 id="standing" className="text-3xl font-bold tracking-tight">
               Your <Term name="runway" /> is {f.months(latest.runway)}
             </h1>
             <p className="mt-1 text-muted">
@@ -65,7 +62,7 @@ async function HomeBody({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
           </>
         ) : (
           <>
-            <h1 id="standing" className="mt-1 text-3xl font-bold tracking-tight">
+            <h1 id="standing" className="text-3xl font-bold tracking-tight">
               Your baseline <Term name="runway" /> is {f.months(baseline.runway)}
             </h1>
             <p className="mt-1 text-muted">
@@ -73,11 +70,10 @@ async function HomeBody({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
             </p>
           </>
         )}
-      </section>
+      </Section>
 
       {latest && (
-        <section aria-labelledby="latest-changes">
-          <h2 id="latest-changes" className="mb-1 font-semibold">Latest changes</h2>
+        <Section id="latest-changes" title="Latest changes" aside="Effect on your runway is compared with your baseline.">
           {signals.length === 0 ? (
             <p className="text-sm text-muted">No change: nothing material in the latest brief.</p>
           ) : (
@@ -95,18 +91,18 @@ async function HomeBody({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
               })}
             </ul>
           )}
-        </section>
+        </Section>
       )}
 
-      <section aria-label="Run" className="flex flex-col gap-2">
-        <RunControls>
-          <RunButtons primary={latest ? "live" : "sample"} />
-        </RunControls>
-        <p className="text-sm text-muted">Next run: Monday 07:00 PT.</p>
-      </section>
+      <Section id="run" title="Run a scan" aside="Next scheduled run: Monday 07:00 PT.">
+        <div className="flex flex-col gap-2">
+          <RunControls>
+            <RunButtons primary={latest ? "live" : "sample"} />
+          </RunControls>
+        </div>
+      </Section>
 
-      <section aria-labelledby="recent">
-        <h2 id="recent" className="mb-1 font-semibold">Recent briefs</h2>
+      <Section id="recent" title="Recent briefs">
         {index.length === 0 ? (
           <p className="text-sm text-muted">
             {store ? "No data yet: no brief has been published." : "No data yet: briefs are not kept without a Blob store."}{" "}
@@ -128,7 +124,7 @@ async function HomeBody({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
             </tbody>
           </table>
         )}
-      </section>
+      </Section>
     </>
   );
 }

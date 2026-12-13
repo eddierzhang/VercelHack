@@ -6,7 +6,7 @@ import { briefSchema } from "@engine/schemas";
 import { headlineOf } from "@engine/brief";
 import { startRun } from "@/app/actions";
 import { SampleBadge } from "../ui/badges";
-import { SectionBoundary } from "../ui/section";
+import { Section, SectionBoundary } from "../ui/section";
 import { useRun } from "./use-run";
 import { changeWord } from "@/lib/brief-model";
 import * as f from "@/lib/format";
@@ -120,7 +120,8 @@ export function RunView({ sessionId }: { sessionId: string }) {
         <p role="alert" className="text-sm text-neg">The live connection dropped. The run carries on; reload to catch up.</p>
       )}
 
-      <ol className="flex flex-col" aria-label="Steps of this run">
+      <Section id="steps" title="Steps of this run" aside="Each step shows its time; raw detail is behind an expand.">
+      <ol className="flex flex-col pl-3" aria-label="Steps of this run">
         {STEP_KEYS.map((key, index) => (
           <StepRow key={key} index={index} name={STEP_WORDS[key]} step={state.steps[key]} skipped={state.finished && state.steps[key].status === "waiting"}>
             <SectionBoundary name={STEP_WORDS[key]}>
@@ -129,11 +130,12 @@ export function RunView({ sessionId }: { sessionId: string }) {
           </StepRow>
         ))}
       </ol>
+      </Section>
 
       {state.added.length > 0 && (
-        <section aria-labelledby="added-title" className="rounded-lg border border-border bg-card p-3 text-sm" data-testid="added-competitors">
-          <h2 id="added-title" className="font-semibold">Added to your watchlist by this scan, without review</h2>
-          <ul className="mt-1 list-disc pl-5">
+        <Section id="added" title="Added to your watchlist by this scan" aside="Without review.">
+          <div className="text-sm" data-testid="added-competitors">
+          <ul className="list-disc pl-5">
             {state.added.map((a) => (
               <li key={a.id}>
                 <span className="font-medium">{a.name}</span>: {a.why}{" "}
@@ -144,7 +146,8 @@ export function RunView({ sessionId }: { sessionId: string }) {
           <p className="mt-1 text-muted">
             Their pages are compared from the next scan on. <Link className="underline" href="/watch#added">See or remove them on the Watchlist</Link>.
           </p>
-        </section>
+          </div>
+        </Section>
       )}
 
       {state.reply && state.finished && (
