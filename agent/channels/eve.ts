@@ -1,15 +1,22 @@
 import { eveChannel } from "eve/channels/eve";
-import { localDev, none, vercelOidc } from "eve/channels/auth";
+import { type AuthFn, localDev, vercelOidc } from "eve/channels/auth";
+
+import { cookieHasToken } from "../../packages/engine/gate.ts";
+
+// The web app's sign-in: a cookie set once the shared passcode (RADAR_PASSCODE) is entered.
+// Everyone who has the passcode is one caller, "team". Without RADAR_PASSCODE set, no
+// browser request is accepted in a deployment.
+const passcode: AuthFn<Request> = async (request) => {
+  if (!cookieHasToken(request.headers.get("cookie"), process.env.RADAR_PASSCODE)) return null;
+  return { authenticator: "passcode", principalId: "team", principalType: "user", attributes: {} };
+};
 
 export default eveChannel({
   auth: [
+    passcode,
     // Lets the eve TUI and your Vercel deployments reach the deployed agent.
     vercelOidc(),
-    // Open on localhost for `eve dev` and the REPL; ignored in production.
+    // Open on localhost for `eve dev` and `vercel dev`; ignored in production.
     localDev(),
-    // Public demo: anyone who can open the site can run the agent, and all
-    // anonymous visitors count as one caller. Replace with your app's auth
-    // provider (Auth.js, Clerk, Sign in with Vercel) before handling private data.
-    none(),
   ],
 });

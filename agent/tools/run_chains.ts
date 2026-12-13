@@ -18,7 +18,15 @@ const signal = z.object({
   date: z.string().describe("When it was seen or announced (YYYY-MM-DD)."),
   sourceUrl: z.string(),
   source: z.literal("public").default("public"),
+  competitorId: z.string().optional().describe("The competitor's id from snapshot_competitors, so the brief can show the page's before and after text."),
+  pageKind: z.string().optional().describe("The kind of the page the change was read from: pricing, changelog or news."),
   ...chainInput,
+});
+
+const dismissed = z.object({
+  competitor: z.string(),
+  page: z.string().describe("The kind of page: pricing, changelog or news."),
+  reason: z.string().max(200).describe("One line on why this difference is not material, e.g. 'reworded the footer'."),
 });
 
 const prediction = z.object({
@@ -32,19 +40,22 @@ const prediction = z.object({
   ...chainInput,
 });
 
-type Result = { id: string; chainName: string; steps: string[]; runwayBefore: number; runwayAfter: number; runwayDelta: number };
+type Result = { id: string; chainName: string; steps: string[]; runwayBefore: number; runwayAfter: number; runwayDelta: number; runwayRange: [number, number] };
 
 export default defineTool({
   description:
     "Record this week's material changes and predictions, and run the matching cause-and-effect chain for each one " +
     "on the startup profile, in an isolated sandbox. Returns each chain's steps and the runway change in months. " +
-    "Call after snapshot_competitors with only real changes; pass empty signals when nothing material changed.",
+    "Call after snapshot_competitors with only real changes; pass empty signals when nothing material changed. " +
+    "List every changed page you decided was not material under dismissed, with a one-line reason. " +
+    "Every runway figure you report must come from this tool's results, never from your own arithmetic.",
   inputSchema: z.object({
     runId: z.string(),
     signals: z.array(signal),
     predictions: z.array(prediction).max(9).default([]),
+    dismissed: z.array(dismissed).default([]),
   }),
-  async execute({ runId, signals, predictions }, ctx) {
+  async execute({ runId, signals, predictions, dismissed }, ctx) {
     const sandbox = await ctx.getSandbox();
     const dir = runDir(runId);
     const [engine, profile, chains, snapshotMeta] = await Promise.all([
@@ -69,9 +80,9 @@ export default defineTool({
         command: "python3 runway.py --profile profile.json --chains chains.json --items items.json",
       },
     ]);
-    const { baselineRunway, results } = JSON.parse(run!.output) as { baselineRunway: number; results: Result[] };
+    const { baselineRunway, baseline, results } = JSON.parse(run!.output) as { baselineRunway: number; baseline: unknown; results: Result[] };
 
-    const analysis = { meta: JSON.parse(snapshotMeta), baselineRunway, signals, predictions, results };
+    const analysis = { meta: JSON.parse(snapshotMeta), baselineRunway, baseline, signals, predictions, dismissed, results };
     await sandbox.writeTextFile({ path: `${dir}/analysis.json`, content: JSON.stringify(analysis) });
     if (!analysis.meta.demo) {
       await openStore(sandbox).write(`signals/${analysis.meta.runDate}.json`, JSON.stringify(signals));
@@ -84,7 +95,7 @@ export default defineTool({
         id: r.id,
         chain: r.chainName,
         steps: r.steps,
-        runway: `${r.runwayBefore} → ${r.runwayAfter} months (${r.runwayDelta >= 0 ? "+" : ""}${r.runwayDelta})`,
+        runway: `${r.runwayBefore} → ${r.runwayAfter} months (${r.runwayDelta >= 0 ? "+" : ""}${r.runwayDelta}), range ${r.runwayRange[0]} to ${r.runwayRange[1]}`,
       })),
     };
   },
