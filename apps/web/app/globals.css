@@ -2,25 +2,78 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #171a21;
+  --muted: #5b6472;
+  --border: #d9dde3;
+  --card: #f6f7f9;
+  --accent: #1f4fa3;
+  --neg: #b42318;
+  --pos: #067647;
+  --warn: #8a4b00;
+  --warn-bg: #fff4e5;
+  --added-bg: #d7f5e0;
+  --removed-bg: #fde0dc;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-accent: var(--accent);
+  --color-neg: var(--neg);
+  --color-pos: var(--pos);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-added-bg: var(--added-bg);
+  --color-removed-bg: var(--removed-bg);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0d0f13;
+    --foreground: #e9ebef;
+    --muted: #9aa3b2;
+    --border: #2b303a;
+    --card: #161a21;
+    --accent: #8fb4ff;
+    --neg: #ff8a7a;
+    --pos: #5fd39a;
+    --warn: #ffc77a;
+    --warn-bg: #33260f;
+    --added-bg: #123d24;
+    --removed-bg: #4a1c17;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Printing a brief: everything open, nothing interactive. */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-open {
+    display: block !important;
+  }
+  details > *:not(summary) {
+    display: block !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
 }
