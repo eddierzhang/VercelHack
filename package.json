@@ -13,7 +13,7 @@
     "eval": "eve eval",
     "start": "eve start",
     "typecheck": "tsc",
-    "dev:web": "next dev apps/web",
+    "dev:web": "node --env-file-if-exists=.env.local node_modules/next/dist/bin/next dev apps/web",
     "dev:all": "vercel dev --local",
     "build:web": "next build apps/web",
     "check:chains": "python3 agent/sandbox/workspace/runway.py --profile agent/sandbox/workspace/profile.json --chains agent/sandbox/workspace/chains.json --check",
@@ -36,6 +36,7 @@
     "@types/node": "26.x",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "just-bash": "^3.6.4",
     "tailwindcss": "4.3.3",
     "typescript": "7.0.2"
   },
