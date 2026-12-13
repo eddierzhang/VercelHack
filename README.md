@@ -32,7 +32,8 @@ Mon 07:00 PT (or "run now" on the Board)  ── eve schedule ──▶ Board th
 | **AI Gateway** | `agent/agent.ts` | Routes the agent's model calls: spotting real changes, predictions, the brief's question. |
 | **Vercel Blob** | `agent/lib/store.ts`, `publish_brief.ts` | One private store: weekly page snapshots, signals, predictions and published briefs. The web app serves briefs at `/briefs/<runId>`. Without a store, a brief is shown only in the run that built it. |
 | **Factory Droids** | `.factory/droids/`, `agent/tools/run_droid.ts`, `agent/lib/droid.ts` | A Board task is claimed by the agent, which runs the Droid on a fresh clone in a Vercel Sandbox, runs the repo checks, and opens a PR. See [Droid tasks](#droid-tasks-board--droid--pr). A labeled GitHub issue (`.github/workflows/droid-tasks.yml`) still works as a fallback. |
-| **Web app** | `apps/web/` | Next.js 16 site that runs the agent from the browser: start a demo or the weekly radar, watch the steps, approve publishing, read the brief, ask follow-ups. `vercel.ts` deploys it beside the agent, which serves `/eve/v1/*`. |
+| **Web app** | `apps/web/` | Next.js 16 site: Home, a run page with a five-step timeline and approval, the interactive brief, History and Watchlist. `vercel.ts` deploys it beside the agent, which serves `/eve/v1/*`. |
+| **Engine** | `packages/engine/` | The runway engine in TypeScript, so sliders and what-ifs recalculate in the browser. `npm test` holds it to `runway.py` on 29 fixture cases. Also the brief schema (`version: 2`) that every brief is validated against. |
 
 ## Files
 
@@ -44,7 +45,7 @@ agent/
   channels/eve.ts                      eve channel (TUI, web)
   tools/snapshot_competitors.ts        fan-out: one sandbox per competitor, diff against last week
   tools/run_chains.ts                  records signals/predictions, runs the runway chains
-  tools/build_brief.ts                 renders the brief page in a sandbox
+  tools/build_brief.ts                 assembles the brief JSON (engine figures only) and its HTML copy
   tools/publish_brief.ts               sends the brief to the web app and saves it to Blob; always needs approval
   tools/web_search.ts, web_fetch.ts    find competitors and read the startup's site (one-off runs)
   lib/profile.ts                       typed-in startup numbers and their defaults
@@ -58,7 +59,20 @@ agent/
     fetch_pages.py                     fetches and cleans one competitor's pages
     build_brief.py                     brief JSON → self-contained HTML
     demo/                              recorded fixture of a fictional competitor
+packages/engine/                       TypeScript engine, brief schema, word diff, passcode token
+apps/web/
+  app/page.tsx                         Home: where your runway stands
+  app/runs/[runId]/                    one run: timeline, approval, draft brief
+  app/briefs/[runId]/                  a published brief (`/briefs/sample` is public sample data)
+  app/briefs/page.tsx, app/watch/      History and Watchlist
+  app/api/what-if/                     reads a what-if question into a chain and its inputs
+  lib/run-reducer.ts                   agent events → { steps, competitors, approval, error }
+  lib/format.ts                        the only place numbers are formatted
+  lib/store.ts                         the only place Blob is read
+  proxy.ts, lib/auth.ts                the passcode gate
+e2e/                                   Playwright tests (local backend)
 scripts/run_local.py                   chains + brief on one machine, no Vercel or model
+scripts/build_sample.ts                rebuilds the sample brief the site ships with
 examples/                              demo signals and the sample brief
 ```
 
@@ -71,6 +85,8 @@ npm install
 npm run check:chains      # every chain on the sample profile
 npm run demo:local        # writes out/brief.html from examples/demo-run.json
 npm run typecheck
+npm test                  # engine parity with runway.py, formatters, run reducer
+npm run test:e2e          # Playwright: gate, sample run → approve → brief → slider (uses your installed Chrome)
 npm run dev               # chat with the agent: "run a demo" or "run this week's radar"
 npm run dev:all           # web app + agent (Vercel CLI 59.16+)
 ```
@@ -96,12 +112,15 @@ npx eve link
 npx eve deploy
 ```
 
-Open the site and press **Run the demo**. The eve channel in `agent/channels/eve.ts` uses `none()`, so anyone who can open the site can run the agent; replace it with real sign-in before handling private data. For saved briefs and week-over-week comparison, connect a **private** Vercel Blob store to the project.
+The site and the agent share one gate: a shared passcode. Set `RADAR_PASSCODE` on the project; people enter it at `/sign-in` and get a cookie that both the site (`apps/web/proxy.ts`) and the eve channel (`agent/channels/eve.ts`) check. Without `RADAR_PASSCODE`, a deployed site shows only the sign-in page and the public sample brief, and the agent refuses browser requests. Anyone with the passcode can start a run and approve a brief. Only `/briefs/sample` (fictional data, read-only) is public.
+
+For saved briefs, History and week-over-week comparison, connect a **private** Vercel Blob store to the project. Without one, a brief is visible only from the run that built it.
 
 Then, on the Board, ask the agent: "Watch `radar`. When someone posts 'run now', run this week's Runway Radar." The watch also carries the approval replies for the Monday thread.
 
 | Variable | Purpose |
 | --- | --- |
+| `RADAR_PASSCODE` | The shared passcode for the site and the agent. Required on Vercel. |
 | `RADAR_BOARD_CHANNEL` | Board channel for the Monday thread. Default `radar`. |
 | `BLOB_READ_WRITE_TOKEN` | Set automatically when you connect a Vercel Blob store. |
 | `RADAR_BACKEND` | `vercel` or `local`, to force a sandbox backend. |
@@ -142,7 +161,11 @@ The agent claims only tasks its own project created. To let people create tasks 
 
 - **Competitor:** add an entry to `agent/sandbox/workspace/competitors.json`, or post the request in the Board's `radar-requests` channel and the `add-competitor` Droid opens a PR.
 - **Chain rule:** add an entry to `chains.json` with `params`, `assumptions` (each with a `why`), optional `derive`, `effects` and `steps`. Effect types: `growth`, `newDealPrice`, `churn`, `margin`, `opex`, `price`. Run `npm run check:chains`.
-- **Startup:** edit `profile.json`.
+- **Startup:** edit `profile.json`. Remove `"sample": true` when the numbers are real; it is what puts the "Sample data" label on every screen.
+
+Each assumption carries a `min` and `max`: the slider's range, and the source of the range shown beside every runway figure. After changing `chains.json` or `runway.py`, run `npm run check:chains` (it rewrites the fixture cases in `packages/engine/fixtures/`), then `npm run build:sample` and `npm test`, which fails if the TypeScript engine no longer matches.
+
+The Watchlist page is read-only; its "Propose a change" links open a prefilled GitHub issue with the droid label.
 
 The agent's instructions tell it not to edit these files itself and to point people to a PR, so every assumption change gets reviewed.
 
@@ -150,10 +173,12 @@ The agent's instructions tell it not to edit these files itself and to point peo
 
 | Check | Status |
 | --- | --- |
-| `runway.py`, `build_brief.py` | Run end to end with `npm run demo:local`. |
-| `fetch_pages.py` | Fetched a live pricing page and Google News RSS. |
-| `npm run typecheck`, `npm run check:chains` | Pass. |
-| Vercel Sandbox, Blob storage, Board schedule and approval, live model calls | **Not run yet.** These need a linked Vercel project. |
-| Board → Droid → PR (`run_droid`, `check_pr`) | Typechecks and builds; the sandbox script passes `bash -n`. **Not run yet:** needs a deployment with `FACTORY_API_KEY` and `GITHUB_TOKEN`. |
+| `npm run typecheck`, `npm run check:chains`, `npm test` | Pass. |
+| Sign-in, sample run → approve → open brief → move a slider, first chain visible at 1280×800 | Pass in Playwright, **local backend only**. |
+| What-if, follow-up chat, Home, Watchlist, History's empty state | Checked by hand in a browser, **local backend only**. |
+| The earlier site (commit `8d0b21a`) on Vercel: Sandboxes, AI Gateway, approval | Ran on a preview. |
+| This web app on Vercel; the passcode gate on Vercel; Blob storage (saved briefs, History with data, approval notes); Board schedule and approval; a live "this week's radar" run | **Not run yet.** |
+| `runway.py`, `fetch_pages.py`, one-off runs from a link | Engine run locally; a live pricing page and Google News RSS fetched. One-off runs typecheck, **not run with a live model yet**. |
+| Board → Droid → PR (`run_droid`, `check_pr`), `/droids` dashboard | Typechecks and builds; the dashboard lists PRs from GitHub on a preview. **A Droid has not run yet:** needs `GITHUB_TOKEN`. |
 
 The demo startup (Notewell) and the demo competitors (Scribely, Minutely, Recapp) are fictional. Runway figures come from editable assumptions, not forecasts.

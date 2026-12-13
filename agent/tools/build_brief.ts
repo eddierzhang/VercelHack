@@ -1,6 +1,8 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 
+import { assembleBrief, headlineOf, type PageRecord } from "../../packages/engine/brief.ts";
+import { baselineSchema, briefIndexSchema, chainsFileSchema, profileSchema, resultSchema } from "../../packages/engine/schemas.ts";
 import { runJobs } from "../lib/fanout";
 import { openStore, readJson } from "../lib/store";
 import { readRequired, runDir } from "../lib/workspace";
@@ -9,9 +11,9 @@ type StoredPrediction = { id: string; competitor: string; prediction: string; ma
 
 export default defineTool({
   description:
-    "Build this week's brief page from the run's chains and predictions. Call after run_chains. Pass the one " +
+    "Build this week's brief from the run's chains and predictions. Call after run_chains. Pass the one " +
     "question for the team and the status of every earlier prediction (from snapshot_competitors). This week's " +
-    "predictions are saved so next week's run can score them.",
+    "predictions are saved so next week's run can score them. The person sees the draft in the web app.",
   inputSchema: z.object({
     runId: z.string(),
     question: z.string().min(10).max(300).describe("One question for the team. Never a recommendation to cut prices or hire."),
@@ -19,17 +21,16 @@ export default defineTool({
       .array(z.object({ id: z.string(), status: z.enum(["came true", "missed", "open"]) }))
       .default([])
       .describe("Status of each earlier prediction, by id."),
-    competitorPrices: z
-      .record(z.string(), z.string())
-      .default({})
-      .describe("One-off runs: each competitor's current main price as read from its page, by name, e.g. { Otter: '$16.99/seat/mo (Pro)' }."),
   }),
-  async execute({ runId, question, scorecard, competitorPrices: prices }, ctx) {
+  async execute({ runId, question, scorecard }, ctx) {
     const sandbox = await ctx.getSandbox();
     const dir = runDir(runId);
-    const [builder, analysisText] = await Promise.all([
+    const [builder, analysisText, profileText, chainsText, pagesText] = await Promise.all([
       readRequired(sandbox, "build_brief.py"),
       readRequired(sandbox, `${dir}/analysis.json`),
+      readRequired(sandbox, "profile.json"),
+      readRequired(sandbox, "chains.json"),
+      sandbox.readTextFile({ path: `${dir}/pages.json` }),
     ]);
     const analysis = JSON.parse(analysisText);
     const store = openStore(sandbox);
@@ -45,27 +46,35 @@ export default defineTool({
       madeOn: analysis.meta.runDate,
       status: "open",
     }));
+    // Demo and one-off runs leave the weekly history alone.
     const keepHistory = !analysis.meta.demo && !analysis.meta.adhoc;
     if (keepHistory) await store.write("predictions.json", JSON.stringify([...updated, ...fresh]));
 
-    const brief = {
-      meta: {
-        runDate: analysis.meta.runDate,
-        startup: analysis.profile?.name ?? JSON.parse(await readRequired(sandbox, "profile.json")).name,
-        competitors: analysis.meta.competitors,
-        demo: analysis.meta.demo,
-        adhoc: Boolean(analysis.meta.adhoc),
-      },
-      profile: analysis.profile,
-      profileSources: analysis.profileSources,
-      found: (analysis.meta.found ?? []).map((f: { name: string }) => ({ ...f, currentPrice: prices[f.name] ?? "" })),
-      baselineRunway: analysis.baselineRunway,
+    // Last week's published headline, for "since last week". Sample runs are not compared.
+    const index = briefIndexSchema.safeParse(await readJson<unknown>(store, "briefs/index.json", []));
+    const last = (index.success ? index.data : [])
+      .filter((entry) => keepHistory && !entry.demo && entry.runId < runId)
+      .sort((a, b) => b.runId.localeCompare(a.runId))[0];
+
+    const brief = assembleBrief({
+      runId,
+      runDate: analysis.meta.runDate,
+      demo: Boolean(analysis.meta.demo),
+      profile: profileSchema.parse(analysis.profile ?? JSON.parse(profileText)),
+      chains: chainsFileSchema.parse(JSON.parse(chainsText)).chains,
+      baseline: baselineSchema.parse(analysis.baseline),
+      results: z.array(resultSchema).parse(analysis.results),
       signals: analysis.signals,
       predictions: analysis.predictions,
-      results: analysis.results,
+      dismissed: analysis.dismissed ?? [],
+      pages: pagesText ? (JSON.parse(pagesText) as PageRecord[]) : [],
+      previous: last && keepHistory ? { runId: last.runId, runDate: last.runDate, runway: last.runway } : null,
       scorecard: keepHistory ? updated : [],
       question,
-    };
+    });
+    // Competitors that were watched but had no page record still belong in the brief's list.
+    brief.meta.competitors = [...new Set([...(analysis.meta.competitors as string[]), ...brief.meta.competitors])];
+
     const [built] = await runJobs([
       {
         name: `brief-${runId}`,
@@ -77,7 +86,19 @@ export default defineTool({
         outputFile: "brief.html",
       },
     ]);
+    await sandbox.writeTextFile({ path: `${dir}/brief.json`, content: JSON.stringify(brief) });
     await sandbox.writeTextFile({ path: `${dir}/brief.html`, content: built!.output });
-    return { runId, briefPath: `${dir}/brief.html`, bytes: built!.output.length, predictionsSaved: keepHistory ? fresh.length : 0 };
+
+    // The web app renders the draft from this.
+    ctx.emitData("brief-draft", brief, { id: `brief-${runId}` });
+    const headline = headlineOf(brief);
+    return {
+      runId,
+      briefPath: `${dir}/brief.html`,
+      headlineRunway: headline.runway,
+      changes: brief.signals.length,
+      notChecked: brief.notChecked.length,
+      predictionsSaved: keepHistory ? fresh.length : 0,
+    };
   },
 });

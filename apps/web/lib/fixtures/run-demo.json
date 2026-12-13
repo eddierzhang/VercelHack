@@ -1,0 +1,1580 @@
+[
+ {
+  "data": {
+   "runtime": {
+    "agentId": "runway-radar",
+    "agentName": "runway-radar",
+    "eveVersion": "1.11.0"
+   }
+  },
+  "type": "session.started",
+  "meta": {
+   "at": "2026-12-13T22:03:14.112Z",
+   "endOfLine": false,
+   "position": {
+    "index": 0,
+    "line": 0
+   }
+  }
+ },
+ {
+  "data": {
+   "deliveryId": "bf41f0b4-a6cd-437f-bbd8-ddebc390dff9",
+   "principal": {
+    "id": "local-dev",
+    "type": "local-dev"
+   },
+   "source": {
+    "channel": "channel:eve"
+   }
+  },
+  "type": "delivery.admitted",
+  "meta": {
+   "at": "2026-12-13T22:03:14.112Z",
+   "endOfLine": true,
+   "position": {
+    "index": 1,
+    "line": 0
+   }
+  }
+ },
+ {
+  "data": {
+   "cause": {
+    "deliveryId": "bf41f0b4-a6cd-437f-bbd8-ddebc390dff9"
+   },
+   "follows": null,
+   "turnId": "turn_0"
+  },
+  "type": "turn.started",
+  "scope": {
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:14.118Z",
+   "endOfLine": false,
+   "position": {
+    "index": 0,
+    "line": 1
+   }
+  }
+ },
+ {
+  "data": {
+   "deliveryId": "bf41f0b4-a6cd-437f-bbd8-ddebc390dff9",
+   "parts": [
+    {
+     "kind": "text",
+     "text": "Run a demo of this week's Runway Radar."
+    }
+   ],
+   "turnId": "turn_0"
+  },
+  "type": "delivery.consumed",
+  "scope": {
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:14.118Z",
+   "endOfLine": true,
+   "position": {
+    "index": 1,
+    "line": 1
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_d87da2bba8b8401098404082b6e39352",
+   "capability": {
+    "kind": "tool",
+    "name": "snapshot_competitors"
+   },
+   "input": {
+    "demo": true
+   },
+   "owner": {
+    "runId": "run_0"
+   }
+  },
+  "type": "call.requested",
+  "scope": {
+   "runId": "run_0",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:15.979Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 86
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_d87da2bba8b8401098404082b6e39352"
+  },
+  "type": "call.started",
+  "scope": {
+   "runId": "run_0",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:16.044Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 88
+   }
+  }
+ },
+ {
+  "type": "data.emitted",
+  "scope": {
+   "turnId": "turn_0"
+  },
+  "data": {
+   "id": "competitor-20261213-220316-scribely",
+   "kind": "competitor",
+   "value": {
+    "runId": "20261213-220316",
+    "id": "scribely",
+    "name": "Scribely (demo)",
+    "status": "running",
+    "detail": null
+   }
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:16.057Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 89
+   }
+  }
+ },
+ {
+  "type": "data.emitted",
+  "scope": {
+   "turnId": "turn_0"
+  },
+  "data": {
+   "id": "competitor-20261213-220316-scribely",
+   "kind": "competitor",
+   "value": {
+    "runId": "20261213-220316",
+    "id": "scribely",
+    "name": "Scribely (demo)",
+    "status": "done",
+    "detail": "1 page changed"
+   }
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:16.059Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 90
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_d87da2bba8b8401098404082b6e39352",
+   "outcome": "completed",
+   "output": {
+    "runId": "20261213-220316",
+    "demo": true,
+    "competitors": [
+     {
+      "id": "scribely",
+      "name": "Scribely (demo)",
+      "pages": [
+       {
+        "kind": "pricing",
+        "url": "demo/current.txt",
+        "changed": true,
+        "previousText": "Scribely pricing (DEMO FIXTURE: fictional competitor)\nFree: $0 per seat per month. 300 transcription minutes.\nPro: $20 per seat per month, billed annually. Unlimited transcription, AI summaries, CRM sync.\nBusiness: $35 per seat per month. Admin controls, SSO, priority support.\n",
+        "currentText": "Scribely pricing (DEMO FIXTURE: fictional competitor)\nFree: $0 per seat per month. 300 transcription minutes.\nPro: $14 per seat per month, billed annually. Unlimited transcription, AI summaries, CRM sync.\nBusiness: $35 per seat per month. Admin controls, SSO, priority support.\nNew: Action items now sync to Asana and Linear (beta).\n"
+       }
+      ]
+     }
+    ],
+    "notChecked": [],
+    "previousPredictions": []
+   }
+  },
+  "type": "call.settled",
+  "scope": {
+   "runId": "run_0",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:16.060Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 91
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_d2fcffb75ba043c19161926dd587880e",
+   "capability": {
+    "kind": "tool",
+    "name": "bash",
+    "label": "Run cat profile.json && printf '\\n---CHAINS---\\n' && cat chains.json"
+   },
+   "input": {
+    "command": "cat profile.json && printf '\\n---CHAINS---\\n' && cat chains.json",
+    "timeout": 120
+   },
+   "owner": {
+    "runId": "run_1"
+   }
+  },
+  "type": "call.requested",
+  "scope": {
+   "runId": "run_1",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:19.928Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 265
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_c379ed85cb8f4cb79f9a9c30674bfeb9",
+   "capability": {
+    "kind": "tool",
+    "name": "bash",
+    "label": "Run cat competitors.json"
+   },
+   "input": {
+    "command": "cat competitors.json",
+    "timeout": 120
+   },
+   "owner": {
+    "runId": "run_1"
+   }
+  },
+  "type": "call.requested",
+  "scope": {
+   "runId": "run_1",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:19.939Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 267
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_d2fcffb75ba043c19161926dd587880e"
+  },
+  "type": "call.started",
+  "scope": {
+   "runId": "run_1",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:19.950Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 269
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_c379ed85cb8f4cb79f9a9c30674bfeb9"
+  },
+  "type": "call.started",
+  "scope": {
+   "runId": "run_1",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:19.951Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 270
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_c379ed85cb8f4cb79f9a9c30674bfeb9",
+   "outcome": "completed",
+   "output": {
+    "stderr": "",
+    "stdout": "{\n  \"competitors\": [\n    {\n      \"id\": \"otter\",\n      \"name\": \"Otter.ai\",\n      \"pricingUrl\": \"https://otter.ai/pricing\",\n      \"changelogUrl\": null,\n      \"newsQuery\": \"\\\"Otter.ai\\\"\",\n      \"lastPrices\": [],\n      \"lastFunding\": null\n    },\n    {\n      \"id\": \"fireflies\",\n      \"name\": \"Fireflies.ai\",\n      \"pricingUrl\": \"https://fireflies.ai/pricing\",\n      \"changelogUrl\": null,\n      \"newsQuery\": \"\\\"Fireflies.ai\\\"\",\n      \"lastPrices\": [],\n      \"lastFunding\": null\n    },\n    {\n      \"id\": \"fathom\",\n      \"name\": \"Fathom\",\n      \"pricingUrl\": \"https://fathom.video/pricing\",\n      \"changelogUrl\": null,\n      \"newsQuery\": \"\\\"Fathom\\\" AI notetaker\",\n      \"lastPrices\": [],\n      \"lastFunding\": null\n    }\n  ],\n  \"fieldNotes\": \"lastPrices entries are {plan, pricePerSeat, period, source: 'public' | 'assumed', url}. Only mark 'public' when copied from a page, with its URL.\"\n}\n",
+    "truncated": false,
+    "exitCode": 0,
+    "status": "completed"
+   }
+  },
+  "type": "call.settled",
+  "scope": {
+   "runId": "run_1",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:19.966Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 271
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_d2fcffb75ba043c19161926dd587880e",
+   "outcome": "completed",
+   "output": {
+    "stderr": "",
+    "stdout": "{\n  \"name\": \"Notewell\",\n  \"description\": \"AI meeting-notes tool (fictional demo startup)\",\n  \"sample\": true,\n  \"mrr\": 120000,\n  \"monthlyGrowth\": 0.10,\n  \"monthlyChurn\": 0.02,\n  \"grossMargin\": 0.62,\n  \"inferenceShare\": 0.28,\n  \"netBurn\": 310000,\n  \"opexGrowth\": 0.02,\n  \"cash\": 4200000\n}\n\n---CHAINS---\n{\n  \"chains\": [\n    {\n      \"trigger\": \"price_cut\",\n      \"name\": \"Competitor cuts price\",\n      \"params\": [{ \"name\": \"cut\", \"why\": \"Size of the competitor's cut, as a fraction (0.3 = 30%)\", \"example\": 0.3 }],\n      \"assumptions\": [\n        { \"name\": \"matchShare\", \"default\": 0.5, \"min\": 0, \"max\": 1, \"decision\": true, \"why\": \"We match half the cut on new deals to stay in the running.\" },\n        { \"name\": \"growthPerTenPctCut\", \"default\": 0.01, \"min\": 0.005, \"max\": 0.02, \"why\": \"Each 10% cut costs us about 1 point of monthly growth.\" }\n      ],\n      \"derive\": [\n        { \"name\": \"newDealPriceChange\", \"value\": \"-cut * matchShare\" },\n        { \"name\": \"growthHit\", \"value\": \"-growthPerTenPctCut * cut / 0.1\" }\n      ],\n      \"effects\": [\n        { \"type\": \"newDealPrice\", \"value\": \"newDealPriceChange\" },\n        { \"type\": \"growth\", \"value\": \"growthHit\" }\n      ],\n      \"steps\": [\n        \"Competitor cuts price {cut:pct}\",\n        \"We match {matchShare:pct} of it on new deals → price per new seat {newDealPriceChange:+pct}\",\n        \"Monthly growth {growthBefore:pct} → {growthAfter:pct}\"\n      ]\n    },\n    {\n      \"trigger\": \"feature_launch\",\n      \"name\": \"Competitor launches our core feature\",\n      \"params\": [],\n      \"assumptions\": [\n        { \"name\": \"growthHit\", \"default\": -0.02, \"min\": -0.04, \"max\": -0.01, \"why\": \"More lost deals: about 2 points of monthly growth.\" },\n        { \"name\": \"churnHit\", \"default\": 0.01, \"min\": 0, \"max\": 0.02, \"why\": \"Some customers try the competitor: churn +1 point.\" },\n        { \"name\": \"months\", \"default\": 6, \"min\": 3, \"max\": 12, \"why\": \"The effect fades after about six months as we respond.\" }\n      ],\n      \"effects\": [\n        { \"type\": \"growth\", \"value\": \"growthHit\", \"months\": \"months\" },\n        { \"type\": \"churn\", \"value\": \"churnHit\", \"months\": \"months\" }\n      ],\n      \"steps\": [\n        \"More lost deals: growth {growthHit:pts} for {months} months\",\n        \"Churn {churnHit:pts} for {months} months\",\n        \"Monthly growth {growthBefore:pct} → {growthAfter:pct}\"\n      ]\n    },\n    {\n      \"trigger\": \"funding\",\n      \"name\": \"Competitor raises a large round\",\n      \"params\": [],\n      \"assumptions\": [\n        { \"name\": \"growthHit\", \"default\": -0.01, \"min\": -0.02, \"max\": 0, \"why\": \"They spend more on sales, so deals get tougher.\" },\n        { \"name\": \"startMonth\", \"default\": 3, \"min\": 1, \"max\": 6, \"why\": \"New sales hires take about a quarter to ramp.\" }\n      ],\n      \"effects\": [{ \"type\": \"growth\", \"value\": \"growthHit\", \"fromMonth\": \"startMonth\" }],\n      \"steps\": [\n        \"Competitor spends more on sales\",\n        \"From month {startMonth} our growth {growthHit:pts}\"\n      ]\n    },\n    {\n      \"trigger\": \"model_price_drop\",\n      \"name\": \"Model prices fall\",\n      \"params\": [],\n      \"assumptions\": [\n        { \"name\": \"inferenceCut\", \"default\": 0.4, \"min\": 0.2, \"max\": 0.6, \"why\": \"Provider price cuts lower our inference cost by about 40%.\" },\n        { \"name\": \"passThrough\", \"default\": 0.5, \"min\": 0, \"max\": 1, \"why\": \"Rivals pass half the saving on as price cuts, so we must too.\" }\n      ],\n      \"derive\": [\n        { \"name\": \"saving\", \"value\": \"inferenceShare * inferenceCut\" },\n        { \"name\": \"priceChange\", \"value\": \"-saving * passThrough\" },\n        { \"name\": \"marginChange\", \"value\": \"1 - (1 - grossMargin - saving) / (1 + priceChange) - grossMargin\" }\n      ],\n      \"effects\": [\n        { \"type\": \"price\", \"value\": \"priceChange\" },\n        { \"type\": \"margin\", \"value\": \"marginChange\" }\n      ],\n      \"steps\": [\n        \"Inference cost {inferenceCut:+pct} → saving of {saving:pct} of revenue\",\n        \"We pass {passThrough:pct} on → prices {priceChange:+pct}\",\n        \"Gross margin {marginChange:pts}\"\n      ]\n    },\n    {\n      \"trigger\": \"frontier_lab\",\n      \"name\": \"Frontier lab ships the feature\",\n      \"params\": [],\n      \"assumptions\": [\n        { \"name\": \"growthHit\", \"default\": -0.04, \"min\": -0.08, \"max\": -0.02, \"why\": \"Demand shock: buyers wait to see if the free version is enough.\" },\n        { \"name\": \"churnHit\", \"default\": 0.02, \"min\": 0.01, \"max\": 0.04, \"why\": \"Some customers switch to the bundled feature.\" },\n        { \"name\": \"months\", \"default\": 6, \"min\": 3, \"max\": 12, \"why\": \"Assume the shock lasts two quarters.\" }\n      ],\n      \"effects\": [\n        { \"type\": \"growth\", \"value\": \"growthHit\", \"months\": \"months\" },\n        { \"type\": \"churn\", \"value\": \"churnHit\", \"months\": \"months\" }\n      ],\n      \"steps\": [\n        \"Demand shock: growth {growthHit:pts}, churn {churnHit:pts} for {months} months\",\n        \"Monthly growth {growthBefore:pct} → {growthAfter:pct}\"\n      ]\n    }\n  ]\n}\n",
+    "truncated": false,
+    "exitCode": 0,
+    "status": "completed"
+   }
+  },
+  "type": "call.settled",
+  "scope": {
+   "runId": "run_1",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:19.969Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 272
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_1d76c052de884d43ada046d53c6fe4e0",
+   "capability": {
+    "kind": "tool",
+    "name": "bash",
+    "label": "Run find demo -maxdepth 3 -type f -print && rg -n \"Scribely|2026|beta|pricing\" demo"
+   },
+   "input": {
+    "command": "find demo -maxdepth 3 -type f -print && rg -n \"Scribely|2026|beta|pricing\" demo",
+    "timeout": 120
+   },
+   "owner": {
+    "runId": "run_2"
+   }
+  },
+  "type": "call.requested",
+  "scope": {
+   "runId": "run_2",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:28.031Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 662
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_1d76c052de884d43ada046d53c6fe4e0"
+  },
+  "type": "call.started",
+  "scope": {
+   "runId": "run_2",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:28.078Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 664
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_1d76c052de884d43ada046d53c6fe4e0",
+   "outcome": "completed",
+   "output": {
+    "stderr": "",
+    "stdout": "demo/current.txt\ndemo/previous.txt\ndemo/current.txt:1:Scribely pricing (DEMO FIXTURE: fictional competitor)\ndemo/current.txt:5:New: Action items now sync to Asana and Linear (beta).\ndemo/previous.txt:1:Scribely pricing (DEMO FIXTURE: fictional competitor)\n",
+    "truncated": false,
+    "exitCode": 0,
+    "status": "completed"
+   }
+  },
+  "type": "call.settled",
+  "scope": {
+   "runId": "run_2",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:28.105Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 665
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_be0f74d45cd64db5966957ae3b0bd565",
+   "capability": {
+    "kind": "tool",
+    "name": "run_chains"
+   },
+   "input": {
+    "runId": "20261213-220316",
+    "signals": [
+     {
+      "id": "scribely-pro-price-cut",
+      "competitor": "Scribely (demo)",
+      "type": "price",
+      "change": "Pro annual price fell from $20 to $14 per seat per month (30% cut).",
+      "date": "2026-12-13",
+      "sourceUrl": "demo/current.txt",
+      "source": "public",
+      "competitorId": "scribely",
+      "pageKind": "pricing",
+      "trigger": "price_cut",
+      "params": {
+       "cut": 0.3
+      }
+     },
+     {
+      "id": "scribely-action-items-sync",
+      "competitor": "Scribely (demo)",
+      "type": "launch",
+      "change": "Action items now sync to Asana and Linear (beta), newly listed on its pricing page.",
+      "date": "2026-12-13",
+      "sourceUrl": "demo/current.txt",
+      "source": "public",
+      "competitorId": "scribely",
+      "pageKind": "pricing",
+      "trigger": "feature_launch",
+      "params": {}
+     }
+    ],
+    "predictions": [
+     {
+      "id": "scribely-more-task-integrations",
+      "competitor": "Scribely (demo)",
+      "prediction": "Scribely may extend its beta action-item sync to additional task-management tools within the next 90 days.",
+      "confidence": "low",
+      "confidenceWhy": "The new Asana/Linear sync is an early integration signal, while the simultaneous Pro price cut suggests a broader push to strengthen its offer; neither confirms an expansion.",
+      "evidence": [
+       {
+        "text": "Action items now sync to Asana and Linear (beta).",
+        "url": "demo/current.txt"
+       },
+       {
+        "text": "Pro fell from $20 to $14 per seat per month, billed annually.",
+        "url": "demo/current.txt"
+       }
+      ],
+      "whatWouldChangeMind": "A public changelog entry or product page naming another task-management integration would increase confidence; removal of the beta or no further product updates would reduce it.",
+      "trigger": "feature_launch",
+      "params": {}
+     }
+    ],
+    "dismissed": []
+   },
+   "owner": {
+    "runId": "run_3"
+   }
+  },
+  "type": "call.requested",
+  "scope": {
+   "runId": "run_3",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:30.843Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 961
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_be0f74d45cd64db5966957ae3b0bd565"
+  },
+  "type": "call.started",
+  "scope": {
+   "runId": "run_3",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:30.876Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 963
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_be0f74d45cd64db5966957ae3b0bd565",
+   "outcome": "completed",
+   "output": {
+    "runId": "20261213-220316",
+    "baselineRunway": 13.5,
+    "results": [
+     {
+      "id": "scribely-pro-price-cut",
+      "chain": "Competitor cuts price",
+      "steps": [
+       "Competitor cuts price 30%",
+       "We match 50% of it on new deals → price per new seat −15%",
+       "Monthly growth 8% → 3.5%",
+       "Net burn at month 6 +$27k a month",
+       "Runway 13.5 → 12.3 months"
+      ],
+      "runway": "13.5 → 12.3 months (-1.2), range 11.9 to 12.6"
+     },
+     {
+      "id": "scribely-action-items-sync",
+      "chain": "Competitor launches our core feature",
+      "steps": [
+       "More lost deals: growth −2 pts for 6 months",
+       "Churn +1 pt for 6 months",
+       "Monthly growth 8% → 5%",
+       "Net burn at month 6 +$18k a month",
+       "Runway 13.5 → 12.9 months"
+      ],
+      "runway": "13.5 → 12.9 months (-0.6), range 12.5 to 13.1"
+     },
+     {
+      "id": "scribely-more-task-integrations",
+      "chain": "Competitor launches our core feature",
+      "steps": [
+       "More lost deals: growth −2 pts for 6 months",
+       "Churn +1 pt for 6 months",
+       "Monthly growth 8% → 5%",
+       "Net burn at month 6 +$18k a month",
+       "Runway 13.5 → 12.9 months"
+      ],
+      "runway": "13.5 → 12.9 months (-0.6), range 12.5 to 13.1"
+     }
+    ]
+   }
+  },
+  "type": "call.settled",
+  "scope": {
+   "runId": "run_3",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:30.958Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 964
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_b1a6f88f1b5f4095b8011ce1551a0eca",
+   "capability": {
+    "kind": "tool",
+    "name": "build_brief"
+   },
+   "input": {
+    "runId": "20261213-220316",
+    "question": "Which customer workflows should we prioritize to differentiate Notewell as meeting-note tools add task integrations and compete more aggressively on price?",
+    "scorecard": []
+   },
+   "owner": {
+    "runId": "run_4"
+   }
+  },
+  "type": "call.requested",
+  "scope": {
+   "runId": "run_4",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:32.919Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 1070
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_b1a6f88f1b5f4095b8011ce1551a0eca"
+  },
+  "type": "call.started",
+  "scope": {
+   "runId": "run_4",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:32.964Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 1072
+   }
+  }
+ },
+ {
+  "type": "data.emitted",
+  "scope": {
+   "turnId": "turn_0"
+  },
+  "data": {
+   "id": "brief-20261213-220316",
+   "kind": "brief-draft",
+   "value": {
+    "version": 2,
+    "meta": {
+     "runId": "20261213-220316",
+     "runDate": "2026-12-13",
+     "startup": "Notewell",
+     "competitors": [
+      "Scribely (demo)"
+     ],
+     "demo": true,
+     "sampleProfile": true
+    },
+    "profile": {
+     "name": "Notewell",
+     "description": "AI meeting-notes tool (fictional demo startup)",
+     "sample": true,
+     "mrr": 120000,
+     "monthlyGrowth": 0.1,
+     "monthlyChurn": 0.02,
+     "grossMargin": 0.62,
+     "inferenceShare": 0.28,
+     "netBurn": 310000,
+     "opexGrowth": 0.02,
+     "cash": 4200000
+    },
+    "chains": [
+     {
+      "trigger": "price_cut",
+      "name": "Competitor cuts price",
+      "params": [
+       {
+        "name": "cut",
+        "why": "Size of the competitor's cut, as a fraction (0.3 = 30%)",
+        "example": 0.3
+       }
+      ],
+      "assumptions": [
+       {
+        "name": "matchShare",
+        "default": 0.5,
+        "min": 0,
+        "max": 1,
+        "decision": true,
+        "why": "We match half the cut on new deals to stay in the running."
+       },
+       {
+        "name": "growthPerTenPctCut",
+        "default": 0.01,
+        "min": 0.005,
+        "max": 0.02,
+        "why": "Each 10% cut costs us about 1 point of monthly growth."
+       }
+      ],
+      "derive": [
+       {
+        "name": "newDealPriceChange",
+        "value": "-cut * matchShare"
+       },
+       {
+        "name": "growthHit",
+        "value": "-growthPerTenPctCut * cut / 0.1"
+       }
+      ],
+      "effects": [
+       {
+        "type": "newDealPrice",
+        "value": "newDealPriceChange"
+       },
+       {
+        "type": "growth",
+        "value": "growthHit"
+       }
+      ],
+      "steps": [
+       "Competitor cuts price {cut:pct}",
+       "We match {matchShare:pct} of it on new deals → price per new seat {newDealPriceChange:+pct}",
+       "Monthly growth {growthBefore:pct} → {growthAfter:pct}"
+      ]
+     },
+     {
+      "trigger": "feature_launch",
+      "name": "Competitor launches our core feature",
+      "params": [],
+      "assumptions": [
+       {
+        "name": "growthHit",
+        "default": -0.02,
+        "min": -0.04,
+        "max": -0.01,
+        "why": "More lost deals: about 2 points of monthly growth."
+       },
+       {
+        "name": "churnHit",
+        "default": 0.01,
+        "min": 0,
+        "max": 0.02,
+        "why": "Some customers try the competitor: churn +1 point."
+       },
+       {
+        "name": "months",
+        "default": 6,
+        "min": 3,
+        "max": 12,
+        "why": "The effect fades after about six months as we respond."
+       }
+      ],
+      "derive": [],
+      "effects": [
+       {
+        "type": "growth",
+        "value": "growthHit",
+        "months": "months"
+       },
+       {
+        "type": "churn",
+        "value": "churnHit",
+        "months": "months"
+       }
+      ],
+      "steps": [
+       "More lost deals: growth {growthHit:pts} for {months} months",
+       "Churn {churnHit:pts} for {months} months",
+       "Monthly growth {growthBefore:pct} → {growthAfter:pct}"
+      ]
+     }
+    ],
+    "baseline": {
+     "runway": 13.5,
+     "breakevenMonth": 29,
+     "cashShort": 2976669,
+     "cash": [
+      4200000,
+      3890000,
+      3578264,
+      3265114,
+      2950909,
+      2636042,
+      2320951,
+      2006118,
+      1692072,
+      1379395,
+      1068727,
+      760770,
+      456291,
+      156131,
+      -138792,
+      -427472,
+      -708815,
+      -981623,
+      -1244595,
+      -1496309,
+      -1735219,
+      -1959642,
+      -2167747,
+      -2357543,
+      -2526866,
+      -2673365,
+      -2794488,
+      -2887461,
+      -2949276,
+      -2976669,
+      -2966099,
+      -2913724,
+      -2815383,
+      -2666561,
+      -2462369,
+      -2197507
+     ]
+    },
+    "baselineRunway": 13.5,
+    "previous": null,
+    "signals": [
+     {
+      "id": "scribely-pro-price-cut",
+      "competitor": "Scribely (demo)",
+      "type": "price",
+      "change": "Pro annual price fell from $20 to $14 per seat per month (30% cut).",
+      "date": "2026-12-13",
+      "sourceUrl": "demo/current.txt",
+      "source": "public",
+      "trigger": "price_cut",
+      "params": {
+       "cut": 0.3
+      },
+      "page": {
+       "kind": "pricing",
+       "url": "demo/current.txt",
+       "previousDate": null,
+       "diff": [
+        {
+         "op": "same",
+         "text": "Scribely pricing (DEMO FIXTURE: fictional competitor)\nFree: $0 per seat per month. 300 transcription minutes.\nPro: "
+        },
+        {
+         "op": "removed",
+         "text": "$20 "
+        },
+        {
+         "op": "added",
+         "text": "$14 "
+        },
+        {
+         "op": "same",
+         "text": "per seat per month, billed annually. Unlimited transcription, AI summaries, CRM sync.\nBusiness: $35 per seat per month. Admin controls, SSO, priority support.\n"
+        },
+        {
+         "op": "added",
+         "text": "New: Action items now sync to Asana and Linear (beta).\n"
+        }
+       ]
+      }
+     },
+     {
+      "id": "scribely-action-items-sync",
+      "competitor": "Scribely (demo)",
+      "type": "launch",
+      "change": "Action items now sync to Asana and Linear (beta), newly listed on its pricing page.",
+      "date": "2026-12-13",
+      "sourceUrl": "demo/current.txt",
+      "source": "public",
+      "trigger": "feature_launch",
+      "params": {},
+      "page": {
+       "kind": "pricing",
+       "url": "demo/current.txt",
+       "previousDate": null,
+       "diff": [
+        {
+         "op": "same",
+         "text": "Scribely pricing (DEMO FIXTURE: fictional competitor)\nFree: $0 per seat per month. 300 transcription minutes.\nPro: "
+        },
+        {
+         "op": "removed",
+         "text": "$20 "
+        },
+        {
+         "op": "added",
+         "text": "$14 "
+        },
+        {
+         "op": "same",
+         "text": "per seat per month, billed annually. Unlimited transcription, AI summaries, CRM sync.\nBusiness: $35 per seat per month. Admin controls, SSO, priority support.\n"
+        },
+        {
+         "op": "added",
+         "text": "New: Action items now sync to Asana and Linear (beta).\n"
+        }
+       ]
+      }
+     }
+    ],
+    "dismissed": [],
+    "notChecked": [],
+    "predictions": [
+     {
+      "id": "scribely-more-task-integrations",
+      "competitor": "Scribely (demo)",
+      "prediction": "Scribely may extend its beta action-item sync to additional task-management tools within the next 90 days.",
+      "confidence": "low",
+      "confidenceWhy": "The new Asana/Linear sync is an early integration signal, while the simultaneous Pro price cut suggests a broader push to strengthen its offer; neither confirms an expansion.",
+      "evidence": [
+       {
+        "text": "Action items now sync to Asana and Linear (beta).",
+        "url": "demo/current.txt"
+       },
+       {
+        "text": "Pro fell from $20 to $14 per seat per month, billed annually.",
+        "url": "demo/current.txt"
+       }
+      ],
+      "whatWouldChangeMind": "A public changelog entry or product page naming another task-management integration would increase confidence; removal of the beta or no further product updates would reduce it.",
+      "trigger": "feature_launch",
+      "params": {}
+     }
+    ],
+    "results": [
+     {
+      "id": "scribely-pro-price-cut",
+      "trigger": "price_cut",
+      "chainName": "Competitor cuts price",
+      "label": "Competitor cuts price",
+      "steps": [
+       "Competitor cuts price 30%",
+       "We match 50% of it on new deals → price per new seat −15%",
+       "Monthly growth 8% → 3.5%",
+       "Net burn at month 6 +$27k a month",
+       "Runway 13.5 → 12.3 months"
+      ],
+      "runwayBefore": 13.5,
+      "runwayAfter": 12.3,
+      "runwayDelta": -1.2,
+      "runwayRange": [
+       11.9,
+       12.6
+      ],
+      "breakevenMonth": null,
+      "cashShort": null,
+      "cash": [
+       4200000,
+       3890000,
+       3574916,
+       3254685,
+       2929246,
+       2598534,
+       2262490,
+       1921049,
+       1574152,
+       1221737,
+       863743,
+       500110,
+       130779,
+       -244310,
+       -625214,
+       -1011991,
+       -1404697,
+       -1803387,
+       -2208116,
+       -2618937,
+       -3035901,
+       -3459059,
+       -3888459,
+       -4324149,
+       -4766174,
+       -5214578,
+       -5669401,
+       -6130684,
+       -6598463,
+       -7072771,
+       -7553642,
+       -8041104,
+       -8535183,
+       -9035902,
+       -9543279,
+       -10057331
+      ],
+      "growthBefore": 0.08,
+      "growthAfter": 0.035,
+      "params": {
+       "cut": 0.3
+      },
+      "derived": {
+       "newDealPriceChange": -0.15,
+       "growthHit": -0.03
+      },
+      "assumptions": [
+       {
+        "name": "matchShare",
+        "value": 0.5,
+        "default": 0.5,
+        "why": "We match half the cut on new deals to stay in the running.",
+        "min": 0,
+        "max": 1,
+        "decision": true
+       },
+       {
+        "name": "growthPerTenPctCut",
+        "value": 0.01,
+        "default": 0.01,
+        "why": "Each 10% cut costs us about 1 point of monthly growth.",
+        "min": 0.005,
+        "max": 0.02
+       }
+      ]
+     },
+     {
+      "id": "scribely-action-items-sync",
+      "trigger": "feature_launch",
+      "chainName": "Competitor launches our core feature",
+      "label": "Competitor launches our core feature",
+      "steps": [
+       "More lost deals: growth −2 pts for 6 months",
+       "Churn +1 pt for 6 months",
+       "Monthly growth 8% → 5%",
+       "Net burn at month 6 +$18k a month",
+       "Runway 13.5 → 12.9 months"
+      ],
+      "runwayBefore": 13.5,
+      "runwayAfter": 12.9,
+      "runwayDelta": -0.6,
+      "runwayRange": [
+       12.5,
+       13.1
+      ],
+      "breakevenMonth": 32,
+      "cashShort": 4323104,
+      "cash": [
+       4200000,
+       3890000,
+       3576032,
+       3258128,
+       2936327,
+       2610674,
+       2281221,
+       1948027,
+       1614151,
+       1280059,
+       946263,
+       613326,
+       281870,
+       -47426,
+       -373815,
+       -696479,
+       -1014524,
+       -1326971,
+       -1632752,
+       -1930700,
+       -2219544,
+       -2497894,
+       -2764241,
+       -3016939,
+       -3254196,
+       -3474063,
+       -3674423,
+       -3852973,
+       -4007212,
+       -4134421,
+       -4231653,
+       -4295705,
+       -4323104,
+       -4310082,
+       -4252553,
+       -4146087
+      ],
+      "growthBefore": 0.08,
+      "growthAfter": 0.05,
+      "params": {},
+      "derived": {},
+      "assumptions": [
+       {
+        "name": "growthHit",
+        "value": -0.02,
+        "default": -0.02,
+        "why": "More lost deals: about 2 points of monthly growth.",
+        "min": -0.04,
+        "max": -0.01
+       },
+       {
+        "name": "churnHit",
+        "value": 0.01,
+        "default": 0.01,
+        "why": "Some customers try the competitor: churn +1 point.",
+        "min": 0,
+        "max": 0.02
+       },
+       {
+        "name": "months",
+        "value": 6,
+        "default": 6,
+        "why": "The effect fades after about six months as we respond.",
+        "min": 3,
+        "max": 12
+       }
+      ]
+     },
+     {
+      "id": "scribely-more-task-integrations",
+      "trigger": "feature_launch",
+      "chainName": "Competitor launches our core feature",
+      "label": "Competitor launches our core feature",
+      "steps": [
+       "More lost deals: growth −2 pts for 6 months",
+       "Churn +1 pt for 6 months",
+       "Monthly growth 8% → 5%",
+       "Net burn at month 6 +$18k a month",
+       "Runway 13.5 → 12.9 months"
+      ],
+      "runwayBefore": 13.5,
+      "runwayAfter": 12.9,
+      "runwayDelta": -0.6,
+      "runwayRange": [
+       12.5,
+       13.1
+      ],
+      "breakevenMonth": 32,
+      "cashShort": 4323104,
+      "cash": [
+       4200000,
+       3890000,
+       3576032,
+       3258128,
+       2936327,
+       2610674,
+       2281221,
+       1948027,
+       1614151,
+       1280059,
+       946263,
+       613326,
+       281870,
+       -47426,
+       -373815,
+       -696479,
+       -1014524,
+       -1326971,
+       -1632752,
+       -1930700,
+       -2219544,
+       -2497894,
+       -2764241,
+       -3016939,
+       -3254196,
+       -3474063,
+       -3674423,
+       -3852973,
+       -4007212,
+       -4134421,
+       -4231653,
+       -4295705,
+       -4323104,
+       -4310082,
+       -4252553,
+       -4146087
+      ],
+      "growthBefore": 0.08,
+      "growthAfter": 0.05,
+      "params": {},
+      "derived": {},
+      "assumptions": [
+       {
+        "name": "growthHit",
+        "value": -0.02,
+        "default": -0.02,
+        "why": "More lost deals: about 2 points of monthly growth.",
+        "min": -0.04,
+        "max": -0.01
+       },
+       {
+        "name": "churnHit",
+        "value": 0.01,
+        "default": 0.01,
+        "why": "Some customers try the competitor: churn +1 point.",
+        "min": 0,
+        "max": 0.02
+       },
+       {
+        "name": "months",
+        "value": 6,
+        "default": 6,
+        "why": "The effect fades after about six months as we respond.",
+        "min": 3,
+        "max": 12
+       }
+      ]
+     }
+    ],
+    "scorecard": [],
+    "question": "Which customer workflows should we prioritize to differentiate Notewell as meeting-note tools add task integrations and compete more aggressively on price?"
+   }
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:33.013Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 1073
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_b1a6f88f1b5f4095b8011ce1551a0eca",
+   "outcome": "completed",
+   "output": {
+    "runId": "20261213-220316",
+    "briefPath": "runs/20261213-220316/brief.html",
+    "headlineRunway": 12.3,
+    "changes": 2,
+    "notChecked": 0,
+    "predictionsSaved": 0
+   }
+  },
+  "type": "call.settled",
+  "scope": {
+   "runId": "run_4",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:33.015Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 1074
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_315d0009fa4c4bb88c03dbdd44fe57ad",
+   "capability": {
+    "kind": "tool",
+    "name": "publish_brief"
+   },
+   "input": {
+    "runId": "20261213-220316"
+   },
+   "owner": {
+    "runId": "run_5"
+   }
+  },
+  "type": "call.requested",
+  "scope": {
+   "runId": "run_5",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:35.786Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 1085
+   }
+  }
+ },
+ {
+  "data": {
+   "interactionId": "BDRwNq6LDu2Z6nu2",
+   "request": {
+    "allowFreeform": false,
+    "display": "confirmation",
+    "kind": "approval",
+    "options": [
+     {
+      "id": "approve",
+      "label": "Approve",
+      "style": "primary"
+     },
+     {
+      "id": "deny",
+      "label": "Deny",
+      "style": "danger"
+     }
+    ],
+    "prompt": "Publish the Runway Radar brief for run 20261213-220316?"
+   },
+   "subject": {
+    "callId": "call_315d0009fa4c4bb88c03dbdd44fe57ad"
+   }
+  },
+  "type": "interaction.opened",
+  "scope": {
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:35.813Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 1087
+   }
+  }
+ },
+ {
+  "data": {
+   "awaiting": [
+    {
+     "interactionId": "BDRwNq6LDu2Z6nu2"
+    }
+   ],
+   "turnId": "turn_0"
+  },
+  "type": "turn.paused",
+  "scope": {
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:35.818Z",
+   "endOfLine": false,
+   "position": {
+    "index": 0,
+    "line": 1088
+   }
+  }
+ },
+ {
+  "data": {
+   "deliveryId": "bf41f0b4-a6cd-437f-bbd8-ddebc390dff9",
+   "outcome": "awaiting-input",
+   "turnId": "turn_0"
+  },
+  "type": "delivery.settled",
+  "meta": {
+   "at": "2026-12-13T22:03:35.818Z",
+   "endOfLine": true,
+   "position": {
+    "index": 1,
+    "line": 1088
+   }
+  }
+ },
+ {
+  "data": {
+   "deliveryId": "7f9bdf61-be42-48c0-bd45-72b4a0583ca3",
+   "principal": {
+    "id": "local-dev",
+    "type": "local-dev"
+   },
+   "source": {
+    "channel": "channel:eve"
+   }
+  },
+  "type": "delivery.admitted",
+  "meta": {
+   "at": "2026-12-13T22:03:35.823Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 1089
+   }
+  }
+ },
+ {
+  "data": {
+   "deliveryId": "7f9bdf61-be42-48c0-bd45-72b4a0583ca3",
+   "interactionId": "BDRwNq6LDu2Z6nu2",
+   "responseId": "response_7f9bdf61-be42-48c0-bd45-72b4a0583ca3_0",
+   "value": {
+    "optionId": "approve"
+   }
+  },
+  "type": "response.submitted",
+  "scope": {
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:35.824Z",
+   "endOfLine": false,
+   "position": {
+    "index": 0,
+    "line": 1090
+   }
+  }
+ },
+ {
+  "type": "response.admitted",
+  "data": {
+   "responseId": "response_7f9bdf61-be42-48c0-bd45-72b4a0583ca3_0"
+  },
+  "scope": {
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:35.824Z",
+   "endOfLine": true,
+   "position": {
+    "index": 1,
+    "line": 1090
+   }
+  }
+ },
+ {
+  "data": {
+   "outcome": "applied",
+   "responseId": "response_7f9bdf61-be42-48c0-bd45-72b4a0583ca3_0"
+  },
+  "type": "response.settled",
+  "scope": {
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:35.825Z",
+   "endOfLine": false,
+   "position": {
+    "index": 0,
+    "line": 1091
+   }
+  }
+ },
+ {
+  "data": {
+   "cause": {
+    "responseId": "response_7f9bdf61-be42-48c0-bd45-72b4a0583ca3_0"
+   },
+   "interactionId": "BDRwNq6LDu2Z6nu2",
+   "outcome": "accepted",
+   "response": {
+    "optionId": "approve"
+   }
+  },
+  "type": "interaction.settled",
+  "scope": {
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:35.825Z",
+   "endOfLine": true,
+   "position": {
+    "index": 1,
+    "line": 1091
+   }
+  }
+ },
+ {
+  "data": {
+   "deliveryId": "7f9bdf61-be42-48c0-bd45-72b4a0583ca3",
+   "parts": [],
+   "turnId": "turn_0"
+  },
+  "type": "delivery.consumed",
+  "scope": {
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:35.827Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 1092
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_315d0009fa4c4bb88c03dbdd44fe57ad",
+   "clearedBy": {
+    "interactionId": "BDRwNq6LDu2Z6nu2"
+   }
+  },
+  "type": "call.started",
+  "scope": {
+   "turnId": "turn_0",
+   "runId": "run_5"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:35.828Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 1093
+   }
+  }
+ },
+ {
+  "type": "data.emitted",
+  "scope": {
+   "turnId": "turn_0"
+  },
+  "data": {
+   "id": "published-20261213-220316",
+   "kind": "brief-published",
+   "value": {
+    "runId": "20261213-220316",
+    "url": null,
+    "stored": false
+   }
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:35.831Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 1094
+   }
+  }
+ },
+ {
+  "data": {
+   "callId": "call_315d0009fa4c4bb88c03dbdd44fe57ad",
+   "outcome": "completed",
+   "output": {
+    "runId": "20261213-220316",
+    "url": null
+   }
+  },
+  "type": "call.settled",
+  "scope": {
+   "turnId": "turn_0",
+   "runId": "run_5"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:35.831Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 1095
+   }
+  }
+ },
+ {
+  "data": {
+   "kind": "text",
+   "partId": "run_6.1",
+   "phase": "reply",
+   "runId": "run_6",
+   "value": "Demo run **20261213-220316** used the fictional Scribely fixture. The brief’s headline runway is **12.3 months**.\n\n- **Pro price cut:** $20 → $14 per seat/month; modeled runway change: **13.5 → 12.3 months (−1.2)**.\n- **Asana/Linear action-item sync (beta):** modeled runway change: **13.5 → 12.9 months (−0.6)**.\n\nThese are chain outputs under the configured assumptions, not forecasts. The brief was built, but publishing returned no URL; it remains visible in the web app for this run. The build also reported **0 predictions saved**, so the demo prediction won’t be available for next week’s scorecard."
+  },
+  "type": "content.completed",
+  "scope": {
+   "runId": "run_6",
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:40.849Z",
+   "endOfLine": true,
+   "position": {
+    "index": 0,
+    "line": 1385
+   }
+  }
+ },
+ {
+  "data": {
+   "outcome": "completed",
+   "reply": [
+    "run_6.1"
+   ],
+   "turnId": "turn_0"
+  },
+  "type": "turn.settled",
+  "scope": {
+   "turnId": "turn_0"
+  },
+  "meta": {
+   "at": "2026-12-13T22:03:40.853Z",
+   "endOfLine": false,
+   "position": {
+    "index": 0,
+    "line": 1387
+   }
+  }
+ }
+]

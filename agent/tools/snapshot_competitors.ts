@@ -1,6 +1,7 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 
+import type { PageRecord } from "../../packages/engine/brief.ts";
 import { describeBackend, pickBackend, runJobs } from "../lib/fanout";
 import { openStore, readJson } from "../lib/store";
 import { newRunId, readRequired, runDir } from "../lib/workspace";
@@ -20,10 +21,11 @@ export default defineTool({
   description:
     "Start this week's run: fetch each competitor's pricing page, changelog and recent news, one isolated sandbox " +
     "per competitor, and compare each page with last week's saved copy. Returns a run id and, for every page whose " +
-    "text changed, the previous and current text so you can judge whether anything material changed. Also returns " +
-    "open predictions from earlier weeks. Pass demo: true to use the recorded fixture of three fictional competitors, " +
-    "which always contains changes. Pass competitors for a one-off run against competitors you found yourself: " +
-    "their current pages are returned as a first look, and nothing is saved to the weekly history.",
+    "text changed, the previous and current text so you can judge whether anything material changed. A competitor " +
+    "whose fetch fails is listed under notChecked and does not stop the run. Also returns open predictions from " +
+    "earlier weeks. Pass demo: true to use the recorded fixture of three fictional competitors, which always contains " +
+    "changes. Pass competitors for a one-off run against competitors you found yourself: their current pages are " +
+    "returned as a first look, and nothing is saved to the weekly history.",
   inputSchema: z.object({
     demo: z.boolean().default(false).describe("Use the recorded demo fixture instead of live pages."),
     competitorIds: z.array(z.string()).optional().describe("Ids from competitors.json. Omit for all."),
@@ -49,34 +51,43 @@ export default defineTool({
     const runId = newRunId();
     const today = new Date().toISOString().slice(0, 10);
     const previousPredictions = await readJson<unknown[]>(store, "predictions.json", []);
+    // The web app shows one row per competitor; each update replaces that competitor's row.
+    const progress = (c: { id: string; name: string }, status: "running" | "done" | "failed", detail?: string) =>
+      ctx.emitData("competitor", { runId, id: c.id, name: c.name, status, detail: detail ?? null }, { id: `competitor-${runId}-${c.id}` });
 
     if (demo) {
-      // Recorded fixture: three fictional competitors, one page pair per kind.
+      // Recorded fixture: three fictional competitors, one previous/current pair per page.
       // The web app serves each current page at /demo/<id>/<kind>.txt for source links.
       const fixture = JSON.parse(await readRequired(sandbox, "demo/competitors.json")) as {
         competitors: { id: string; name: string; pages: string[] }[];
       };
-      const competitors = await Promise.all(
-        fixture.competitors.map(async (c) => ({
-          id: c.id,
-          name: c.name,
-          pages: await Promise.all(
-            c.pages.map(async (kind) => {
-              const [before, after] = await Promise.all([
-                readRequired(sandbox, `demo/${c.id}/${kind}.previous.txt`),
-                readRequired(sandbox, `demo/${c.id}/${kind}.current.txt`),
-              ]);
-              const url = `demo/${c.id}/${kind}.txt`;
-              return before === after
-                ? { kind, url, changed: false, since: "last week" }
-                : { kind, url, changed: true, since: "last week", previousText: before, currentText: after };
-            }),
-          ),
-        })),
-      );
-      const meta = { runId, runDate: today, demo: true, competitors: competitors.map((c) => c.name) };
+      const records: PageRecord[] = [];
+      const competitors = [];
+      for (const c of fixture.competitors) {
+        progress(c, "running");
+        const pages = [];
+        let changed = 0;
+        for (const kind of c.pages) {
+          const [before, after] = await Promise.all([
+            readRequired(sandbox, `demo/${c.id}/${kind}.previous.txt`),
+            readRequired(sandbox, `demo/${c.id}/${kind}.current.txt`),
+          ]);
+          const url = `demo/${c.id}/${kind}.txt`;
+          if (before === after) {
+            pages.push({ kind, url, changed: false, since: "last week" });
+            continue;
+          }
+          changed++;
+          pages.push({ kind, url, changed: true, since: "last week", previousText: before, currentText: after });
+          records.push({ competitorId: c.id, competitor: c.name, kind, url, previousDate: null, previousText: before, currentText: after });
+        }
+        competitors.push({ id: c.id, name: c.name, pages });
+        progress(c, "done", `${changed} of ${c.pages.length} pages changed`);
+      }
+      const meta = { runId, runDate: today, demo: true, competitors: fixture.competitors.map((c) => c.name) };
       await sandbox.writeTextFile({ path: `${runDir(runId)}/snapshot.json`, content: JSON.stringify(meta) });
-      return { runId, demo: true, competitors, previousPredictions };
+      await sandbox.writeTextFile({ path: `${runDir(runId)}/pages.json`, content: JSON.stringify(records) });
+      return { runId, demo: true, competitors, notChecked: [], previousPredictions };
     }
 
     const all = JSON.parse(await readRequired(sandbox, "competitors.json")).competitors as Competitor[];
@@ -95,55 +106,70 @@ export default defineTool({
 
     const fetcher = await readRequired(sandbox, "fetch_pages.py");
     const backend = pickBackend();
-    const outputs = await runJobs(
-      chosen.map((c) => ({
-        name: `fetch-${c.id}`,
-        internet: true,
-        files: [
-          { path: "fetch_pages.py", content: fetcher },
-          { path: "competitor.json", content: JSON.stringify(c) },
-        ],
-        command: "python3 fetch_pages.py competitor.json",
-      })),
-      backend,
+    // One box per competitor. A box that fails is reported, and the others carry on.
+    const outputs = await Promise.all(
+      chosen.map(async (c) => {
+        progress(c, "running");
+        try {
+          const [out] = await runJobs(
+            [
+              {
+                name: `fetch-${c.id}`,
+                internet: true,
+                files: [
+                  { path: "fetch_pages.py", content: fetcher },
+                  { path: "competitor.json", content: JSON.stringify(c) },
+                ],
+                command: "python3 fetch_pages.py competitor.json",
+              },
+            ],
+            backend,
+          );
+          return { pages: (JSON.parse(out!.output) as { pages: Page[] }).pages, failed: undefined };
+        } catch (error) {
+          return { pages: [] as Page[], failed: error instanceof Error ? error.message.slice(0, 300) : "fetch failed" };
+        }
+      }),
     );
 
-    if (adhoc) {
-      // One-off run: no history to compare with, and nothing is saved to the weekly store.
-      const found = adhoc.map((c, i) => {
-        const { pages } = JSON.parse(outputs[i]!.output) as { pages: Page[] };
-        return {
-          name: c.name,
-          url: c.url,
-          pricingUrl: c.pricingUrl,
-          whyPicked: c.whyPicked,
-          pages: pages.map((p) =>
-            p.ok && p.text
-              ? { kind: p.kind, url: p.url, firstLook: true, currentText: p.text.slice(0, EXCERPT) }
-              : { kind: p.kind, url: p.url, error: p.error ?? "empty page" },
-          ),
-        };
-      });
-      const meta = {
-        runId,
-        runDate: today,
-        demo: false,
-        adhoc: true,
-        competitors: adhoc.map((c) => c.name),
-        found: adhoc.map(({ name, url, pricingUrl, whyPicked }) => ({ name, url, pricingUrl, whyPicked })),
-      };
-      await sandbox.writeTextFile({ path: `${runDir(runId)}/snapshot.json`, content: JSON.stringify(meta) });
-      return { runId, adhoc: true, backend: describeBackend(backend, chosen.length), competitors: found };
-    }
-
     const competitors = [];
+    const records: PageRecord[] = [];
+    const notChecked: { competitor: string; page: string; url?: string; error: string }[] = [];
     for (const [i, out] of outputs.entries()) {
       const c = chosen[i]!;
-      const { pages } = JSON.parse(out.output) as { pages: Page[] };
+      if (out.failed !== undefined) {
+        records.push({ competitorId: c.id, competitor: c.name, kind: "all pages", url: c.pricingUrl ?? "", error: out.failed });
+        notChecked.push({ competitor: c.name, page: "all pages", error: out.failed });
+        competitors.push({ id: c.id, name: c.name, pages: [], error: out.failed });
+        progress(c, "failed", out.failed);
+        continue;
+      }
       const report = [];
-      for (const p of pages) {
+      let changedPages = 0;
+      if (adhoc) {
+        // One-off run: no last week to compare with, and nothing goes into the weekly store.
+        for (const p of out.pages) {
+          if (!p.ok || !p.text) {
+            const error = p.error ?? "empty page";
+            report.push({ kind: p.kind, url: p.url, error });
+            records.push({ competitorId: c.id, competitor: c.name, kind: p.kind, url: p.url, error });
+            notChecked.push({ competitor: c.name, page: p.kind, url: p.url, error });
+            continue;
+          }
+          const currentText = p.text.slice(0, EXCERPT);
+          report.push({ kind: p.kind, url: p.url, firstLook: true, currentText });
+          records.push({ competitorId: c.id, competitor: c.name, kind: p.kind, url: p.url, currentText });
+        }
+        competitors.push({ id: c.id, name: c.name, pages: report });
+        progress(c, "done", `first look at ${report.filter((r) => !("error" in r)).length} pages`);
+        continue;
+      }
+      for (const p of out.pages) {
         if (!p.ok || !p.text) {
-          report.push({ kind: p.kind, url: p.url, error: p.error ?? "empty page" });
+          const error = p.error ?? "empty page";
+          report.push({ kind: p.kind, url: p.url, error });
+          records.push({ competitorId: c.id, competitor: c.name, kind: p.kind, url: p.url, error });
+          notChecked.push({ competitor: c.name, page: p.kind, url: p.url, error });
           continue;
         }
         const key = `snapshots/${c.id}/${p.kind}`;
@@ -164,26 +190,38 @@ export default defineTool({
         } else if (baseline.hash === current.hash) {
           report.push({ kind: p.kind, url: p.url, changed: false, since: baseline.date });
         } else {
-          report.push({
-            kind: p.kind,
-            url: p.url,
-            changed: true,
-            since: baseline.date,
-            previousText: baseline.text.slice(0, EXCERPT),
-            currentText: p.text.slice(0, EXCERPT),
-          });
+          changedPages++;
+          const previousText = baseline.text.slice(0, EXCERPT);
+          const currentText = p.text.slice(0, EXCERPT);
+          report.push({ kind: p.kind, url: p.url, changed: true, since: baseline.date, previousText, currentText });
+          records.push({ competitorId: c.id, competitor: c.name, kind: p.kind, url: p.url, previousDate: baseline.date, previousText, currentText });
         }
       }
       competitors.push({ id: c.id, name: c.name, pages: report });
+      const failedPages = report.filter((r) => "error" in r).length;
+      progress(
+        c,
+        "done",
+        `${changedPages} of ${out.pages.length} pages changed` + (failedPages ? `, ${failedPages} not fetched` : ""),
+      );
     }
 
-    const meta = { runId, runDate: today, demo: false, competitors: chosen.map((c) => c.name) };
+    const meta = {
+      runId,
+      runDate: today,
+      demo: false,
+      adhoc: Boolean(adhoc),
+      competitors: chosen.map((c) => c.name),
+      ...(adhoc ? { found: adhoc.map(({ name, url, pricingUrl, whyPicked }) => ({ name, url, pricingUrl, whyPicked })) } : {}),
+    };
     await sandbox.writeTextFile({ path: `${runDir(runId)}/snapshot.json`, content: JSON.stringify(meta) });
+    await sandbox.writeTextFile({ path: `${runDir(runId)}/pages.json`, content: JSON.stringify(records) });
     return {
       runId,
       backend: describeBackend(backend, chosen.length),
       storage: store.kind,
       competitors,
+      notChecked,
       previousPredictions,
     };
   },

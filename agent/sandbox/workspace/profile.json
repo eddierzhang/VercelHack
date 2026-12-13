@@ -1,6 +1,7 @@
 {
   "name": "Notewell",
   "description": "AI meeting-notes tool (fictional demo startup)",
+  "sample": true,
   "mrr": 120000,
   "monthlyGrowth": 0.10,
   "monthlyChurn": 0.02,

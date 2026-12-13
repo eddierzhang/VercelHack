@@ -1,0 +1,792 @@
+{
+ "version": 2,
+ "meta": {
+  "runId": "sample",
+  "runDate": "2026-12-13",
+  "startup": "Notewell",
+  "competitors": [
+   "Scribely (demo)",
+   "Minutely (demo)",
+   "Recapp (demo)"
+  ],
+  "demo": true,
+  "sampleProfile": true
+ },
+ "profile": {
+  "name": "Notewell",
+  "description": "AI meeting-notes tool (fictional demo startup)",
+  "sample": true,
+  "mrr": 120000,
+  "monthlyGrowth": 0.1,
+  "monthlyChurn": 0.02,
+  "grossMargin": 0.62,
+  "inferenceShare": 0.28,
+  "netBurn": 310000,
+  "opexGrowth": 0.02,
+  "cash": 4200000
+ },
+ "chains": [
+  {
+   "trigger": "price_cut",
+   "name": "Competitor cuts price",
+   "params": [
+    {
+     "name": "cut",
+     "why": "Size of the competitor's cut, as a fraction (0.3 = 30%)",
+     "example": 0.3
+    }
+   ],
+   "assumptions": [
+    {
+     "name": "matchShare",
+     "default": 0.5,
+     "min": 0,
+     "max": 1,
+     "decision": true,
+     "why": "We match half the cut on new deals to stay in the running."
+    },
+    {
+     "name": "growthPerTenPctCut",
+     "default": 0.01,
+     "min": 0.005,
+     "max": 0.02,
+     "why": "Each 10% cut costs us about 1 point of monthly growth."
+    }
+   ],
+   "derive": [
+    {
+     "name": "newDealPriceChange",
+     "value": "-cut * matchShare"
+    },
+    {
+     "name": "growthHit",
+     "value": "-growthPerTenPctCut * cut / 0.1"
+    }
+   ],
+   "effects": [
+    {
+     "type": "newDealPrice",
+     "value": "newDealPriceChange"
+    },
+    {
+     "type": "growth",
+     "value": "growthHit"
+    }
+   ],
+   "steps": [
+    "Competitor cuts price {cut:pct}",
+    "We match {matchShare:pct} of it on new deals → price per new seat {newDealPriceChange:+pct}",
+    "Monthly growth {growthBefore:pct} → {growthAfter:pct}"
+   ]
+  },
+  {
+   "trigger": "feature_launch",
+   "name": "Competitor launches our core feature",
+   "params": [],
+   "assumptions": [
+    {
+     "name": "growthHit",
+     "default": -0.02,
+     "min": -0.04,
+     "max": -0.01,
+     "why": "More lost deals: about 2 points of monthly growth."
+    },
+    {
+     "name": "churnHit",
+     "default": 0.01,
+     "min": 0,
+     "max": 0.02,
+     "why": "Some customers try the competitor: churn +1 point."
+    },
+    {
+     "name": "months",
+     "default": 6,
+     "min": 3,
+     "max": 12,
+     "why": "The effect fades after about six months as we respond."
+    }
+   ],
+   "derive": [],
+   "effects": [
+    {
+     "type": "growth",
+     "value": "growthHit",
+     "months": "months"
+    },
+    {
+     "type": "churn",
+     "value": "churnHit",
+     "months": "months"
+    }
+   ],
+   "steps": [
+    "More lost deals: growth {growthHit:pts} for {months} months",
+    "Churn {churnHit:pts} for {months} months",
+    "Monthly growth {growthBefore:pct} → {growthAfter:pct}"
+   ]
+  },
+  {
+   "trigger": "funding",
+   "name": "Competitor raises a large round",
+   "params": [],
+   "assumptions": [
+    {
+     "name": "growthHit",
+     "default": -0.01,
+     "min": -0.02,
+     "max": 0,
+     "why": "They spend more on sales, so deals get tougher."
+    },
+    {
+     "name": "startMonth",
+     "default": 3,
+     "min": 1,
+     "max": 6,
+     "why": "New sales hires take about a quarter to ramp."
+    }
+   ],
+   "derive": [],
+   "effects": [
+    {
+     "type": "growth",
+     "value": "growthHit",
+     "fromMonth": "startMonth"
+    }
+   ],
+   "steps": [
+    "Competitor spends more on sales",
+    "From month {startMonth} our growth {growthHit:pts}"
+   ]
+  }
+ ],
+ "baseline": {
+  "runway": 13.5,
+  "breakevenMonth": 29,
+  "cashShort": 2976669,
+  "cash": [
+   4200000,
+   3890000,
+   3578264,
+   3265114,
+   2950909,
+   2636042,
+   2320951,
+   2006118,
+   1692072,
+   1379395,
+   1068727,
+   760770,
+   456291,
+   156131,
+   -138792,
+   -427472,
+   -708815,
+   -981623,
+   -1244595,
+   -1496309,
+   -1735219,
+   -1959642,
+   -2167747,
+   -2357543,
+   -2526866,
+   -2673365,
+   -2794488,
+   -2887461,
+   -2949276,
+   -2976669,
+   -2966099,
+   -2913724,
+   -2815383,
+   -2666561,
+   -2462369,
+   -2197507
+  ]
+ },
+ "baselineRunway": 13.5,
+ "previous": null,
+ "signals": [
+  {
+   "id": "scribely-pro-price",
+   "competitor": "Scribely (demo)",
+   "type": "price",
+   "change": "Pro plan cut from $20 to $14 per seat a month (−30%)",
+   "date": "2026-12-13",
+   "sourceUrl": "demo/scribely/pricing.txt",
+   "source": "public",
+   "trigger": "price_cut",
+   "params": {
+    "cut": 0.3
+   },
+   "page": {
+    "kind": "pricing",
+    "url": "demo/scribely/pricing.txt",
+    "previousDate": null,
+    "diff": [
+     {
+      "op": "same",
+      "text": "Scribely pricing (DEMO FIXTURE: fictional competitor)\nFree: $0 per seat per month. 300 transcription minutes.\nPro: "
+     },
+     {
+      "op": "removed",
+      "text": "$20 "
+     },
+     {
+      "op": "added",
+      "text": "$14 "
+     },
+     {
+      "op": "same",
+      "text": "per seat per month, billed annually. Unlimited transcription, AI summaries, CRM sync.\nBusiness: $35 per seat per month. Admin controls, SSO, priority support.\n"
+     }
+    ]
+   }
+  },
+  {
+   "id": "scribely-action-sync",
+   "competitor": "Scribely (demo)",
+   "type": "launch",
+   "change": "Launched action-item sync to Asana and Linear (beta)",
+   "date": "2026-12-10",
+   "sourceUrl": "demo/scribely/changelog.txt",
+   "source": "public",
+   "trigger": "feature_launch",
+   "params": {},
+   "page": {
+    "kind": "changelog",
+    "url": "demo/scribely/changelog.txt",
+    "previousDate": null,
+    "diff": [
+     {
+      "op": "same",
+      "text": "Scribely changelog (DEMO FIXTURE)\n"
+     },
+     {
+      "op": "added",
+      "text": "Dec 10: Action items now sync to Asana and Linear (beta).\n"
+     },
+     {
+      "op": "same",
+      "text": "Nov 28: Faster transcript search.\nNov 14: Speaker labels in exports.\n"
+     }
+    ]
+   }
+  },
+  {
+   "id": "minutely-series-b",
+   "competitor": "Minutely (demo)",
+   "type": "funding",
+   "change": "Raised a $40M Series B to expand its North American sales team",
+   "date": "2026-12-09",
+   "sourceUrl": "demo/minutely/news.txt",
+   "source": "public",
+   "trigger": "funding",
+   "params": {},
+   "page": {
+    "kind": "news",
+    "url": "demo/minutely/news.txt",
+    "previousDate": null,
+    "diff": [
+     {
+      "op": "same",
+      "text": "Minutely news (DEMO FIXTURE)\n"
+     },
+     {
+      "op": "added",
+      "text": "Dec 09 | Minutely raises $40M Series B to expand its sales team in North America\n"
+     },
+     {
+      "op": "same",
+      "text": "Oct 02 | Minutely adds Spanish and German transcription\n"
+     }
+    ]
+   }
+  }
+ ],
+ "dismissed": [],
+ "notChecked": [],
+ "predictions": [
+  {
+   "id": "scribely-free-tier",
+   "competitor": "Scribely (demo)",
+   "prediction": "May bundle action-item sync into the Free plan",
+   "confidence": "low",
+   "confidenceWhy": "A price cut plus a new integration in the same week suggests a push for seats, but there is no direct sign.",
+   "evidence": [
+    {
+     "text": "Pro price cut",
+     "url": "demo/scribely/pricing.txt"
+    },
+    {
+     "text": "Action-item sync beta",
+     "url": "demo/scribely/changelog.txt"
+    }
+   ],
+   "whatWouldChangeMind": "A changelog entry moving sync out of beta, or a Free plan page that mentions integrations.",
+   "trigger": "price_cut",
+   "params": {
+    "cut": 0.5
+   }
+  },
+  {
+   "id": "minutely-team-discount",
+   "competitor": "Minutely (demo)",
+   "prediction": "May discount its Team plan to win mid-market deals",
+   "confidence": "medium",
+   "confidenceWhy": "A new sales team funded by a fresh round usually leads with discounts in its first quarters.",
+   "evidence": [
+    {
+     "text": "$40M Series B for sales expansion",
+     "url": "demo/minutely/news.txt"
+    },
+    {
+     "text": "Team plan at $24, above Scribely's new Pro price",
+     "url": "demo/minutely/pricing.txt"
+    }
+   ],
+   "whatWouldChangeMind": "Sales-led annual discounts showing up on the pricing page, or none after two months.",
+   "trigger": "price_cut",
+   "params": {
+    "cut": 0.2
+   }
+  }
+ ],
+ "results": [
+  {
+   "id": "scribely-pro-price",
+   "trigger": "price_cut",
+   "chainName": "Competitor cuts price",
+   "label": "Competitor cuts price",
+   "steps": [
+    "Competitor cuts price 30%",
+    "We match 50% of it on new deals → price per new seat −15%",
+    "Monthly growth 8% → 3.5%",
+    "Net burn at month 6 +$27k a month",
+    "Runway 13.5 → 12.3 months"
+   ],
+   "runwayBefore": 13.5,
+   "runwayAfter": 12.3,
+   "runwayDelta": -1.2,
+   "runwayRange": [
+    11.9,
+    12.6
+   ],
+   "breakevenMonth": null,
+   "cashShort": null,
+   "cash": [
+    4200000,
+    3890000,
+    3574916,
+    3254685,
+    2929246,
+    2598534,
+    2262490,
+    1921049,
+    1574152,
+    1221737,
+    863743,
+    500110,
+    130779,
+    -244310,
+    -625214,
+    -1011991,
+    -1404697,
+    -1803387,
+    -2208116,
+    -2618937,
+    -3035901,
+    -3459059,
+    -3888459,
+    -4324149,
+    -4766174,
+    -5214578,
+    -5669401,
+    -6130684,
+    -6598463,
+    -7072771,
+    -7553642,
+    -8041104,
+    -8535183,
+    -9035902,
+    -9543279,
+    -10057331
+   ],
+   "growthBefore": 0.08,
+   "growthAfter": 0.035,
+   "params": {
+    "cut": 0.3
+   },
+   "derived": {
+    "newDealPriceChange": -0.15,
+    "growthHit": -0.03
+   },
+   "assumptions": [
+    {
+     "name": "matchShare",
+     "value": 0.5,
+     "default": 0.5,
+     "why": "We match half the cut on new deals to stay in the running.",
+     "min": 0,
+     "max": 1,
+     "decision": true
+    },
+    {
+     "name": "growthPerTenPctCut",
+     "value": 0.01,
+     "default": 0.01,
+     "why": "Each 10% cut costs us about 1 point of monthly growth.",
+     "min": 0.005,
+     "max": 0.02
+    }
+   ]
+  },
+  {
+   "id": "scribely-action-sync",
+   "trigger": "feature_launch",
+   "chainName": "Competitor launches our core feature",
+   "label": "Competitor launches our core feature",
+   "steps": [
+    "More lost deals: growth −2 pts for 6 months",
+    "Churn +1 pt for 6 months",
+    "Monthly growth 8% → 5%",
+    "Net burn at month 6 +$18k a month",
+    "Runway 13.5 → 12.9 months"
+   ],
+   "runwayBefore": 13.5,
+   "runwayAfter": 12.9,
+   "runwayDelta": -0.6,
+   "runwayRange": [
+    12.5,
+    13.1
+   ],
+   "breakevenMonth": 32,
+   "cashShort": 4323104,
+   "cash": [
+    4200000,
+    3890000,
+    3576032,
+    3258128,
+    2936327,
+    2610674,
+    2281221,
+    1948027,
+    1614151,
+    1280059,
+    946263,
+    613326,
+    281870,
+    -47426,
+    -373815,
+    -696479,
+    -1014524,
+    -1326971,
+    -1632752,
+    -1930700,
+    -2219544,
+    -2497894,
+    -2764241,
+    -3016939,
+    -3254196,
+    -3474063,
+    -3674423,
+    -3852973,
+    -4007212,
+    -4134421,
+    -4231653,
+    -4295705,
+    -4323104,
+    -4310082,
+    -4252553,
+    -4146087
+   ],
+   "growthBefore": 0.08,
+   "growthAfter": 0.05,
+   "params": {},
+   "derived": {},
+   "assumptions": [
+    {
+     "name": "growthHit",
+     "value": -0.02,
+     "default": -0.02,
+     "why": "More lost deals: about 2 points of monthly growth.",
+     "min": -0.04,
+     "max": -0.01
+    },
+    {
+     "name": "churnHit",
+     "value": 0.01,
+     "default": 0.01,
+     "why": "Some customers try the competitor: churn +1 point.",
+     "min": 0,
+     "max": 0.02
+    },
+    {
+     "name": "months",
+     "value": 6,
+     "default": 6,
+     "why": "The effect fades after about six months as we respond.",
+     "min": 3,
+     "max": 12
+    }
+   ]
+  },
+  {
+   "id": "minutely-series-b",
+   "trigger": "funding",
+   "chainName": "Competitor raises a large round",
+   "label": "Competitor raises a large round",
+   "steps": [
+    "Competitor spends more on sales",
+    "From month 3 our growth −1 pt",
+    "Net burn at month 6 +$3k a month",
+    "Runway 13.5 → 13.3 months"
+   ],
+   "runwayBefore": 13.5,
+   "runwayAfter": 13.3,
+   "runwayDelta": -0.2,
+   "runwayRange": [
+    13.1,
+    13.5
+   ],
+   "breakevenMonth": 34,
+   "cashShort": 4456113,
+   "cash": [
+    4200000,
+    3890000,
+    3578264,
+    3265114,
+    2950909,
+    2635105,
+    2317999,
+    1999917,
+    1681213,
+    1362278,
+    1043537,
+    725453,
+    408533,
+    93326,
+    -219570,
+    -529506,
+    -835776,
+    -1137618,
+    -1434204,
+    -1724638,
+    -2007952,
+    -2283098,
+    -2548944,
+    -2804269,
+    -3047752,
+    -3277971,
+    -3493391,
+    -3692359,
+    -3873091,
+    -4033667,
+    -4172022,
+    -4285930,
+    -4372997,
+    -4430648,
+    -4456113,
+    -4446416
+   ],
+   "growthBefore": 0.08,
+   "growthAfter": 0.08,
+   "params": {},
+   "derived": {},
+   "assumptions": [
+    {
+     "name": "growthHit",
+     "value": -0.01,
+     "default": -0.01,
+     "why": "They spend more on sales, so deals get tougher.",
+     "min": -0.02,
+     "max": 0
+    },
+    {
+     "name": "startMonth",
+     "value": 3,
+     "default": 3,
+     "why": "New sales hires take about a quarter to ramp.",
+     "min": 1,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "id": "scribely-free-tier",
+   "trigger": "price_cut",
+   "chainName": "Competitor cuts price",
+   "label": "Competitor cuts price",
+   "steps": [
+    "Competitor cuts price 50%",
+    "We match 50% of it on new deals → price per new seat −25%",
+    "Monthly growth 8% → 0.5%",
+    "Net burn at month 6 +$41k a month",
+    "Runway 13.5 → 11.9 months"
+   ],
+   "runwayBefore": 13.5,
+   "runwayAfter": 11.9,
+   "runwayDelta": -1.6,
+   "runwayRange": [
+    11.4,
+    12.3
+   ],
+   "breakevenMonth": null,
+   "cashShort": null,
+   "cash": [
+    4200000,
+    3890000,
+    3572684,
+    3247900,
+    2915493,
+    2575306,
+    2227176,
+    1870939,
+    1506428,
+    1133470,
+    751892,
+    361516,
+    -37841,
+    -446365,
+    -864243,
+    -1291670,
+    -1728843,
+    -2175961,
+    -2633230,
+    -3100860,
+    -3579063,
+    -4068057,
+    -4568064,
+    -5079310,
+    -5602026,
+    -6136449,
+    -6682818,
+    -7241379,
+    -7812381,
+    -8396080,
+    -8992736,
+    -9602616,
+    -10225989,
+    -10863132,
+    -11514327,
+    -12179861
+   ],
+   "growthBefore": 0.08,
+   "growthAfter": 0.005,
+   "params": {
+    "cut": 0.5
+   },
+   "derived": {
+    "newDealPriceChange": -0.25,
+    "growthHit": -0.049999999999999996
+   },
+   "assumptions": [
+    {
+     "name": "matchShare",
+     "value": 0.5,
+     "default": 0.5,
+     "why": "We match half the cut on new deals to stay in the running.",
+     "min": 0,
+     "max": 1,
+     "decision": true
+    },
+    {
+     "name": "growthPerTenPctCut",
+     "value": 0.01,
+     "default": 0.01,
+     "why": "Each 10% cut costs us about 1 point of monthly growth.",
+     "min": 0.005,
+     "max": 0.02
+    }
+   ]
+  },
+  {
+   "id": "minutely-team-discount",
+   "trigger": "price_cut",
+   "chainName": "Competitor cuts price",
+   "label": "Competitor cuts price",
+   "steps": [
+    "Competitor cuts price 20%",
+    "We match 50% of it on new deals → price per new seat −10%",
+    "Monthly growth 8% → 5%",
+    "Net burn at month 6 +$18k a month",
+    "Runway 13.5 → 12.6 months"
+   ],
+   "runwayBefore": 13.5,
+   "runwayAfter": 12.6,
+   "runwayDelta": -0.9,
+   "runwayRange": [
+    12.3,
+    12.9
+   ],
+   "breakevenMonth": null,
+   "cashShort": null,
+   "cash": [
+    4200000,
+    3890000,
+    3576032,
+    3258128,
+    2936327,
+    2610674,
+    2281221,
+    1948027,
+    1611160,
+    1270697,
+    926722,
+    579331,
+    228627,
+    -125274,
+    -482244,
+    -842144,
+    -1204824,
+    -1570117,
+    -1937843,
+    -2307809,
+    -2679802,
+    -3053595,
+    -3428941,
+    -3805577,
+    -4183215,
+    -4561551,
+    -4940255,
+    -5318975,
+    -5697333,
+    -6074925,
+    -6451319,
+    -6826054,
+    -7198637,
+    -7568543,
+    -7935212,
+    -8298046
+   ],
+   "growthBefore": 0.08,
+   "growthAfter": 0.05,
+   "params": {
+    "cut": 0.2
+   },
+   "derived": {
+    "newDealPriceChange": -0.1,
+    "growthHit": -0.02
+   },
+   "assumptions": [
+    {
+     "name": "matchShare",
+     "value": 0.5,
+     "default": 0.5,
+     "why": "We match half the cut on new deals to stay in the running.",
+     "min": 0,
+     "max": 1,
+     "decision": true
+    },
+    {
+     "name": "growthPerTenPctCut",
+     "value": 0.01,
+     "default": 0.01,
+     "why": "Each 10% cut costs us about 1 point of monthly growth.",
+     "min": 0.005,
+     "max": 0.02
+    }
+   ]
+  }
+ ],
+ "scorecard": [],
+ "question": "Do we answer Scribely's price cut, or hold price and compete on accuracy while Minutely ramps its sales team?"
+}

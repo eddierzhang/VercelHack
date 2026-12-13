@@ -16,8 +16,11 @@
     "dev:web": "node --env-file-if-exists=.env.local node_modules/next/dist/bin/next dev apps/web",
     "dev:all": "vercel dev --local",
     "build:web": "next build apps/web",
-    "check:chains": "python3 agent/sandbox/workspace/runway.py --profile agent/sandbox/workspace/profile.json --chains agent/sandbox/workspace/chains.json --check",
-    "demo:local": "python3 scripts/run_local.py"
+    "check:chains": "python3 agent/sandbox/workspace/runway.py --profile agent/sandbox/workspace/profile.json --chains agent/sandbox/workspace/chains.json --check --fixtures packages/engine/fixtures/chains.json",
+    "demo:local": "python3 scripts/run_local.py",
+    "build:sample": "node scripts/build_sample.ts",
+    "test": "node --test \"packages/engine/*.test.ts\" \"apps/web/lib/*.test.ts\"",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@eve/board": "^0.2.1",
@@ -27,11 +30,13 @@
     "ai": "^7.0.172",
     "eve": "^1.11.0",
     "next": "16.5.1",
+    "radix-ui": "^1.8.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "26.x",
     "@types/react": "^19",

@@ -5,8 +5,8 @@
       "name": "Competitor cuts price",
       "params": [{ "name": "cut", "why": "Size of the competitor's cut, as a fraction (0.3 = 30%)", "example": 0.3 }],
       "assumptions": [
-        { "name": "matchShare", "default": 0.5, "why": "We match half the cut on new deals to stay in the running." },
-        { "name": "growthPerTenPctCut", "default": 0.01, "why": "Each 10% cut costs us about 1 point of monthly growth." }
+        { "name": "matchShare", "default": 0.5, "min": 0, "max": 1, "decision": true, "why": "We match half the cut on new deals to stay in the running." },
+        { "name": "growthPerTenPctCut", "default": 0.01, "min": 0.005, "max": 0.02, "why": "Each 10% cut costs us about 1 point of monthly growth." }
       ],
       "derive": [
         { "name": "newDealPriceChange", "value": "-cut * matchShare" },
@@ -27,9 +27,9 @@
       "name": "Competitor launches our core feature",
       "params": [],
       "assumptions": [
-        { "name": "growthHit", "default": -0.02, "why": "More lost deals: about 2 points of monthly growth." },
-        { "name": "churnHit", "default": 0.01, "why": "Some customers try the competitor: churn +1 point." },
-        { "name": "months", "default": 6, "why": "The effect fades after about six months as we respond." }
+        { "name": "growthHit", "default": -0.02, "min": -0.04, "max": -0.01, "why": "More lost deals: about 2 points of monthly growth." },
+        { "name": "churnHit", "default": 0.01, "min": 0, "max": 0.02, "why": "Some customers try the competitor: churn +1 point." },
+        { "name": "months", "default": 6, "min": 3, "max": 12, "why": "The effect fades after about six months as we respond." }
       ],
       "effects": [
         { "type": "growth", "value": "growthHit", "months": "months" },
@@ -46,8 +46,8 @@
       "name": "Competitor raises a large round",
       "params": [],
       "assumptions": [
-        { "name": "growthHit", "default": -0.01, "why": "They spend more on sales, so deals get tougher." },
-        { "name": "startMonth", "default": 3, "why": "New sales hires take about a quarter to ramp." }
+        { "name": "growthHit", "default": -0.01, "min": -0.02, "max": 0, "why": "They spend more on sales, so deals get tougher." },
+        { "name": "startMonth", "default": 3, "min": 1, "max": 6, "why": "New sales hires take about a quarter to ramp." }
       ],
       "effects": [{ "type": "growth", "value": "growthHit", "fromMonth": "startMonth" }],
       "steps": [
@@ -60,8 +60,8 @@
       "name": "Model prices fall",
       "params": [],
       "assumptions": [
-        { "name": "inferenceCut", "default": 0.4, "why": "Provider price cuts lower our inference cost by about 40%." },
-        { "name": "passThrough", "default": 0.5, "why": "Rivals pass half the saving on as price cuts, so we must too." }
+        { "name": "inferenceCut", "default": 0.4, "min": 0.2, "max": 0.6, "why": "Provider price cuts lower our inference cost by about 40%." },
+        { "name": "passThrough", "default": 0.5, "min": 0, "max": 1, "why": "Rivals pass half the saving on as price cuts, so we must too." }
       ],
       "derive": [
         { "name": "saving", "value": "inferenceShare * inferenceCut" },
@@ -83,9 +83,9 @@
       "name": "Frontier lab ships the feature",
       "params": [],
       "assumptions": [
-        { "name": "growthHit", "default": -0.04, "why": "Demand shock: buyers wait to see if the free version is enough." },
-        { "name": "churnHit", "default": 0.02, "why": "Some customers switch to the bundled feature." },
-        { "name": "months", "default": 6, "why": "Assume the shock lasts two quarters." }
+        { "name": "growthHit", "default": -0.04, "min": -0.08, "max": -0.02, "why": "Demand shock: buyers wait to see if the free version is enough." },
+        { "name": "churnHit", "default": 0.02, "min": 0.01, "max": 0.04, "why": "Some customers switch to the bundled feature." },
+        { "name": "months", "default": 6, "min": 3, "max": 12, "why": "Assume the shock lasts two quarters." }
       ],
       "effects": [
         { "type": "growth", "value": "growthHit", "months": "months" },
