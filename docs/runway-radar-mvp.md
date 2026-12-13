@@ -52,7 +52,7 @@ Two loops share one repo. Every week, the eve agent runs the brief. Whenever som
 
 ```mermaid
 flowchart LR
-  board["Vercel Board<br/>A card per competitor<br/>Run now, approve, results"] <--> eve["eve agent<br/>Monday schedule, tools<br/>Waits for approval"]
+  board["Vercel Board<br/>A card per competitor<br/>Run now, results"] <--> eve["eve agent<br/>Monday schedule, tools<br/>Publishes the brief"]
   eve <--> gw["AI Gateway<br/>Spots real page changes<br/>Predicts, writes the brief"]
   eve -->|fetch pages, run chains| sbx["Vercel Sandbox<br/>A box per competitor fetch<br/>Runs the runway chains"]
   sbx --> blob["Vercel Blob<br/>Weekly page snapshots<br/>Published briefs"]
@@ -78,7 +78,7 @@ Page snapshots are stored in Vercel Blob as `snapshots/<competitor>/<date>.txt`.
 
 ## Weekly workflow
 
-A run takes seven steps and ends with one brief. Only publishing needs a person.
+A run takes seven steps and ends with one brief. No step needs a person.
 
 1. **Trigger.** The eve schedule fires Monday 07:00 PT. The Board "Run now" task triggers the same session for the demo.
 2. **Snapshot.** One Vercel Sandbox per competitor fetches its pricing page, changelog and news results. Each sandbox saves cleaned text to Blob.
@@ -86,7 +86,7 @@ A run takes seven steps and ends with one brief. Only publishing needs a person.
 4. **Chain.** For each signal, the matching rule in `chains.json` runs in a sandbox. It starts from `profile.json` and outputs each step's number and the new runway.
 5. **Predict.** The agent reads each competitor's last 8 weeks of signals and writes up to three predictions. Each one gets an if-it-ships chain run, and last week's open predictions are marked as came true, missed or still open.
 6. **Brief.** The agent writes the brief: what changed, the chain for each change, the biggest runway hit first, likely next moves, and one question for the team. It also builds the HTML page.
-7. **Approve and publish.** Publishing waits for approval on the Board card. After approval, the page goes live and its link and the runway change are posted to the competitor's card.
+7. **Publish.** The brief is published as soon as it is built, with no approval step. The page goes live and its link and the runway change are posted to the competitor's card.
 
 When nothing changed, the run posts "No material changes; runway unchanged at N months" and stops after step 3.
 

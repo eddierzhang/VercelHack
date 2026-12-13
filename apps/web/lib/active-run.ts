@@ -1,6 +1,6 @@
-// Remembers, in this browser, the run that is still going or waiting for approval, so the
+// Remembers, in this browser, the run that is still going, so the
 // top bar and Home can point back to it.
-export type ActiveRun = { sessionId: string; status: "running" | "needs-approval" };
+export type ActiveRun = { sessionId: string; status: "running" };
 
 const KEY = "runway-radar-active-run";
 const EVENT = "runway-radar-active-run";

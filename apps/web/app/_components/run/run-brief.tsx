@@ -5,7 +5,7 @@ import { briefSchema, type Chain } from "@engine/schemas";
 import { BriefView } from "../brief/brief-view";
 import { useRun } from "./use-run";
 
-/** The brief a run built, read from the run itself: a draft until approved, and the only copy when nothing is stored. */
+/** The brief a run built, read from the run itself: a draft until published, and the only copy when nothing is stored. */
 export function RunBrief({ sessionId, library }: { sessionId: string; library: Chain[] }) {
   const { state, loading } = useRun(sessionId);
   const back = (
@@ -38,7 +38,7 @@ export function RunBrief({ sessionId, library }: { sessionId: string; library: C
       </>
     );
   }
-  const published = state.approval?.status === "approved" && state.published !== null;
+  const published = state.published !== null;
   return (
     <>
       {back}

@@ -27,7 +27,6 @@ test("a recorded sample run ends with every step done", () => {
   assert.equal(state.results.length >= state.kept.length, true);
   assert.equal(state.baselineRunway, 13.5);
   assert.ok(state.brief);
-  assert.deepEqual(state.approval && [state.approval.status, state.approval.answeredFrom], ["approved", "here"]);
   assert.equal(state.published?.stored, false);
   assert.equal(isActive(state), false);
 });
@@ -43,27 +42,27 @@ test("the timeline moves one step at a time", () => {
   assert.equal(isActive(deciding), true);
 });
 
-test("waiting for approval is its own state, and nothing is published until it is answered", () => {
-  const waiting = reduceRun(upTo("interaction.opened"));
-  assert.equal(waiting.steps.approval.status, "needs-approval");
-  assert.equal(waiting.approval?.status, "open");
-  assert.deepEqual(waiting.approval?.options.map((o) => o.id), ["approve", "deny"]);
-  assert.equal(waiting.published, null);
-  assert.equal(isActive(waiting), true);
+test("publishing needs no approval: the step runs and finishes on its own", () => {
+  const publish: RunEvent[] = [
+    { type: "turn.started", data: {} },
+    { type: "call.requested", data: { callId: "a", capability: { name: "snapshot_competitors" }, input: {} } },
+    { type: "call.settled", data: { callId: "a", outcome: "completed", output: { runId: "20261214-070000", notChecked: [] } } },
+    { type: "call.requested", data: { callId: "p", capability: { name: "publish_brief" }, input: { runId: "20261214-070000" } } },
+  ];
+  const publishing = reduceRun(publish);
+  assert.equal(publishing.steps.publish.status, "running");
+  assert.equal(publishing.published, null);
+  assert.equal(isActive(publishing), true);
 
-  const approved = reduceRun(upTo("interaction.settled"));
-  assert.equal(approved.steps.approval.status, "running");
-  assert.equal(approved.published, null);
-});
-
-test("a discarded brief finishes the run without an error", () => {
-  const discarded = upTo("interaction.opened").concat([
-    { type: "interaction.settled", data: { interactionId: reduceRun(upTo("interaction.opened")).approval!.interactionId, outcome: "declined" } },
-    { type: "turn.settled", data: { outcome: "completed" } },
-  ]);
-  const state = reduceRun(discarded);
-  assert.equal(state.approval?.status, "discarded");
-  assert.equal(state.steps.approval.status, "done");
+  const state = reduceRun(
+    publish.concat([
+      { type: "data.emitted", data: { kind: "brief-published", value: { runId: "20261214-070000", url: null, stored: false } } },
+      { type: "call.settled", data: { callId: "p", outcome: "completed", output: { runId: "20261214-070000", url: null } } },
+      { type: "turn.settled", data: { outcome: "completed" } },
+    ]),
+  );
+  assert.equal(state.steps.publish.status, "done");
+  assert.deepEqual(state.published, { url: null, stored: false });
   assert.equal(state.error, null);
 });
 

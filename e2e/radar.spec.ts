@@ -28,18 +28,13 @@ test("the first chain is visible without scrolling at 1280 by 800", async ({ pag
   await page.screenshot({ path: "test-results/brief-1280x800.png" });
 });
 
-test("a sample run can be started, approved and opened, and a slider changes the runway", async ({ page }) => {
+test("a sample run can be started, publishes on its own and opens, and a slider changes the runway", async ({ page }) => {
   await signIn(page);
   await page.getByRole("button", { name: "See it with sample data" }).click();
   await expect(page).toHaveURL(/\/runs\//, { timeout: 60_000 });
 
-  const panel = page.getByTestId("approval-panel");
-  await expect(panel).toBeVisible({ timeout: 240_000 });
-  await expect(page.getByTestId("step-5-status")).toContainText("Needs your approval");
-  await panel.getByRole("button", { name: "Publish" }).click();
-
   const open = page.getByRole("link", { name: "Open your brief" });
-  await expect(open).toBeVisible({ timeout: 120_000 });
+  await expect(open).toBeVisible({ timeout: 300_000 });
   await expect(page.getByTestId("step-5-status")).toContainText("Done");
   await open.click();
 

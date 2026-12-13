@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { briefSchema } from "@engine/schemas";
 import { headlineOf } from "@engine/brief";
-import { answerApproval, startRun } from "@/app/actions";
+import { startRun } from "@/app/actions";
 import { SampleBadge } from "../ui/badges";
 import { SectionBoundary } from "../ui/section";
 import { useRun } from "./use-run";
@@ -17,10 +17,9 @@ const STATUS: Record<StepStatus, { icon: string; word: string; tone: string }> =
   running: { icon: "◔", word: "Running", tone: "text-accent" },
   done: { icon: "✓", word: "Done", tone: "text-pos" },
   failed: { icon: "✕", word: "Failed", tone: "text-neg" },
-  "needs-approval": { icon: "!", word: "Needs your approval", tone: "text-warn" },
 };
 
-export function RunView({ sessionId, storeConnected }: { sessionId: string; storeConnected: boolean }) {
+export function RunView({ sessionId }: { sessionId: string }) {
   const { agent, state, loading } = useRun(sessionId);
   const [restarting, startRestart] = useTransition();
   const [restartError, setRestartError] = useState("");
@@ -72,17 +71,15 @@ export function RunView({ sessionId, storeConnected }: { sessionId: string; stor
           {state.sample && <SampleBadge />}
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight">
-          {state.approval?.status === "open"
-            ? "Your brief is ready and needs your approval"
-            : state.error
-              ? "This run did not finish"
-              : state.finished
-                ? state.noChanges
-                  ? "Nothing material changed this week"
-                  : state.approval?.status === "discarded"
-                    ? "The brief was discarded"
-                    : "Your brief is published"
-                : "Your run is in progress"}
+          {state.error
+            ? "This run did not finish"
+            : state.finished
+              ? state.noChanges
+                ? "Nothing material changed this week"
+                : state.published
+                  ? "Your brief is published"
+                  : "This run ended without publishing a brief"
+              : "Your run is in progress"}
         </h1>
         <details className="mt-1 text-xs text-muted">
           <summary className="cursor-pointer">Run details</summary>
@@ -90,47 +87,31 @@ export function RunView({ sessionId, storeConnected }: { sessionId: string; stor
         </details>
       </header>
 
-      {state.approval?.status === "open" && (
-        <ApprovalPanel
-          sessionId={sessionId}
-          state={state}
-          headline={headlineText}
-          previewHref={`/runs/${encodeURIComponent(sessionId)}/brief`}
-          storeConnected={storeConnected}
-        />
-      )}
-
       {state.finished && state.noChanges && state.baselineRunway !== null && (
         <p role="status" className="rounded-lg border border-border bg-card p-3 font-medium">
           No material changes; your runway is unchanged at {f.months(state.baselineRunway)}.
         </p>
       )}
 
-      {state.finished && !state.error && state.approval?.status === "approved" && (
+      {state.finished && !state.error && state.published && (
         <div role="status" className="rounded-lg border border-border bg-card p-3">
           <p className="font-medium">
-            Approved {state.approval.answeredFrom ?? "here"}.{" "}
+            Published.{" "}
             <Link className="underline underline-offset-4" href={briefHref}>
               Open your brief
             </Link>
           </p>
-          {!state.published?.stored && (
+          {!state.published.stored && (
             <p className="mt-1 text-sm text-muted">
               No Blob store is connected, so this brief is visible only from this run and is not added to your history.
             </p>
           )}
         </div>
       )}
-      {state.approval?.status === "discarded" && (
-        <p role="status" className="rounded-lg border border-border bg-card p-3">
-          Discarded {state.approval.answeredFrom ?? "here"}. Nothing was published. {runAgain}
-        </p>
-      )}
-
       {state.error && (
         <div role="alert" className="rounded-lg border border-neg p-3">
           <p className="font-medium">{state.error}</p>
-          <p className="mt-1 text-sm">Nothing was published. Your earlier briefs are unchanged.</p>
+          <p className="mt-1 text-sm">{state.published ? "The brief was published before the run stopped." : "Nothing was published."} Your earlier briefs are unchanged.</p>
           <div className="mt-2">{runAgain}</div>
           {restartError && <p className="mt-2 text-sm text-neg">{restartError}</p>}
         </div>
@@ -148,6 +129,23 @@ export function RunView({ sessionId, storeConnected }: { sessionId: string; stor
           </StepRow>
         ))}
       </ol>
+
+      {state.added.length > 0 && (
+        <section aria-labelledby="added-title" className="rounded-lg border border-border bg-card p-3 text-sm" data-testid="added-competitors">
+          <h2 id="added-title" className="font-semibold">Added to your watchlist by this scan, without review</h2>
+          <ul className="mt-1 list-disc pl-5">
+            {state.added.map((a) => (
+              <li key={a.id}>
+                <span className="font-medium">{a.name}</span>: {a.why}{" "}
+                <a className="break-all underline" href={a.pricingUrl} target="_blank" rel="noreferrer">{a.pricingUrl}</a>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-muted">
+            Their pages are compared from the next scan on. <Link className="underline" href="/watch#added">See or remove them on the Watchlist</Link>.
+          </p>
+        </section>
+      )}
 
       {state.reply && state.finished && (
         <details className="text-sm">
@@ -196,7 +194,7 @@ function StepRow({ index, name, step, skipped, children }: { index: number; name
 
 function Elapsed({ step }: { step: Step }) {
   const [now, setNow] = useState<number | null>(null);
-  const ticking = step.startedAt !== null && step.endedAt === null && (step.status === "running" || step.status === "needs-approval");
+  const ticking = step.startedAt !== null && step.endedAt === null && step.status === "running";
   useEffect(() => {
     if (!ticking) return;
     setNow(Date.now());
@@ -286,86 +284,11 @@ function StepBody({ stepKey, state, headline, previewHref }: { stepKey: StepKey;
       </p>
     );
   }
-  if (state.approval?.status === "approved") {
-    return <p>Approved {state.approval.answeredFrom ?? "here"}{step.status === "running" ? "; publishing…" : "."}</p>;
+  if (step.status === "running") return <p className="text-muted">Publishing the brief…</p>;
+  if (step.status === "done" && state.published) {
+    return <p>{state.published.stored ? "Published and saved to your history." : "Published for this run only: no Blob store is connected."}</p>;
   }
-  if (state.approval?.status === "discarded") return <p>Discarded {state.approval.answeredFrom ?? "here"}. Nothing was published.</p>;
-  if (state.approval?.status === "open") return <p>Use the panel at the top of this page, or reply in the Board thread if this run started there.</p>;
   return null;
-}
-
-function ApprovalPanel({ sessionId, state, headline, previewHref, storeConnected }: {
-  sessionId: string;
-  state: RunState;
-  headline: string | null;
-  previewHref: string;
-  storeConnected: boolean;
-}) {
-  const [note, setNote] = useState("");
-  const [sent, setSent] = useState<"approve" | "deny" | null>(null);
-  const [problem, setProblem] = useState("");
-  const approval = state.approval!;
-
-  async function answer(decision: "approve" | "deny") {
-    setSent(decision); // disabled from here; the new state arrives with the agent's next event
-    setProblem("");
-    const result = await answerApproval({ sessionId, interactionId: approval.interactionId, decision, runId: state.runId, note });
-    if (!result.ok) {
-      setSent(null);
-      setProblem(result.message ?? "Your answer did not go through. Try again.");
-    }
-  }
-
-  return (
-    <section aria-labelledby="approval-title" className="sticky top-14 z-10 rounded-lg border-2 border-warn bg-background p-4 shadow-md" data-testid="approval-panel">
-      <h2 id="approval-title" className="flex items-center gap-2 font-semibold text-warn">
-        <span aria-hidden>!</span> Approval needed before this brief is published
-      </h2>
-      {headline && <p className="mt-2 text-lg font-semibold">{headline}</p>}
-      {state.kept.length > 0 && (
-        <ul className="mt-1 list-disc pl-5 text-sm">
-          {state.kept.map((k) => (
-            <li key={k.id}>
-              {k.competitor}: {k.change}
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="mt-2 text-sm">
-        <Link className="underline underline-offset-4" href={previewHref}>
-          Read the full preview
-        </Link>{" "}
-        before you decide.
-      </p>
-      <label className="mt-3 flex flex-col gap-1 text-sm font-medium">
-        Note (optional)
-        <textarea
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-          rows={2}
-          maxLength={500}
-          disabled={sent !== null || !storeConnected}
-          aria-describedby="approval-note-help"
-          className="rounded-lg border border-border bg-transparent px-3 py-2 font-normal disabled:opacity-60"
-        />
-      </label>
-      <p id="approval-note-help" className="mt-1 text-xs text-muted">
-        {storeConnected
-          ? "Saved with the brief."
-          : "Notes are off: no Blob store is connected, so there is nowhere to keep one."}
-      </p>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <button type="button" disabled={sent !== null} onClick={() => answer("approve")} className="cursor-pointer rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background disabled:cursor-not-allowed disabled:opacity-60">
-          {sent === "approve" ? "Publishing…" : "Publish"}
-        </button>
-        <button type="button" disabled={sent !== null} onClick={() => answer("deny")} className="cursor-pointer rounded-lg border border-border px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60">
-          {sent === "deny" ? "Discarding…" : "Discard"}
-        </button>
-        {sent && <span role="status" className="text-sm text-muted">Sent. Waiting for the analyst to confirm.</span>}
-      </div>
-      {problem && <p role="alert" className="mt-2 text-sm text-neg">{problem}</p>}
-    </section>
-  );
 }
 
 // Shaped like the run: a heading, then five timeline rows.

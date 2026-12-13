@@ -31,7 +31,7 @@ import { parseWhatIf, serializeWhatIf, type WhatIf } from "@/lib/what-if";
 
 type Props = {
   brief: Brief;
-  /** A draft has been built but not approved for publishing. */
+  /** A draft has been built but not published yet. */
   status: "published" | "draft";
   /** Where the self-contained HTML version can be downloaded, when there is one. */
   downloadHref?: string;
@@ -114,7 +114,7 @@ export function BriefView({ brief, status, downloadHref, library, canAsk, sessio
     <article className="flex flex-col gap-5">
       {status === "draft" && (
         <p role="status" className="rounded border border-warn bg-warn-bg px-3 py-1.5 text-sm font-medium text-warn">
-          Draft: not published. It is visible only from the run that built it until someone approves it.
+          Draft: not published yet. Until the run publishes it, it is visible only from the run that built it.
         </p>
       )}
       {edited && (

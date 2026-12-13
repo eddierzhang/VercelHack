@@ -1,10 +1,12 @@
-import type { ReactNode } from "react";
+import { connection } from "next/server";
+import { Suspense, type ReactNode } from "react";
 import { AssumedBadge, PublicBadge, SampleBadge } from "../_components/ui/badges";
 import { Section } from "../_components/ui/section";
 import { Term } from "../_components/ui/trace";
 import { issueUrl } from "@/lib/config";
 import * as f from "@/lib/format";
-import { baseline, chains, competitors, profile } from "@/lib/workspace";
+import { hasStore, loadAddedCompetitors } from "@/lib/store";
+import { autoAdd, baseline, chains, competitors, profile } from "@/lib/workspace";
 
 const wordy = (step: string) => step.replace(/\{([^{}:]+)(?::[^{}]*)?\}/g, (_, name: string) => `[${f.label(name).toLowerCase()}]`);
 
@@ -14,7 +16,9 @@ export default function WatchPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">What is being watched, and on what assumptions</h1>
         <p className="mt-1 text-sm text-muted">
-          Read-only. Every change here goes through a reviewed pull request: “Propose a change” opens a prefilled request.
+          Read-only. Changes to chains, company numbers and the reviewed competitors go through a reviewed pull request:
+          “Propose a change” opens a prefilled request.{" "}
+          {autoAdd.enabled && "The one exception: each scan may add similar competitors on its own, listed separately below."}
         </p>
       </div>
 
@@ -43,6 +47,23 @@ export default function WatchPage() {
             <p className="text-muted">A new competitor is added by a pull request, so the URLs it watches get reviewed.</p>
           </Card>
         </div>
+      </Section>
+
+      <Section id="added" title="Added automatically by scans" aside="Not reviewed by anyone before being watched.">
+        {autoAdd.enabled ? (
+          <>
+            <p className="mb-2 text-sm text-muted">
+              After each live scan, the analyst may add up to {autoAdd.maxPerScan} companies that sell a product similar to yours
+              ({autoAdd.maxTotal} in total). Each one&apos;s pricing page must load, show a price and mention your category
+              ({autoAdd.keywords.join(", ")}). Their pages are compared from the scan after they are added.
+            </p>
+            <Suspense fallback={<div aria-busy="true" className="h-16 animate-pulse rounded bg-card" />}>
+              <AddedCompetitors />
+            </Suspense>
+          </>
+        ) : (
+          <p className="text-sm text-muted">Switched off: scans do not add competitors on their own.</p>
+        )}
       </Section>
 
       <Section id="chains" title="Your chains" aside="How a competitor's move is turned into an effect on your runway.">
@@ -89,6 +110,41 @@ export default function WatchPage() {
         </Card>
       </Section>
     </main>
+  );
+}
+
+async function AddedCompetitors() {
+  await connection();
+  if (!hasStore()) {
+    return (
+      <p role="status" className="rounded-lg border border-warn bg-warn-bg p-3 text-sm text-warn">
+        No Blob store is connected, so additions are not kept: a competitor a scan adds is forgotten when that run ends.
+      </p>
+    );
+  }
+  const blocked = autoAdd.blocked.map((b) => b.toLowerCase());
+  const added = (await loadAddedCompetitors()).filter((c) => !blocked.includes(c.name.toLowerCase()) && !blocked.some((b) => c.pricingUrl.toLowerCase().includes(b)));
+  if (added.length === 0) return <p className="text-sm text-muted">No data yet: no scan has added a competitor.</p>;
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {added.map((c) => (
+        <Card
+          key={c.id}
+          title={c.name}
+          proposeLabel="Propose removing it"
+          propose={issueUrl("droid:add-competitor", `Remove and block competitor: ${c.name}`, `Add \`${c.name}\` to \`autoAdd.blocked\` in competitors.json so scans stop watching it.\n\nWhy it does not belong:\n\n`)}
+        >
+          <dl className="flex flex-col gap-1.5">
+            <Row label="Added">{f.date(c.addedOn)}, automatically, without review</Row>
+            <Row label="Why the analyst thinks it competes" badge={<AssumedBadge />}>{c.why}</Row>
+            <Row label="Pricing page" badge={<PublicBadge />}><a className="break-all underline" href={c.pricingUrl} target="_blank" rel="noreferrer">{c.pricingUrl}</a></Row>
+            {c.evidenceUrl && /^https:\/\//.test(c.evidenceUrl) && (
+              <Row label="Evidence given" badge={<PublicBadge />}><a className="break-all underline" href={c.evidenceUrl} target="_blank" rel="noreferrer">{c.evidenceUrl}</a></Row>
+            )}
+          </dl>
+        </Card>
+      ))}
+    </div>
   );
 }
 

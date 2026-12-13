@@ -2,11 +2,11 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 
 import type { PageRecord } from "../../packages/engine/brief.ts";
+import { loadCompetitors, type Competitor } from "../lib/competitors";
 import { describeBackend, pickBackend, runJobs } from "../lib/fanout";
 import { openStore, readJson } from "../lib/store";
 import { newRunId, readRequired, runDir } from "../lib/workspace";
 
-type Competitor = { id: string; name: string; pricingUrl?: string | null; changelogUrl?: string | null; newsQuery?: string };
 type Page = { kind: string; url: string; ok: boolean; text?: string; error?: string };
 type Snapshot = { date: string; hash: string; text: string; url: string };
 
@@ -26,7 +26,7 @@ export default defineTool({
     "earlier weeks. Pass demo: true to use the recorded fixture of a fictional competitor, which always contains a change.",
   inputSchema: z.object({
     demo: z.boolean().default(false).describe("Use the recorded demo fixture instead of live pages."),
-    competitorIds: z.array(z.string()).optional().describe("Ids from competitors.json. Omit for all."),
+    competitorIds: z.array(z.string()).optional().describe("Competitor ids. Omit for all watched competitors."),
   }),
   async execute({ demo, competitorIds }, ctx) {
     const sandbox = await ctx.getSandbox();
@@ -67,12 +67,38 @@ export default defineTool({
       };
     }
 
-    const all = JSON.parse(await readRequired(sandbox, "competitors.json")).competitors as Competitor[];
+    // The reviewed list plus the competitors earlier scans added on their own.
+    const { watched: all, config } = await loadCompetitors(sandbox, store);
     const chosen = competitorIds?.length ? all.filter((c) => competitorIds.includes(c.id)) : all;
     if (!chosen.length) throw new Error(`No competitors match. Known: ${all.map((c) => c.id).join(", ")}`);
 
     const fetcher = await readRequired(sandbox, "fetch_pages.py");
     const backend = pickBackend();
+    // News searches for our category: where the analyst looks for competitors not watched yet.
+    const leadsJob = Promise.all(
+      (config.enabled ? config.searches.slice(0, 4) : []).map(async (query, i) => {
+        try {
+          const [out] = await runJobs(
+            [
+              {
+                name: `leads-${i}`,
+                internet: true,
+                files: [
+                  { path: "fetch_pages.py", content: fetcher },
+                  { path: "competitor.json", content: JSON.stringify({ id: `leads-${i}`, name: query, newsQuery: query }) },
+                ],
+                command: "python3 fetch_pages.py competitor.json",
+              },
+            ],
+            backend,
+          );
+          const page = (JSON.parse(out!.output) as { pages: Page[] }).pages.find((p) => p.kind === "news");
+          return page?.ok && page.text ? { search: query, headlines: page.text.slice(0, 3000) } : null;
+        } catch {
+          return null; // leads are a bonus; a failed search never stops the scan
+        }
+      }),
+    );
     // One box per competitor. A box that fails is reported, and the others carry on.
     const outputs = await Promise.all(
       chosen.map(async (c) => {
@@ -155,6 +181,7 @@ export default defineTool({
       );
     }
 
+    const leads = (await leadsJob).filter((l) => l !== null);
     const meta = { runId, runDate: today, demo: false, competitors: chosen.map((c) => c.name) };
     await sandbox.writeTextFile({ path: `${runDir(runId)}/snapshot.json`, content: JSON.stringify(meta) });
     await sandbox.writeTextFile({ path: `${runDir(runId)}/pages.json`, content: JSON.stringify(records) });
@@ -165,6 +192,8 @@ export default defineTool({
       competitors,
       notChecked,
       previousPredictions,
+      // For add_competitors: recent headlines in our category, and who is already watched.
+      newCompetitorLeads: config.enabled ? { watched: all.map((c) => c.name), blocked: config.blocked, maxPerScan: config.maxPerScan, headlines: leads } : null,
     };
   },
 });

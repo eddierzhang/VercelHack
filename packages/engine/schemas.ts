@@ -193,7 +193,6 @@ export const briefIndexEntrySchema = z.object({
   changes: z.number(),
   demo: z.boolean(),
   headline: z.string(),
-  approval: z.object({ where: z.enum(["web", "board"]), note: z.string().optional(), at: z.string() }).optional(),
 });
 export type BriefIndexEntry = z.infer<typeof briefIndexEntrySchema>;
 export const briefIndexSchema = z.array(briefIndexEntrySchema);

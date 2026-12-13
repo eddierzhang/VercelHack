@@ -16,25 +16,22 @@ export function useRun(sessionId: string) {
     agent.status === "resuming"
       ? null
       : isActive(state)
-        ? state.approval?.status === "open"
-          ? "needs-approval"
-          : "running"
+        ? "running"
         : state.finished
           ? state.error
             ? "failed"
             : "finished"
           : null;
   useEffect(() => {
-    if (standing === "running" || standing === "needs-approval") writeActiveRun({ sessionId, status: standing });
+    if (standing === "running") writeActiveRun({ sessionId, status: standing });
     else if (standing === "failed" || standing === "finished") {
       writeActiveRun(null, sessionId);
       writeFailedRun(standing === "failed" ? sessionId : null);
     }
   }, [sessionId, standing]);
 
-  // The stream stops following when nothing is in flight: just after the run is created, and
-  // while it waits for an approval that may be answered elsewhere (the server action, or the
-  // Board). Until the run has finished, check for new events every two seconds.
+  // The stream stops following when nothing is in flight, such as just after the run is
+  // created. Until the run has finished, check for new events every two seconds.
   const { status, resume } = agent;
   const finished = state.finished;
   useEffect(() => {
