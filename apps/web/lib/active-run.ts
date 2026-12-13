@@ -37,6 +37,31 @@ export function onActiveRunChange(listener: () => void): () => void {
   };
 }
 
+const LAST_KEY = "runway-radar-last-run";
+export type LastRun = { sessionId: string; finishedAt: number };
+
+/** The most recent run that finished in this browser, so Home can show it when nothing is stored. */
+export function readLastRun(): LastRun | null {
+  try {
+    const raw = localStorage.getItem(LAST_KEY);
+    return raw ? (JSON.parse(raw) as LastRun) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Keeps the newest: reopening an older run does not replace a later one. */
+export function writeLastRun(run: LastRun): void {
+  try {
+    const current = readLastRun();
+    if (current && (current.sessionId === run.sessionId || current.finishedAt >= run.finishedAt)) return;
+    localStorage.setItem(LAST_KEY, JSON.stringify(run));
+    window.dispatchEvent(new Event(EVENT));
+  } catch {
+    // See writeActiveRun.
+  }
+}
+
 const FAILED_KEY = "runway-radar-failed-run";
 
 /** The most recent run that did not finish, so Home can link to it. Cleared by the next run that does. */

@@ -82,6 +82,19 @@ export async function loadAddedCompetitors(): Promise<AddedCompetitor[]> {
   }
 }
 
+export type LatestScan = { runId: string; at: string; changes: number; baselineRunway: number };
+
+/** The most recent live scan, whether or not it published a brief. Never cached. */
+export async function loadLatestScan(): Promise<LatestScan | null> {
+  const text = await readText("scans/latest.json");
+  try {
+    const scan = text === null ? null : (JSON.parse(text) as LatestScan);
+    return scan && RUN_ID.test(String(scan.runId)) && !Number.isNaN(Date.parse(scan.at)) ? scan : null;
+  } catch {
+    return null;
+  }
+}
+
 export type StoredPrediction = { id: string; competitor: string; prediction: string; madeOn: string; status: string };
 
 export async function loadPredictions(): Promise<StoredPrediction[]> {

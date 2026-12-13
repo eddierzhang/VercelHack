@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 import { useEveAgent } from "eve/react";
-import { writeActiveRun, writeFailedRun } from "@/lib/active-run";
+import { writeActiveRun, writeFailedRun, writeLastRun } from "@/lib/active-run";
 import { isActive, reduceRun, type RunEvent } from "@/lib/run-reducer";
 
 /** Follows one run's session. The whole history is replayed on load, so a reload rebuilds the same view. */
@@ -22,13 +22,18 @@ export function useRun(sessionId: string) {
             ? "failed"
             : "finished"
           : null;
+  // When the run's last step ended, from the agent's own event times.
+  const finishedAt = state.finished
+    ? Math.max(0, ...Object.values(state.steps).map((step) => step.endedAt ?? 0)) || null
+    : null;
   useEffect(() => {
     if (standing === "running") writeActiveRun({ sessionId, status: standing });
     else if (standing === "failed" || standing === "finished") {
       writeActiveRun(null, sessionId);
       writeFailedRun(standing === "failed" ? sessionId : null);
+      if (standing === "finished" && finishedAt !== null) writeLastRun({ sessionId, finishedAt });
     }
-  }, [sessionId, standing]);
+  }, [sessionId, standing, finishedAt]);
 
   // The stream stops following when nothing is in flight, such as just after the run is
   // created. Until the run has finished, check for new events every two seconds.

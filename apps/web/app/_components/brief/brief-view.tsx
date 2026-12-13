@@ -36,6 +36,8 @@ type Props = {
   status: "published" | "draft";
   /** Where the self-contained HTML version can be downloaded, when there is one. */
   downloadHref?: string;
+  /** The brief's own address, for "Copy link" when it is shown somewhere else (Home). */
+  permalink?: string;
   /** Every chain in the watchlist, for what-if questions about chains this brief did not use. */
   library: Chain[];
   /** Whether the reader is signed in: what-if and chat use the team's analyst. */
@@ -44,7 +46,7 @@ type Props = {
   sessionId?: string;
 };
 
-export function BriefView({ brief, status, downloadHref, library, canAsk, sessionId }: Props) {
+export function BriefView({ brief, status, downloadHref, permalink, library, canAsk, sessionId }: Props) {
   const params = useSearchParams();
   const [overrides, setOverrides] = useState<Overrides>(() => parseOverrides(params.get("a"), brief.chains));
   const [open, setOpen] = useState<string | null>(() => params.get("open"));
@@ -179,7 +181,7 @@ export function BriefView({ brief, status, downloadHref, library, canAsk, sessio
                 const a = serializeOverrides(overrides);
                 if (a) next.set("a", a);
                 else next.delete("a");
-                const url = `${window.location.origin}${window.location.pathname}${next.size ? `?${next}` : ""}`;
+                const url = `${window.location.origin}${permalink ?? window.location.pathname}${next.size ? `?${next}` : ""}`;
                 await navigator.clipboard.writeText(url).catch(() => undefined);
                 setCopied(true);
                 setTimeout(() => setCopied(false), 2500);

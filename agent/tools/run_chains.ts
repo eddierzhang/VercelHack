@@ -85,7 +85,11 @@ export default defineTool({
     const analysis = { meta: JSON.parse(snapshotMeta), baselineRunway, baseline, signals, predictions, dismissed, results };
     await sandbox.writeTextFile({ path: `${dir}/analysis.json`, content: JSON.stringify(analysis) });
     if (!analysis.meta.demo) {
-      await openStore(sandbox).write(`signals/${analysis.meta.runDate}.json`, JSON.stringify(signals));
+      const store = openStore(sandbox);
+      await store.write(`signals/${analysis.meta.runDate}.json`, JSON.stringify(signals));
+      // Every live scan passes through here, including one that finds nothing and publishes no
+      // brief, so this is where "when was the last scan" is recorded for the web app.
+      await store.write("scans/latest.json", JSON.stringify({ runId, at: new Date().toISOString(), changes: signals.length, baselineRunway }));
     }
 
     return {
