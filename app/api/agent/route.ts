@@ -1,4 +1,4 @@
-import { runwayAgent } from "@/lib/agent";
+import { agent } from "@/lib/agent";
 
 // Agent runs make several model and tool calls, so allow a long request.
 export const maxDuration = 300;
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await runwayAgent.generate({ prompt });
+    const result = await agent.generate({ prompt });
     return Response.json({
       text: result.text,
       steps: result.steps.length,

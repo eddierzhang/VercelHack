@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Runway Radar",
-  description: "What competitor moves do to your runway",
+  title: "AI Gateway agent",
+  description: "Agent template on Vercel AI Gateway",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

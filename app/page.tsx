@@ -2,9 +2,7 @@
 
 import { useState } from "react";
 
-const SAMPLE_PROMPT =
-  "Cash $4.2M, MRR $120k growing 8%/mo, 2% churn, 62% margin, opex $384k/mo. " +
-  "What is our runway, and what happens if a competitor's price cut slows our growth to 6.5%?";
+const SAMPLE_PROMPT = "What time is it in Tokyo right now?";
 
 export default function Home() {
   const [prompt, setPrompt] = useState(SAMPLE_PROMPT);
@@ -39,9 +37,9 @@ export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-12 font-sans">
       <header>
-        <h1 className="text-3xl font-bold tracking-tight">Runway Radar</h1>
+        <h1 className="text-3xl font-bold tracking-tight">AI Gateway agent</h1>
         <p className="mt-1 text-zinc-500 dark:text-zinc-400">
-          Ask what a competitor&apos;s move does to your runway.
+          Ask a question and the agent answers, using its tools when needed.
         </p>
       </header>
 
@@ -51,7 +49,7 @@ export default function Home() {
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            rows={5}
+            rows={4}
             required
             className={`${field} font-normal`}
           />
