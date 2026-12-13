@@ -19,7 +19,8 @@
     "check:chains": "python3 agent/sandbox/workspace/runway.py --profile agent/sandbox/workspace/profile.json --chains agent/sandbox/workspace/chains.json --check --fixtures packages/engine/fixtures/chains.json",
     "demo:local": "python3 scripts/run_local.py",
     "build:sample": "node scripts/build_sample.ts",
-    "test": "node --test \"packages/engine/*.test.ts\" \"apps/web/lib/*.test.ts\""
+    "test": "node --test \"packages/engine/*.test.ts\" \"apps/web/lib/*.test.ts\"",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@eve/board": "^0.2.1",

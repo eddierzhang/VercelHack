@@ -33,7 +33,7 @@ export async function TopBar() {
         <span className="font-semibold" data-testid="topbar-runway">{f.months(runway)}</span>
         <span className="text-muted max-sm:hidden"> {latest ? `as of ${f.date(latest.runDate)}` : "baseline, no brief yet"}</span>
       </span>
-      <nav aria-label="Main" className="flex gap-3 text-sm max-sm:hidden">
+      <nav aria-label="Main" className="flex gap-3 text-sm max-sm:order-last max-sm:w-full">
         <Link className="underline-offset-4 hover:underline" href="/briefs">History</Link>
         <Link className="underline-offset-4 hover:underline" href="/watch">Watchlist</Link>
       </nav>
@@ -58,7 +58,7 @@ export function TopBarSkeleton() {
 function Bar({ children }: { children: React.ReactNode }) {
   return (
     <header className="no-print sticky top-0 z-20 border-b border-border bg-background">
-      <div className="mx-auto flex h-12 w-full max-w-6xl flex-wrap items-center gap-x-4 px-4">{children}</div>
+      <div className="mx-auto flex min-h-12 w-full max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-1.5">{children}</div>
     </header>
   );
 }

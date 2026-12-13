@@ -12,3 +12,5 @@ dist
 out/
 *.pem
 next-env.d.ts
+test-results/
+playwright-report/

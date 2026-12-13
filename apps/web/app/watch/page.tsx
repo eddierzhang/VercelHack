@@ -1,0 +1,114 @@
+import type { ReactNode } from "react";
+import { AssumedBadge, PublicBadge, SampleBadge } from "../_components/ui/badges";
+import { Section } from "../_components/ui/section";
+import { Term } from "../_components/ui/trace";
+import { issueUrl } from "@/lib/config";
+import * as f from "@/lib/format";
+import { baseline, chains, competitors, profile } from "@/lib/workspace";
+
+const wordy = (step: string) => step.replace(/\{([^{}:]+)(?::[^{}]*)?\}/g, (_, name: string) => `[${f.label(name).toLowerCase()}]`);
+
+export default function WatchPage() {
+  return (
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">What is being watched, and on what assumptions</h1>
+        <p className="mt-1 text-sm text-muted">
+          Read-only. Every change here goes through a reviewed pull request: “Propose a change” opens a prefilled request.
+        </p>
+      </div>
+
+      <Section id="competitors" title="Your competitors">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {competitors.map((c) => (
+            <Card key={c.id} title={c.name} propose={issueUrl("droid:add-competitor", `Change competitor: ${c.name}`, `Competitor: ${c.name} (\`${c.id}\`)\n\nWhat should change (URLs watched, plans, or remove it):\n\n`)}>
+              <dl className="flex flex-col gap-1.5">
+                <Row label="Pricing page" badge={<PublicBadge />}>{c.pricingUrl ? <a className="break-all underline" href={c.pricingUrl} target="_blank" rel="noreferrer">{c.pricingUrl}</a> : "not watched"}</Row>
+                <Row label="Changelog" badge={c.changelogUrl ? <PublicBadge /> : undefined}>{c.changelogUrl ? <a className="break-all underline" href={c.changelogUrl} target="_blank" rel="noreferrer">{c.changelogUrl}</a> : "not watched"}</Row>
+                <Row label="News search" badge={<PublicBadge />}>{c.newsQuery ?? "not watched"}</Row>
+                <Row label="Last successful fetch">no data yet: fetch times are not kept between runs</Row>
+                <Row label="Last price per plan">
+                  {c.lastPrices.length === 0 ? "no data yet" : (
+                    <ul>
+                      {c.lastPrices.map((p) => (
+                        <li key={p.plan} className="flex items-center gap-2">{p.plan}: ${p.pricePerSeat} per seat{p.period ? ` a ${p.period}` : ""} {p.source === "public" ? <PublicBadge /> : <AssumedBadge />}</li>
+                      ))}
+                    </ul>
+                  )}
+                </Row>
+              </dl>
+            </Card>
+          ))}
+          <Card title="Add a competitor" propose={issueUrl("droid:add-competitor", "Add competitor: ", "Name:\nPricing page URL:\nChangelog URL (optional):\n")} proposeLabel="Propose a new competitor">
+            <p className="text-muted">A new competitor is added by a pull request, so the URLs it watches get reviewed.</p>
+          </Card>
+        </div>
+      </Section>
+
+      <Section id="chains" title="Your chains" aside="How a competitor's move is turned into an effect on your runway.">
+        <div className="flex flex-col gap-3">
+          {chains.map((chain) => (
+            <Card key={chain.trigger} title={chain.name} propose={issueUrl("droid:add-chain", `Change chain: ${chain.name}`, `Chain: ${chain.name} (\`${chain.trigger}\`)\n\nWhat should change, and why:\n\n`)}>
+              <p className="text-muted">Runs when: {chain.trigger.replaceAll("_", " ")}</p>
+              <ol className="mt-1 list-decimal pl-5">
+                {chain.steps.map((step, index) => <li key={index}>{wordy(step)}</li>)}
+                <li>Net burn and runway are then projected month by month.</li>
+              </ol>
+              <ul className="mt-2 flex flex-col gap-1.5">
+                {chain.assumptions.map((a) => (
+                  <li key={a.name}>
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium">{f.label(a.name)}:</span> {f.assumptionValue(a.name, a.default)} <AssumedBadge />
+                      {a.min !== undefined && a.max !== undefined && <span className="text-xs text-muted">range {f.assumptionValue(a.name, a.min)} to {f.assumptionValue(a.name, a.max)}</span>}
+                    </span>
+                    <span className="text-muted">{a.why}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="company" title={<span className="flex items-center gap-2">Your company {profile.sample && <SampleBadge />}</span>}>
+        <Card title={profile.name} propose={issueUrl("droid:add-chain", "Change company numbers", "Which number should change, to what, and where it comes from:\n\n")}>
+          {profile.description && <p className="text-muted">{profile.description}</p>}
+          <dl className="mt-1 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+            <Row label="Monthly recurring revenue">{f.usd(profile.mrr)}</Row>
+            <Row label="Monthly growth">{f.pct(profile.monthlyGrowth)}</Row>
+            <Row label="Monthly churn">{f.pct(profile.monthlyChurn)}</Row>
+            <Row label="Gross margin">{f.pct(profile.grossMargin)}</Row>
+            <Row label="Inference, share of revenue">{f.pct(profile.inferenceShare)}</Row>
+            <Row label={<Term name="net burn">Net burn</Term>}>{f.usd(profile.netBurn)} a month</Row>
+            <Row label="Operating cost growth">{f.pct(profile.opexGrowth ?? 0)} a month</Row>
+            <Row label="Cash">{f.usd(profile.cash)}</Row>
+          </dl>
+          <p className="mt-2 font-medium">
+            These give a baseline <Term name="runway" /> of {f.months(baseline.runway)}; <Term name="breakeven" /> would come {f.breakeven(baseline.breakevenMonth)}.
+          </p>
+        </Card>
+      </Section>
+    </main>
+  );
+}
+
+function Card({ title, propose, proposeLabel = "Propose a change", children }: { title: string; propose: string; proposeLabel?: string; children: ReactNode }) {
+  return (
+    <div className="rounded-lg border border-border p-3 text-sm">
+      <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="font-semibold">{title}</h3>
+        <a className="text-xs underline" href={propose} target="_blank" rel="noreferrer">{proposeLabel}</a>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Row({ label, badge, children }: { label: ReactNode; badge?: ReactNode; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="flex items-center gap-2 text-xs text-muted">{label} {badge}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
