@@ -8,20 +8,21 @@ export type BoxJob = {
   command: string; // shell command, run from the box's working directory
   needsNumpy?: boolean;
   outputFile?: string; // read this file back instead of stdout
+  internet?: boolean; // keep network access while the command runs (page fetches); default: cut off
 };
 export type BoxResult = { name: string; output: string; seconds: number };
 
 export type Backend = "vercel" | "local";
 
 export function pickBackend(): Backend {
-  const forced = process.env.STRESS_TEST_BACKEND;
+  const forced = process.env.RADAR_BACKEND;
   if (forced === "vercel" || forced === "local") return forced;
   return process.env.VERCEL || process.env.VERCEL_OIDC_TOKEN ? "vercel" : "local";
 }
 
 export function describeBackend(backend: Backend, jobs: number): string {
   return backend === "vercel"
-    ? `${jobs} Vercel Sandboxes (one per job, network locked after setup)`
+    ? `${jobs} Vercel Sandboxes (one per job)`
     : `${jobs} local processes (one per job)`;
 }
 
@@ -34,7 +35,7 @@ async function runInVercelSandbox(job: BoxJob): Promise<string> {
   const sandbox = await Sandbox.create({
     resources: { vcpus: 2 },
     timeout: 10 * 60 * 1000,
-    tags: { app: "stress-test", job: job.name.slice(0, 60) },
+    tags: { app: "runway-radar", job: job.name.slice(0, 60) },
   });
   try {
     await sandbox.writeFiles(job.files.map((f) => ({ path: f.path, content: f.content })));
@@ -42,8 +43,8 @@ async function runInVercelSandbox(job: BoxJob): Promise<string> {
       const setup = await sandbox.runCommand("bash", ["-lc", PIP_NUMPY]);
       if (setup.exitCode !== 0) throw new Error(`numpy install failed: ${await setup.stderr()}`);
     }
-    // Package install is done: cut the box off from the internet before running the job.
-    await sandbox.updateNetworkPolicy("deny-all");
+    // Jobs that don't fetch pages run with the box cut off from the internet.
+    if (!job.internet) await sandbox.updateNetworkPolicy("deny-all");
     const run = await sandbox.runCommand("bash", ["-lc", job.command]);
     if (run.exitCode !== 0) throw new Error(`${job.name} failed: ${await run.stderr()}`);
     if (!job.outputFile) return await run.stdout();

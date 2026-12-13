@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Run the whole weekly workflow on one machine, without Vercel.
+"""Run the Runway Radar pipeline on one machine, without Vercel or a model.
 
-Each scenario runs as its own process in its own scratch directory, standing in
-for one Vercel Sandbox per scenario. Results are combined and turned into the
-HTML report, the same way the eve agent does it in production.
+Takes the signals and predictions the agent would normally write (examples/demo-run.json),
+runs the chains with runway.py in a scratch directory (standing in for a sandbox),
+and builds the brief with build_brief.py.
 
-Usage: python3 scripts/run_local.py [--out out/] [--paths 20000] [--summary summary.md]
+Usage: python3 scripts/run_local.py [--run examples/demo-run.json] [--out out/]
 """
 import argparse
-import concurrent.futures as cf
 import datetime as dt
 import json
 import pathlib
@@ -18,54 +17,48 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-WORKSPACE = ROOT / "agent" / "workspace"
-FILES = ["simulate.py", "scenarios.json", "portfolio.json"]
-
-
-def run_scenario(scenario_id, paths):
-    with tempfile.TemporaryDirectory(prefix=f"sbx-{scenario_id}-") as box:
-        for name in FILES:
-            shutil.copy(WORKSPACE / name, box)
-        proc = subprocess.run(
-            [sys.executable, "simulate.py", "--portfolio", "portfolio.json",
-             "--scenarios", "scenarios.json", "--scenario", scenario_id, "--paths", str(paths)],
-            cwd=box, capture_output=True, text=True, timeout=600,
-        )
-        if proc.returncode != 0:
-            raise RuntimeError(f"{scenario_id} failed: {proc.stderr.strip()}")
-        return json.loads(proc.stdout)
+WS = ROOT / "agent" / "sandbox" / "workspace"
 
 
 def main():
     p = argparse.ArgumentParser()
+    p.add_argument("--run", default=str(ROOT / "examples" / "demo-run.json"))
     p.add_argument("--out", default=str(ROOT / "out"))
-    p.add_argument("--paths", type=int, default=20000)
-    p.add_argument("--summary")
     args = p.parse_args()
+    run = json.loads(pathlib.Path(args.run).read_text())
+    items = [{"id": x["id"], "trigger": x["trigger"], "params": x.get("params", {})}
+             for x in run["signals"] + run.get("predictions", [])]
 
-    spec = json.loads((WORKSPACE / "scenarios.json").read_text())
-    portfolio = json.loads((WORKSPACE / "portfolio.json").read_text())
-    ids = [s["id"] for s in spec["scenarios"]]
+    with tempfile.TemporaryDirectory(prefix="sbx-chains-") as box:
+        for name in ("runway.py", "profile.json", "chains.json"):
+            shutil.copy(WS / name, box)
+        pathlib.Path(box, "items.json").write_text(json.dumps(items))
+        out = subprocess.run([sys.executable, "-I", "runway.py", "--profile", "profile.json", "--chains", "chains.json",
+                              "--items", "items.json"], cwd=box, capture_output=True, text=True, check=True).stdout
+    engine = json.loads(out)
+    profile = json.loads((WS / "profile.json").read_text())
 
-    with cf.ProcessPoolExecutor() as pool:
-        results = list(pool.map(run_scenario, ids, [args.paths] * len(ids)))
-
-    out = pathlib.Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
-    combined = {
-        "meta": {"run_date": dt.date.today().isoformat(), "backend": "local processes (one per scenario)"},
-        "portfolio": portfolio,
-        "market": spec["market"],
-        "results": results,
+    brief = {
+        "meta": {"runDate": dt.date.today().isoformat(), "startup": profile["name"],
+                 "competitors": sorted({x["competitor"] for x in run["signals"]}), "demo": True},
+        "baselineRunway": engine["baselineRunway"],
+        "signals": run["signals"],
+        "predictions": run.get("predictions", []),
+        "results": engine["results"],
+        "scorecard": run.get("scorecard", []),
+        "question": run["question"],
     }
-    (out / "results.json").write_text(json.dumps(combined))
-    cmd = [sys.executable, str(WORKSPACE / "build_report.py"), str(out / "results.json"), str(out / "report.html")]
-    if args.summary:
-        cmd += ["--summary", args.summary]
-    subprocess.run(cmd, check=True)
-    for r in results:
-        print(f"{r['name']:<18} median {r['terminal_return']['p50']:+.1%}  p5 {r['terminal_return']['p5']:+.1%}  "
-              f"P(loss) {r['prob_loss']:.0%}  {r['runtime_seconds']}s")
+    outdir = pathlib.Path(args.out)
+    outdir.mkdir(parents=True, exist_ok=True)
+    (outdir / "brief.json").write_text(json.dumps(brief, indent=2))
+    subprocess.run([sys.executable, "-I", str(WS / "build_brief.py"), str(outdir / "brief.json"), str(outdir / "brief.html")],
+                   check=True, stdout=subprocess.DEVNULL)
+    print(f"baseline runway {engine['baselineRunway']} months")
+    for r in engine["results"]:
+        print(f"  {r['id']:<24} {r['runwayBefore']} → {r['runwayAfter']} ({r['runwayDelta']:+})")
+        for s in r["steps"]:
+            print(f"      · {s}")
+    print(f"brief: {outdir / 'brief.html'}")
 
 
 if __name__ == "__main__":

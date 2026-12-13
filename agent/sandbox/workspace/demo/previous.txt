@@ -1,0 +1,4 @@
+Scribely pricing (DEMO FIXTURE: fictional competitor)
+Free: $0 per seat per month. 300 transcription minutes.
+Pro: $20 per seat per month, billed annually. Unlimited transcription, AI summaries, CRM sync.
+Business: $35 per seat per month. Admin controls, SSO, priority support.

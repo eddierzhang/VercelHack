@@ -1,0 +1,100 @@
+{
+  "chains": [
+    {
+      "trigger": "price_cut",
+      "name": "Competitor cuts price",
+      "params": [{ "name": "cut", "why": "Size of the competitor's cut, as a fraction (0.3 = 30%)", "example": 0.3 }],
+      "assumptions": [
+        { "name": "matchShare", "default": 0.5, "why": "We match half the cut on new deals to stay in the running." },
+        { "name": "growthPerTenPctCut", "default": 0.01, "why": "Each 10% cut costs us about 1 point of monthly growth." }
+      ],
+      "derive": [
+        { "name": "newDealPriceChange", "value": "-cut * matchShare" },
+        { "name": "growthHit", "value": "-growthPerTenPctCut * cut / 0.1" }
+      ],
+      "effects": [
+        { "type": "newDealPrice", "value": "newDealPriceChange" },
+        { "type": "growth", "value": "growthHit" }
+      ],
+      "steps": [
+        "Competitor cuts price {cut:pct}",
+        "We match {matchShare:pct} of it on new deals → price per new seat {newDealPriceChange:+pct}",
+        "Monthly growth {growthBefore:pct} → {growthAfter:pct}"
+      ]
+    },
+    {
+      "trigger": "feature_launch",
+      "name": "Competitor launches our core feature",
+      "params": [],
+      "assumptions": [
+        { "name": "growthHit", "default": -0.02, "why": "More lost deals: about 2 points of monthly growth." },
+        { "name": "churnHit", "default": 0.01, "why": "Some customers try the competitor: churn +1 point." },
+        { "name": "months", "default": 6, "why": "The effect fades after about six months as we respond." }
+      ],
+      "effects": [
+        { "type": "growth", "value": "growthHit", "months": "months" },
+        { "type": "churn", "value": "churnHit", "months": "months" }
+      ],
+      "steps": [
+        "More lost deals: growth {growthHit:pts} for {months} months",
+        "Churn {churnHit:pts} for {months} months",
+        "Monthly growth {growthBefore:pct} → {growthAfter:pct}"
+      ]
+    },
+    {
+      "trigger": "funding",
+      "name": "Competitor raises a large round",
+      "params": [],
+      "assumptions": [
+        { "name": "growthHit", "default": -0.01, "why": "They spend more on sales, so deals get tougher." },
+        { "name": "startMonth", "default": 3, "why": "New sales hires take about a quarter to ramp." }
+      ],
+      "effects": [{ "type": "growth", "value": "growthHit", "fromMonth": "startMonth" }],
+      "steps": [
+        "Competitor spends more on sales",
+        "From month {startMonth} our growth {growthHit:pts}"
+      ]
+    },
+    {
+      "trigger": "model_price_drop",
+      "name": "Model prices fall",
+      "params": [],
+      "assumptions": [
+        { "name": "inferenceCut", "default": 0.4, "why": "Provider price cuts lower our inference cost by about 40%." },
+        { "name": "passThrough", "default": 0.5, "why": "Rivals pass half the saving on as price cuts, so we must too." }
+      ],
+      "derive": [
+        { "name": "saving", "value": "inferenceShare * inferenceCut" },
+        { "name": "priceChange", "value": "-saving * passThrough" },
+        { "name": "marginChange", "value": "1 - (1 - grossMargin - saving) / (1 + priceChange) - grossMargin" }
+      ],
+      "effects": [
+        { "type": "price", "value": "priceChange" },
+        { "type": "margin", "value": "marginChange" }
+      ],
+      "steps": [
+        "Inference cost {inferenceCut:+pct} → saving of {saving:pct} of revenue",
+        "We pass {passThrough:pct} on → prices {priceChange:+pct}",
+        "Gross margin {marginChange:pts}"
+      ]
+    },
+    {
+      "trigger": "frontier_lab",
+      "name": "Frontier lab ships the feature",
+      "params": [],
+      "assumptions": [
+        { "name": "growthHit", "default": -0.04, "why": "Demand shock: buyers wait to see if the free version is enough." },
+        { "name": "churnHit", "default": 0.02, "why": "Some customers switch to the bundled feature." },
+        { "name": "months", "default": 6, "why": "Assume the shock lasts two quarters." }
+      ],
+      "effects": [
+        { "type": "growth", "value": "growthHit", "months": "months" },
+        { "type": "churn", "value": "churnHit", "months": "months" }
+      ],
+      "steps": [
+        "Demand shock: growth {growthHit:pts}, churn {churnHit:pts} for {months} months",
+        "Monthly growth {growthBefore:pct} → {growthAfter:pct}"
+      ]
+    }
+  ]
+}

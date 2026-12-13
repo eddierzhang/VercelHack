@@ -1,0 +1,12 @@
+{
+  "name": "Notewell",
+  "description": "AI meeting-notes tool (fictional demo startup)",
+  "mrr": 120000,
+  "monthlyGrowth": 0.10,
+  "monthlyChurn": 0.02,
+  "grossMargin": 0.62,
+  "inferenceShare": 0.28,
+  "netBurn": 310000,
+  "opexGrowth": 0.02,
+  "cash": 4200000
+}
