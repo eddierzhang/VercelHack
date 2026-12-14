@@ -47,3 +47,20 @@ test("rounding follows Python", () => {
 test("the sample run parses as a brief", () => {
   briefSchema.parse(read("../../apps/web/data/sample-brief.json"));
 });
+
+test("two changes compound in one projection instead of being judged one at a time", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { runCombined, runItem } = await import("./engine.ts");
+  const root = new URL("../../agent/sandbox/workspace/", import.meta.url);
+  const profile = JSON.parse(readFileSync(new URL("profile.json", root), "utf8"));
+  const { chains } = JSON.parse(readFileSync(new URL("chains.json", root), "utf8"));
+  const a = { id: "a", trigger: "price_cut", params: { cut: 0.3 } };
+  const b = { id: "b", trigger: "price_cut", params: { cut: 0.3 } };
+  const alone = runItem(profile, chains, a);
+  const both = runCombined(profile, chains, [a, b]);
+  assert.ok(alone.runwayDelta < 0);
+  assert.equal(both.runwayBefore, alone.runwayBefore);
+  // Worse than either change alone, and one change combined is just that change.
+  assert.ok(both.runwayAfter < alone.runwayAfter, `${both.runwayAfter} should be below ${alone.runwayAfter}`);
+  assert.equal(runCombined(profile, chains, [a]).runwayAfter, alone.runwayAfter);
+});

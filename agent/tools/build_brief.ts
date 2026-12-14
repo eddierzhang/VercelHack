@@ -73,12 +73,14 @@ export default defineTool({
     // Competitors that were watched but had no page record still belong in the brief's list.
     brief.meta.competitors = [...new Set([...(analysis.meta.competitors as string[]), ...brief.meta.competitors])];
 
+    const headline = headlineOf(brief);
     const [built] = await runJobs([
       {
         name: `brief-${runId}`,
         files: [
           { path: "build_brief.py", content: builder },
-          { path: "brief.json", content: JSON.stringify(brief) },
+          // The headline of the page uses the combined figure, which is worked out here.
+          { path: "brief.json", content: JSON.stringify({ ...brief, combined: headline.combined && { count: headline.combined.count, runwayAfter: headline.combined.runwayAfter, runwayDelta: headline.combined.runwayDelta } }) },
         ],
         command: "python3 build_brief.py brief.json brief.html",
         outputFile: "brief.html",
@@ -89,11 +91,12 @@ export default defineTool({
 
     // The web app renders the draft from this.
     ctx.emitData("brief-draft", brief, { id: `brief-${runId}` });
-    const headline = headlineOf(brief);
     return {
       runId,
       briefPath: `${dir}/brief.html`,
       headlineRunway: headline.runway,
+      // Several changes compound: this is all of them in one projection, not the sum of the single figures.
+      combined: headline.combined ? `${headline.combined.count} changes together: ${headline.combined.runwayBefore} → ${headline.combined.runwayAfter} months (${headline.combined.runwayDelta >= 0 ? "+" : ""}${headline.combined.runwayDelta})` : null,
       changes: brief.signals.length,
       notChecked: brief.notChecked.length,
       predictionsSaved: analysis.meta.demo ? 0 : fresh.length,

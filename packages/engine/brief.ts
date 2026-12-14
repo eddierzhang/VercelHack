@@ -1,5 +1,6 @@
 // Puts one run's facts and engine results into the brief the web app renders.
 import { diffWords } from "./diff.ts";
+import { runCombined } from "./engine.ts";
 import {
   BRIEF_VERSION,
   briefSchema,
@@ -98,11 +99,34 @@ export function assembleBrief(input: BriefInput): Brief {
   });
 }
 
-/** The headline figure: the runway after the change that hurts most, or the baseline when nothing changed. */
-export function headlineOf(brief: Pick<Brief, "signals" | "results" | "baselineRunway">) {
+/**
+ * This week's changes taken together, in one projection, so their effects compound.
+ * Null with fewer than two changes: one change is its own total.
+ */
+export function combinedOf(brief: Pick<Brief, "profile" | "chains">, results: readonly Brief["results"][number][]) {
+  if (results.length < 2) return null;
+  try {
+    return runCombined(
+      brief.profile,
+      brief.chains,
+      // Each change keeps the values it was run with, including any assumption that was edited.
+      results.map((r) => ({ id: r.id, trigger: r.trigger, params: r.params, overrides: Object.fromEntries(r.assumptions.map((a) => [a.name, a.value])) })),
+    );
+  } catch {
+    return null; // an older brief whose chains cannot be rerun still shows its single worst change
+  }
+}
+
+/**
+ * The headline figure: the runway after all of this week's changes together when there are
+ * several, after the one change when there is one, or the baseline when nothing changed.
+ * `worst` is the single change that hurts most.
+ */
+export function headlineOf(brief: Pick<Brief, "signals" | "results" | "baselineRunway" | "profile" | "chains">) {
   const byId = new Map(brief.results.map((r) => [r.id, r]));
   const hits = brief.signals.flatMap((s) => (byId.has(s.id) ? [{ signal: s, result: byId.get(s.id)! }] : []));
-  if (hits.length === 0) return { runway: brief.baselineRunway, worst: null };
+  if (hits.length === 0) return { runway: brief.baselineRunway, worst: null, combined: null };
   const worst = hits.reduce((a, b) => (b.result.runwayDelta < a.result.runwayDelta ? b : a));
-  return { runway: worst.result.runwayAfter, worst };
+  const combined = combinedOf(brief, hits.map((h) => h.result));
+  return { runway: combined?.runwayAfter ?? worst.result.runwayAfter, worst, combined };
 }

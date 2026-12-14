@@ -30,7 +30,9 @@ export function RunView({ sessionId }: { sessionId: string }) {
   const headline = draft.success ? headlineOf(draft.data) : null;
   const headlineText =
     draft.success && headline
-      ? headline.worst
+      ? headline.combined
+        ? `Your runway is ${f.months(headline.combined.runwayAfter)}, ${f.monthsChange(headline.combined.runwayDelta)} from your baseline, after this week's ${headline.combined.count} changes together`
+        : headline.worst
         ? `Your runway is ${f.monthsRange(headline.worst.result.runwayAfter, headline.worst.result.runwayRange)}, ${f.monthsChange(headline.worst.result.runwayDelta)} from your baseline, after ${headline.worst.signal.competitor}'s ${changeWord(headline.worst.signal.type)}`
         : `No material changes; your runway is unchanged at ${f.months(draft.data.baselineRunway)}`
       : null;

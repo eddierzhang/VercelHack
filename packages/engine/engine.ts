@@ -193,6 +193,30 @@ function runwayRange(profile: Profile, chain: Chain, item: Item, overrides: Reco
   return [Math.min(...runways), Math.max(...runways)];
 }
 
+/**
+ * Several changes applied in one projection. Their effects compound: two changes that each cost
+ * 0.6 months alone are not reported as 0.6, and usually cost more than 1.2 together, because each
+ * one acts on revenue the other has already reduced.
+ */
+export function runCombined(profile: Profile, chains: readonly Chain[], items: readonly Item[]) {
+  const effects = items.flatMap((item) => {
+    const chain = chains.find((c) => c.trigger === item.trigger);
+    if (!chain) throw new Error(`no chain for trigger '${item.trigger}'. Known: ${chains.map((c) => c.trigger).join(", ")}`);
+    return buildEffects(chain, resolveNames(profile, chain, item, item.overrides ?? {}));
+  });
+  const base = projectFull(profile);
+  const run = projectFull(profile, effects);
+  return {
+    count: items.length,
+    runwayBefore: base.runway,
+    runwayAfter: run.runway,
+    runwayDelta: pyRound(run.runway - base.runway, 1),
+    breakevenMonth: run.breakevenMonth,
+    cashShort: run.cashShort,
+    cash: run.cash,
+  };
+}
+
 export function fmt(value: number, spec: string): string {
   if (spec === "pct") return `${fixed(value * 100, 1)}%`.replace(".0%", "%");
   if (spec === "+pct") {
