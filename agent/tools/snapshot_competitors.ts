@@ -2,6 +2,7 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 
 import type { PageRecord } from "../../packages/engine/brief.ts";
+import { inventPage, raisePrices, simulateSchema } from "../../packages/engine/simulate.ts";
 import { loadCompetitors, type Competitor } from "../lib/competitors";
 import { describeBackend, pickBackend, runJobs } from "../lib/fanout";
 import { openStore, readJson } from "../lib/store";
@@ -23,12 +24,14 @@ export default defineTool({
     "per competitor, and compare each page with last week's saved copy. Returns a run id and, for every page whose " +
     "text changed, the previous and current text so you can judge whether anything material changed. A competitor " +
     "whose fetch fails is listed under notChecked and does not stop the run. Also returns open predictions from " +
-    "earlier weeks. Pass demo: true to use the recorded fixture of a fictional competitor, which always contains a change.",
+    "earlier weeks. Pass demo: true to use the recorded fixture of a fictional competitor, which always contains a change. " +
+    "Pass simulate (with demo: true) only when the request gives one: it stages a change to one watched competitor for a demonstration.",
   inputSchema: z.object({
     demo: z.boolean().default(false).describe("Use the recorded demo fixture instead of live pages."),
     competitorIds: z.array(z.string()).optional().describe("Competitor ids. Omit for all watched competitors."),
+    simulate: simulateSchema.optional().describe("A staged change for a demonstration, copied exactly from the request. Never make one up."),
   }),
-  async execute({ demo, competitorIds }, ctx) {
+  async execute({ demo, competitorIds, simulate }, ctx) {
     const sandbox = await ctx.getSandbox();
     const store = openStore(sandbox);
     const runId = newRunId();
@@ -37,6 +40,64 @@ export default defineTool({
     // The web app shows one row per competitor; each update replaces that competitor's row.
     const progress = (c: { id: string; name: string }, status: "running" | "done" | "failed", detail?: string) =>
       ctx.emitData("competitor", { runId, id: c.id, name: c.name, status, detail: detail ?? null }, { id: `competitor-${runId}-${c.id}` });
+
+    if (simulate) {
+      // A staged change: one watched competitor, labelled as simulated, and kept out of the weekly record.
+      const { watched } = await loadCompetitors(sandbox, store);
+      const real = watched.find((c) => c.id === simulate.competitorId);
+      if (!real) throw new Error(`No watched competitor "${simulate.competitorId}". Known: ${watched.map((c) => c.id).join(", ")}`);
+      const shown = { id: real.id, name: `${real.name} (simulated)` };
+      progress(shown, "running");
+      let page: { kind: string; url: string; previousText: string; currentText: string };
+      if (simulate.mode === "real-page") {
+        if (!real.pricingUrl) throw new Error(`${real.name} has no pricing page to fetch; stage an invented change instead.`);
+        const [out] = await runJobs(
+          [
+            {
+              name: `fetch-${real.id}`,
+              internet: true,
+              files: [
+                { path: "fetch_pages.py", content: await readRequired(sandbox, "fetch_pages.py") },
+                { path: "competitor.json", content: JSON.stringify({ id: real.id, name: real.name, pricingUrl: real.pricingUrl }) },
+              ],
+              command: "python3 fetch_pages.py competitor.json",
+            },
+          ],
+          pickBackend(),
+        );
+        const fetched = (JSON.parse(out!.output) as { pages: Page[] }).pages.find((p) => p.kind === "pricing");
+        if (!fetched?.ok || !fetched.text) {
+          progress(shown, "failed", "pricing page not fetched");
+          throw new Error(`${real.name}'s pricing page could not be fetched (${fetched?.error ?? "empty page"}). Stage an invented change instead.`);
+        }
+        const currentText = fetched.text.slice(0, EXCERPT);
+        const raised = raisePrices(currentText, simulate.cut);
+        if (raised.changed === 0) {
+          progress(shown, "failed", "no prices on the page");
+          throw new Error(`No dollar prices were found on ${real.name}'s pricing page. Stage an invented change instead.`);
+        }
+        page = { kind: "pricing", url: fetched.url, previousText: raised.text, currentText };
+      } else {
+        page = inventPage(real as Parameters<typeof inventPage>[0], simulate, today);
+      }
+      const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const meta = { runId, runDate: today, demo: true, simulated: true, competitors: [shown.name] };
+      const pages: PageRecord[] = [{ competitorId: shown.id, competitor: shown.name, kind: page.kind, url: page.url, previousDate: since, previousText: page.previousText, currentText: page.currentText }];
+      await sandbox.writeTextFile({ path: `${runDir(runId)}/snapshot.json`, content: JSON.stringify(meta) });
+      await sandbox.writeTextFile({ path: `${runDir(runId)}/pages.json`, content: JSON.stringify(pages) });
+      progress(shown, "done", "1 page changed (staged)");
+      return {
+        runId,
+        demo: true,
+        simulated:
+          simulate.mode === "real-page"
+            ? "Today's page is real. Last week's copy was invented by raising every price, to stage a price cut."
+            : "Both copies of this page were invented to stage the change.",
+        competitors: [{ id: shown.id, name: shown.name, pages: [{ kind: page.kind, url: page.url, changed: true, since, previousText: page.previousText, currentText: page.currentText }] }],
+        notChecked: [],
+        previousPredictions: [],
+      };
+    }
 
     if (demo) {
       const scribely = { id: "scribely", name: "Scribely (demo)" };

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { GATE_COOKIE, gateToken } from "@engine/gate";
 import { gateConfigured, requireUser } from "@/lib/auth";
 import { eveClient } from "@/lib/eve";
+import { numbersNote } from "@/lib/run-message";
 
 const MESSAGES = {
   sample: "Run a demo of this week's Runway Radar.",
@@ -17,7 +18,9 @@ export async function startRun(kind: keyof typeof MESSAGES): Promise<{ error: st
   let sessionId: string;
   try {
     const client = await eveClient();
-    const { session } = await client.sessions.create({ message: MESSAGES[kind] });
+    // A live run uses the numbers from "Your numbers" when there are any; a sample run never does.
+    const numbers = kind === "live" ? await numbersNote() : "";
+    const { session } = await client.sessions.create({ message: MESSAGES[kind] + numbers });
     sessionId = session.id;
   } catch (error) {
     console.error("startRun failed", error);

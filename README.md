@@ -61,6 +61,7 @@ packages/engine/                       TypeScript engine, brief schema, word dif
 apps/web/
   app/page.tsx                         Home: where your runway stands
   app/runs/[runId]/                    one run: timeline, draft brief
+  app/company/                         "Your numbers": enter your own startup's figures
   app/briefs/[runId]/                  a published brief (`/briefs/sample` is public sample data)
   app/briefs/page.tsx, app/watch/      History and Watchlist
   app/api/what-if/                     reads a what-if question into a chain and its inputs
@@ -118,7 +119,7 @@ To trigger the schedule without waiting for Monday, run `vercel schedules invoke
 - **Competitor:** add an entry to `agent/sandbox/workspace/competitors.json`, or file a task for the `add-competitor` droid.
 - **Competitors a scan adds itself:** after each live scan the agent looks for companies selling a similar product and calls `add_competitors` (`agent/tools/add_competitors.ts`), which adds them **without review**. A candidate is added only if its pricing page loads from a public https address, shows a price and contains one of `autoAdd.keywords`. `autoAdd` in `competitors.json` also sets the limits (`maxPerScan`, `maxTotal`), the news `searches` used for leads, and `blocked` (names or domains never to watch; blocking also removes an automatic addition). Set `autoAdd.enabled` to `false` to switch it off. Additions are kept in the Blob store as `radar/competitors.added.json`, not in the repo, and are listed on the Watchlist under "Added automatically by scans". Without a Blob store they last only for the run that added them.
 - **Chain rule:** add an entry to `chains.json` with `params`, `assumptions` (each with a `why`), optional `derive`, `effects` and `steps`. Effect types: `growth`, `newDealPrice`, `churn`, `margin`, `opex`, `price`. Run `npm run check:chains`.
-- **Startup:** edit `profile.json`. Remove `"sample": true` when the numbers are real; it is what puts the "Sample data" label on every screen.
+- **Startup:** enter your figures on the site's **Your numbers** page. They are kept in a cookie in that browser, the site's baseline runway follows them, and a live run started from that browser passes them to the agent (`set_profile`). The Monday schedule and Board runs still use `profile.json`: edit it to change the default. Remove `"sample": true` when the numbers are real; it is what puts the "Sample data" label on every screen.
 
 Each assumption carries a `min` and `max`: the slider's range, and the source of the range shown beside every runway figure. After changing `chains.json` or `runway.py`, run `npm run check:chains` (it rewrites the fixture cases in `packages/engine/fixtures/`), then `npm run build:sample` and `npm test`, which fails if the TypeScript engine no longer matches.
 

@@ -3,7 +3,7 @@ import { startRunFromForm } from "@/app/actions";
 import { isSignedIn } from "@/lib/auth";
 import * as f from "@/lib/format";
 import { loadIndex } from "@/lib/store";
-import { baseline, profile } from "@/lib/workspace";
+import { currentProfile } from "@/lib/profile";
 import { ActiveRunBadge } from "./active-run";
 import { SampleBadge } from "./ui/badges";
 import { Term } from "./ui/trace";
@@ -20,7 +20,8 @@ export async function TopBar() {
       </Bar>
     );
   }
-  const latest = (await loadIndex()).find((entry) => !entry.demo);
+  const [index, { profile, baseline }] = await Promise.all([loadIndex(), currentProfile()]);
+  const latest = index.find((entry) => !entry.demo);
   const runway = latest?.runway ?? baseline.runway;
   return (
     <Bar>
@@ -36,6 +37,8 @@ export async function TopBar() {
       <nav aria-label="Main" className="flex gap-3 text-sm max-sm:order-last max-sm:w-full">
         <Link className="underline-offset-4 hover:underline" href="/briefs">History</Link>
         <Link className="underline-offset-4 hover:underline" href="/watch">Watchlist</Link>
+        <Link className="underline-offset-4 hover:underline" href="/company">Your numbers</Link>
+        <Link className="underline-offset-4 hover:underline" href="/simulate">Stage a change</Link>
       </nav>
       <span className="flex-1" />
       <ActiveRunBadge />

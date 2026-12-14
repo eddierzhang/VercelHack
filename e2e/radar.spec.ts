@@ -10,7 +10,7 @@ async function signIn(page: Page) {
 }
 
 test("company pages need the passcode; the sample brief does not", async ({ page }) => {
-  for (const path of ["/", "/briefs", "/watch", "/runs/anything"]) {
+  for (const path of ["/", "/briefs", "/watch", "/company", "/simulate", "/runs/anything"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/sign-in/);
   }
@@ -46,3 +46,64 @@ test("a sample run can be started, publishes on its own and opens, and a slider 
   await expect(runway).not.toHaveText(before);
   await expect(page).toHaveURL(/[?&]a=/);
 });
+
+test("your own numbers can be entered, and the site's runway follows them", async ({ page }) => {
+  await signIn(page);
+  const topbar = page.getByTestId("topbar-runway");
+  const before = await topbar.innerText();
+
+  await page.getByRole("link", { name: "Your numbers" }).click();
+  await expect(page).toHaveURL(/\/company/);
+  await page.getByLabel("Company name").fill("Acme AI");
+  await page.getByLabel(/Monthly recurring revenue/).fill("abc");
+  await page.getByRole("button", { name: "Save my numbers" }).click();
+  await expect(page.locator("#company-error")).toContainText("Monthly recurring revenue needs a number");
+  await expect(page.getByLabel("Company name")).toHaveValue("Acme AI"); // what was typed survives a rejected save
+
+  await page.getByLabel(/Monthly recurring revenue/).fill("50000");
+  await page.getByLabel(/Cash in the bank/).fill("600000");
+  await page.getByLabel(/Net burn a month/).fill("100000");
+  await page.getByRole("button", { name: "Save my numbers" }).click();
+  await expect(page.getByTestId("company-saved")).toContainText("Acme AI");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Acme AI" })).toBeVisible();
+  await expect(topbar).not.toHaveText(before);
+
+  await page.goto("/watch");
+  await expect(page.getByText("$600k").first()).toBeVisible();
+
+  await page.goto("/company");
+  await page.getByRole("button", { name: "Go back to the sample company" }).click();
+  await expect(topbar).toHaveText(before);
+});
+
+test("a staged change runs on your own numbers and publishes a brief marked as simulated", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/company");
+  await page.getByLabel("Company name").fill("Acme AI");
+  await page.getByLabel(/Monthly recurring revenue/).fill("50000");
+  await page.getByLabel(/Cash in the bank/).fill("600000");
+  await page.getByLabel(/Net burn a month/).fill("100000");
+  await page.getByRole("button", { name: "Save my numbers" }).click();
+  await expect(page.getByTestId("company-saved")).toBeVisible();
+  const baseline = (await page.getByTestId("company-saved").innerText()).match(/runway is ([\d.]+)/)![1];
+
+  await page.getByRole("link", { name: "Stage a change" }).click();
+  await page.getByLabel("Competitor").selectOption({ label: "Fireflies.ai" });
+  await page.getByLabel("Price cut (%)").fill("0");
+  await page.getByRole("button", { name: "Run with this change" }).click();
+  await expect(page.locator("#stage-error")).toContainText("between 1 and 90");
+  await page.getByLabel("Price cut (%)").fill("40");
+  await page.getByRole("button", { name: "Run with this change" }).click();
+  await expect(page).toHaveURL(/\/runs\//, { timeout: 60_000 });
+
+  const open = page.getByRole("link", { name: "Open your brief" });
+  await expect(open).toBeVisible({ timeout: 280_000 });
+  await expect(page.getByText("Fireflies.ai (simulated)").first()).toBeVisible();
+  // The runway step started from the numbers that were entered, not the sample company's.
+  const raw = (await page.locator("main pre").allTextContents()).join("\n");
+  expect(raw).toContain(`"baselineRunway": ${baseline}`);
+  await open.click();
+  await expect(page.getByText("Fireflies.ai (simulated)").first()).toBeVisible();
+  await expect(page.getByText("Sample data").first()).toBeVisible();
+});
+

@@ -6,7 +6,8 @@ import { Term } from "../_components/ui/trace";
 import { issueUrl } from "@/lib/config";
 import * as f from "@/lib/format";
 import { hasStore, loadAddedCompetitors } from "@/lib/store";
-import { autoAdd, baseline, chains, competitors, profile } from "@/lib/workspace";
+import { currentProfile } from "@/lib/profile";
+import { autoAdd, chains, competitors } from "@/lib/workspace";
 
 const wordy = (step: string) => step.replace(/\{([^{}:]+)(?::[^{}]*)?\}/g, (_, name: string) => `[${f.label(name).toLowerCase()}]`);
 
@@ -16,7 +17,7 @@ export default function WatchPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">What is being watched, and on what assumptions</h1>
         <p className="mt-1 text-sm text-muted">
-          Read-only. Changes to chains, company numbers and the reviewed competitors go through a reviewed pull request:
+          Read-only, except your company numbers. Changes to chains and the reviewed competitors go through a reviewed pull request:
           “Propose a change” opens a prefilled request.{" "}
           {autoAdd.enabled && "The one exception: each scan may add similar competitors on its own, listed separately below."}
         </p>
@@ -91,24 +92,9 @@ export default function WatchPage() {
         </div>
       </Section>
 
-      <Section id="company" title={<span className="flex items-center gap-2">Your company {profile.sample && <SampleBadge />}</span>}>
-        <Card title={profile.name} propose={issueUrl("droid:add-chain", "Change company numbers", "Which number should change, to what, and where it comes from:\n\n")}>
-          {profile.description && <p className="text-muted">{profile.description}</p>}
-          <dl className="mt-1 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
-            <Row label="Monthly recurring revenue">{f.usd(profile.mrr)}</Row>
-            <Row label="Monthly growth">{f.pct(profile.monthlyGrowth)}</Row>
-            <Row label="Monthly churn">{f.pct(profile.monthlyChurn)}</Row>
-            <Row label="Gross margin">{f.pct(profile.grossMargin)}</Row>
-            <Row label="Inference, share of revenue">{f.pct(profile.inferenceShare)}</Row>
-            <Row label={<Term name="net burn">Net burn</Term>}>{f.usd(profile.netBurn)} a month</Row>
-            <Row label="Operating cost growth">{f.pct(profile.opexGrowth ?? 0)} a month</Row>
-            <Row label="Cash">{f.usd(profile.cash)}</Row>
-          </dl>
-          <p className="mt-2 font-medium">
-            These give a baseline <Term name="runway" /> of {f.months(baseline.runway)}; <Term name="breakeven" /> would come {f.breakeven(baseline.breakevenMonth)}.
-          </p>
-        </Card>
-      </Section>
+      <Suspense fallback={<div aria-busy="true" className="h-40 animate-pulse rounded-xl bg-border/60" />}>
+        <Company />
+      </Suspense>
     </main>
   );
 }
@@ -148,12 +134,12 @@ async function AddedCompetitors() {
   );
 }
 
-function Card({ title, propose, proposeLabel = "Propose a change", children }: { title: string; propose: string; proposeLabel?: string; children: ReactNode }) {
+function Card({ title, propose, proposeLabel = "Propose a change", children }: { title: string; propose?: string; proposeLabel?: string; children: ReactNode }) {
   return (
     <div className="rounded-lg border border-border p-3 text-sm">
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-semibold">{title}</h3>
-        <a className="text-xs underline" href={propose} target="_blank" rel="noreferrer">{proposeLabel}</a>
+        {propose && <a className="text-xs underline" href={propose} target="_blank" rel="noreferrer">{proposeLabel}</a>}
       </div>
       {children}
     </div>
@@ -166,5 +152,32 @@ function Row({ label, badge, children }: { label: ReactNode; badge?: ReactNode; 
       <dt className="flex items-center gap-2 text-xs text-muted">{label} {badge}</dt>
       <dd>{children}</dd>
     </div>
+  );
+}
+
+async function Company() {
+  const { profile, baseline } = await currentProfile();
+  return (
+    <Section id="company" title={<span className="flex items-center gap-2">Your company {profile.sample && <SampleBadge />}</span>}>
+      <Card title={profile.name}>
+        {profile.description && <p className="text-muted">{profile.description}</p>}
+        <dl className="mt-1 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+          <Row label="Monthly recurring revenue">{f.usd(profile.mrr)}</Row>
+          <Row label="Monthly growth">{f.pct(profile.monthlyGrowth)}</Row>
+          <Row label="Monthly churn">{f.pct(profile.monthlyChurn)}</Row>
+          <Row label="Gross margin">{f.pct(profile.grossMargin)}</Row>
+          <Row label="Inference, share of revenue">{f.pct(profile.inferenceShare)}</Row>
+          <Row label={<Term name="net burn">Net burn</Term>}>{f.usd(profile.netBurn)} a month</Row>
+          <Row label="Operating cost growth">{f.pct(profile.opexGrowth ?? 0)} a month</Row>
+          <Row label="Cash">{f.usd(profile.cash)}</Row>
+        </dl>
+        <p className="mt-2">
+          <a className="underline underline-offset-4" href="/company">Enter your own numbers</a>
+        </p>
+        <p className="mt-2 font-medium">
+          These give a baseline <Term name="runway" /> of {f.months(baseline.runway)}; <Term name="breakeven" /> would come {f.breakeven(baseline.breakevenMonth)}.
+        </p>
+      </Card>
+    </Section>
   );
 }

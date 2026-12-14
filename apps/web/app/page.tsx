@@ -12,7 +12,8 @@ import { Term } from "./_components/ui/trace";
 import { BriefProblem } from "./briefs/[runId]/page";
 import * as f from "@/lib/format";
 import { hasStore, loadBrief, loadIndex, loadLatestScan } from "@/lib/store";
-import { baseline, chains, profile } from "@/lib/workspace";
+import { currentProfile } from "@/lib/profile";
+import { chains } from "@/lib/workspace";
 
 // Home is the latest intel: the newest brief in full, with a way to start a new run above it.
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -29,7 +30,7 @@ async function HomeBody({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
   await connection(); // the latest run is never cached
   const problem = (await searchParams).problem;
   const store = hasStore();
-  const [index, scan] = await Promise.all([loadIndex(), loadLatestScan()]);
+  const [index, scan, { profile, baseline }] = await Promise.all([loadIndex(), loadLatestScan(), currentProfile()]);
   // The newest brief of your own; a sample-data brief only when there is nothing else.
   const latest = index.find((entry) => !entry.demo) ?? index[0];
   const loaded = latest ? await loadBrief(latest.runId) : null;
@@ -49,7 +50,7 @@ async function HomeBody({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
         <HeroRunway value={baseline.runway} />
       </div>
       <p className="mt-3 text-muted">
-        No data yet: no run has produced a brief, so this is the projection from your company numbers alone. <BreakevenLine />
+        No data yet: no run has produced a brief, so this is the projection from <Link className="underline underline-offset-4" href="/company">your company numbers</Link> alone. <BreakevenLine baseline={baseline} />
       </p>
       <p className="mt-2 text-sm">
         <Link className="underline underline-offset-4" href="/briefs/sample">See what a brief looks like, with sample data</Link>
@@ -130,7 +131,7 @@ function RunBar({ children }: { children: ReactNode }) {
   );
 }
 
-function BreakevenLine() {
+function BreakevenLine({ baseline }: { baseline: Awaited<ReturnType<typeof currentProfile>>["baseline"] }) {
   if (baseline.breakevenMonth === null) return <>On your baseline you do not reach <Term name="breakeven" /> within 36 months.</>;
   if (!baseline.cashShort) return <>On your baseline you reach <Term name="breakeven" /> before cash runs out ({f.breakeven(baseline.breakevenMonth)}).</>;
   return (
