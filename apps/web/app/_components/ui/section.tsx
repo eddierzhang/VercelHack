@@ -1,11 +1,14 @@
 "use client";
 
 import { Component, type ReactNode } from "react";
+import { unstable_rethrow } from "next/navigation";
 
 /** One part of a screen failing should not take the rest with it. */
 export class SectionBoundary extends Component<{ name: string; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
-  static getDerivedStateFromError() {
+  static getDerivedStateFromError(error: unknown) {
+    // A redirect from a server action arrives as a thrown error meant for Next's own boundary; pass it on.
+    unstable_rethrow(error);
     return { failed: true };
   }
   render() {
