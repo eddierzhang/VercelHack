@@ -286,6 +286,11 @@ function StepBody({ stepKey, state, headline, previewHref }: { stepKey: StepKey;
             </li>
           );
         })}
+        {state.combined.map((c) => (
+          <li key={c.label} className="font-semibold" data-testid="combined-runway">
+            {c.label} ({c.count}): your runway {c.runway.replace("→", "to")}
+          </li>
+        ))}
       </ul>
     );
   }

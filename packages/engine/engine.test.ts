@@ -64,3 +64,16 @@ test("two changes compound in one projection instead of being judged one at a ti
   assert.ok(both.runwayAfter < alone.runwayAfter, `${both.runwayAfter} should be below ${alone.runwayAfter}`);
   assert.equal(runCombined(profile, chains, [a]).runwayAfter, alone.runwayAfter);
 });
+
+test("three identical changes together cost about three times one, not the same as one", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { runCombined, runItem } = await import("./engine.ts");
+  const root = new URL("../../agent/sandbox/workspace/", import.meta.url);
+  const profile = profileSchema.parse(JSON.parse(readFileSync(new URL("profile.json", root), "utf8")));
+  const { chains } = chainsFileSchema.parse(JSON.parse(readFileSync(new URL("chains.json", root), "utf8")));
+  const items = ["a", "b", "c"].map((id) => ({ id, trigger: "feature_launch", params: {} }));
+  const one = runItem(profile, chains, items[0]!).runwayDelta;
+  const three = runCombined(profile, chains, items).runwayDelta;
+  assert.ok(one < 0);
+  assert.ok(three <= one * 2.5, `three together (${three}) should be close to or beyond three times one (${one})`);
+});

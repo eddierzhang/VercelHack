@@ -1,6 +1,8 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 
+import { runCombined } from "../../packages/engine/engine.ts";
+import { chainsFileSchema, profileSchema } from "../../packages/engine/schemas.ts";
 import { runJobs } from "../lib/fanout";
 import { openStore } from "../lib/store";
 import { readRequired, runDir } from "../lib/workspace";
@@ -93,9 +95,24 @@ export default defineTool({
       await store.write("scans/latest.json", JSON.stringify({ runId, at: new Date().toISOString(), changes: signals.length, baselineRunway }));
     }
 
+    // Several changes at once do not cost what one costs: all of a group go through one projection,
+    // so three changes of -0.5 months each come out at about three times that, compounded.
+    const together = (group: { id: string; trigger: string; params: Record<string, number> }[], label: string) => {
+      if (group.length < 2) return null;
+      try {
+        const all = runCombined(profileSchema.parse(JSON.parse(profile)), chainsFileSchema.parse(JSON.parse(chains)).chains, group.map((x) => ({ id: x.id, trigger: x.trigger, params: x.params })));
+        return { label, count: group.length, runway: `${all.runwayBefore} → ${all.runwayAfter} months (${all.runwayDelta >= 0 ? "+" : ""}${all.runwayDelta})` };
+      } catch {
+        return null;
+      }
+    };
+    const combined = [together(signals, "All of this week's changes together"), together(predictions, "If all of the predictions happen")].filter((c) => c !== null);
+
     return {
       runId,
       baselineRunway,
+      // Quote these when there are several changes or predictions; never add the single figures up yourself.
+      combined,
       results: results.map((r) => ({
         id: r.id,
         chain: r.chainName,
