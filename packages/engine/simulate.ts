@@ -7,8 +7,8 @@ export const simulateSchema = z.object({
   /** "real-page": today's real pricing page against an invented last-week copy with higher prices. "invented": both copies are made up. */
   mode: z.enum(["real-page", "invented"]),
   type: z.enum(["price", "launch", "funding"]),
-  /** false stages a quiet week: the competitor is checked and nothing has changed. mode, type and the fields below are then unused. */
-  changed: z.boolean().default(true),
+  /** true: the change really happened and is being entered by hand, so the run is recorded in History like a live one. false: sample data. */
+  happened: z.boolean().default(false),
   cut: z.number().min(0.01).max(0.9).default(0.3).describe("Price cut as a fraction, for type price."),
   feature: z.string().min(3).max(120).default("Automatic action-item sync to Asana and Linear").describe("What was launched, for type launch."),
   amountMillions: z.number().min(1).max(10000).default(50).describe("Round size in millions of dollars, for type funding."),
@@ -37,7 +37,9 @@ export function inventPage(
   sim: Simulate,
   today: string,
 ): StagedPage {
-  const note = `(SIMULATED FOR A DEMONSTRATION: this change to ${competitor.name} was staged, not observed)`;
+  const note = sim.happened
+    ? `(ENTERED BY HAND: this change to ${competitor.name} was reported by the team, not fetched from the page)`
+    : `(SIMULATED FOR A DEMONSTRATION: this change to ${competitor.name} was staged, not observed)`;
   if (sim.type === "price") {
     const plan = competitor.lastPrices?.[0]?.plan ?? "Pro";
     const before = competitor.lastPrices?.[0]?.pricePerSeat ?? 20;

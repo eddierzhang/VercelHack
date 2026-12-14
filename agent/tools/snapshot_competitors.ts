@@ -25,12 +25,12 @@ export default defineTool({
     "text changed, the previous and current text so you can judge whether anything material changed. A competitor " +
     "whose fetch fails is listed under notChecked and does not stop the run. Also returns open predictions from " +
     "earlier weeks. Pass demo: true to use the recorded fixture of a fictional competitor, which always contains a change. " +
-    "Pass simulate (with demo: true) only when the request gives one: it stages a change to one watched competitor for a demonstration, " +
-    "or, with changed: false, a week in which that competitor changed nothing.",
+    "Pass simulate only when the request gives one: it stages a change to one watched competitor, as sample data (with demo: true) " +
+    "or, when its happened field is true, as a real change entered by hand (with demo: false).",
   inputSchema: z.object({
     demo: z.boolean().default(false).describe("Use the recorded demo fixture instead of live pages."),
     competitorIds: z.array(z.string()).optional().describe("Competitor ids. Omit for all watched competitors."),
-    simulate: simulateSchema.optional().describe("A staged change for a demonstration, copied exactly from the request. Never make one up."),
+    simulate: simulateSchema.optional().describe("A staged or hand-entered change, copied exactly from the request. Never make one up."),
   }),
   async execute({ demo, competitorIds, simulate }, ctx) {
     const sandbox = await ctx.getSandbox();
@@ -47,24 +47,12 @@ export default defineTool({
       const { watched } = await loadCompetitors(sandbox, store);
       const real = watched.find((c) => c.id === simulate.competitorId);
       if (!real) throw new Error(`No watched competitor "${simulate.competitorId}". Known: ${watched.map((c) => c.id).join(", ")}`);
-      const shown = { id: real.id, name: `${real.name} (simulated)` };
+      // A change that really happened keeps the competitor's own name and is recorded like a live run.
+      const happened = simulate.happened;
+      const shown = { id: real.id, name: happened ? real.name : `${real.name} (simulated)` };
       progress(shown, "running");
       const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-      const meta = { runId, runDate: today, demo: true, simulated: true, competitors: [shown.name] };
-      if (!simulate.changed) {
-        // A staged quiet week: the page reads the same as last week's copy, so there is nothing to compare.
-        await sandbox.writeTextFile({ path: `${runDir(runId)}/snapshot.json`, content: JSON.stringify(meta) });
-        await sandbox.writeTextFile({ path: `${runDir(runId)}/pages.json`, content: "[]" });
-        progress(shown, "done", "0 pages changed (staged)");
-        return {
-          runId,
-          demo: true,
-          simulated: "A week with no change was staged: no page was fetched, and nothing differs from last week's copy.",
-          competitors: [{ id: shown.id, name: shown.name, pages: [{ kind: "pricing", url: real.pricingUrl ?? "simulated", changed: false, since }] }],
-          notChecked: [],
-          previousPredictions: [],
-        };
-      }
+      const meta = { runId, runDate: today, demo: !happened, simulated: !happened, reported: happened, competitors: [shown.name] };
       let page: { kind: string; url: string; previousText: string; currentText: string };
       if (simulate.mode === "real-page") {
         if (!real.pricingUrl) throw new Error(`${real.name} has no pricing page to fetch; stage an invented change instead.`);
@@ -100,14 +88,17 @@ export default defineTool({
       const pages: PageRecord[] = [{ competitorId: shown.id, competitor: shown.name, kind: page.kind, url: page.url, previousDate: since, previousText: page.previousText, currentText: page.currentText }];
       await sandbox.writeTextFile({ path: `${runDir(runId)}/snapshot.json`, content: JSON.stringify(meta) });
       await sandbox.writeTextFile({ path: `${runDir(runId)}/pages.json`, content: JSON.stringify(pages) });
-      progress(shown, "done", "1 page changed (staged)");
+      progress(shown, "done", happened ? "1 page changed (entered by hand)" : "1 page changed (staged)");
+      const copies =
+        simulate.mode === "real-page"
+          ? "Today's page is real. Last week's copy was made by raising every price by the given cut."
+          : "Both copies of this page were written from the details given, not fetched.";
       return {
         runId,
-        demo: true,
-        simulated:
-          simulate.mode === "real-page"
-            ? "Today's page is real. Last week's copy was invented by raising every price, to stage a price cut."
-            : "Both copies of this page were invented to stage the change.",
+        demo: !happened,
+        ...(happened
+          ? { reported: `This change really happened and was entered by hand; the run is recorded in History. ${copies}` }
+          : { simulated: `This change was staged for a demonstration. ${copies}` }),
         competitors: [{ id: shown.id, name: shown.name, pages: [{ kind: page.kind, url: page.url, changed: true, since, previousText: page.previousText, currentText: page.currentText }] }],
         notChecked: [],
         previousPredictions: [],

@@ -2,7 +2,7 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 
 import { runJobs } from "../lib/fanout";
-import { openStore } from "../lib/store";
+import { openStore, readJson } from "../lib/store";
 import { readRequired, runDir } from "../lib/workspace";
 
 const chainInput = {
@@ -86,10 +86,16 @@ export default defineTool({
     await sandbox.writeTextFile({ path: `${dir}/analysis.json`, content: JSON.stringify(analysis) });
     if (!analysis.meta.demo) {
       const store = openStore(sandbox);
-      await store.write(`signals/${analysis.meta.runDate}.json`, JSON.stringify(signals));
-      // Every live scan passes through here, including one that finds nothing and publishes no
-      // brief, so this is where "when was the last scan" is recorded for the web app.
-      await store.write("scans/latest.json", JSON.stringify({ runId, at: new Date().toISOString(), changes: signals.length, baselineRunway }));
+      const key = `signals/${analysis.meta.runDate}.json`;
+      // A change entered by hand joins the day's signals; it is not a scan, so it leaves the last-scan record alone.
+      if (analysis.meta.reported) {
+        await store.write(key, JSON.stringify([...(await readJson<unknown[]>(store, key, [])), ...signals]));
+      } else {
+        await store.write(key, JSON.stringify(signals));
+        // Every live scan passes through here, including one that finds nothing and publishes no
+        // brief, so this is where "when was the last scan" is recorded for the web app.
+        await store.write("scans/latest.json", JSON.stringify({ runId, at: new Date().toISOString(), changes: signals.length, baselineRunway }));
+      }
     }
 
     return {

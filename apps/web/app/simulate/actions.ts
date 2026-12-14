@@ -12,17 +12,15 @@ export type StageState = { error: string } | null;
 export async function stageChange(_: StageState, formData: FormData): Promise<StageState> {
   const text = (name: string) => String(formData.get(name) ?? "").trim();
   const number = (name: string) => Number(text(name).replace(/[$,%\s]/g, ""));
-  const changed = text("changed") !== "no";
-  const mode = changed && text("mode") === "real-page" ? "real-page" : "invented";
-  // A staged week with no change has no kind; "price" only satisfies the schema.
-  const type = !changed || mode === "real-page" ? "price" : text("type");
+  const mode = text("mode") === "real-page" ? "real-page" : "invented";
+  const type = mode === "real-page" ? "price" : text("type");
   // Only the field for the chosen kind of change is on the form; the others keep their defaults.
   const parsed = simulateSchema.safeParse({
     competitorId: text("competitorId"),
     mode,
     type,
-    changed,
-    cut: changed && type === "price" ? number("cut") / 100 : undefined,
+    happened: text("happened") === "yes",
+    cut: type === "price" ? number("cut") / 100 : undefined,
     feature: type === "launch" ? text("feature") : undefined,
     amountMillions: type === "funding" ? number("amountMillions") : undefined,
   });
