@@ -2,6 +2,8 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 
 import type { PageRecord } from "../../packages/engine/brief.ts";
+import { estimatedLifetime, STRENGTHS } from "../../packages/engine/pressure.ts";
+import { profileSchema } from "../../packages/engine/schemas.ts";
 import { inventPage, raisePrices, simulateSchema } from "../../packages/engine/simulate.ts";
 import { ADDED_PATH, loadCompetitors, type AddedCompetitor, type Competitor } from "../lib/competitors";
 import { describeBackend, pickBackend, runJobs } from "../lib/fanout";
@@ -36,6 +38,8 @@ export default defineTool({
           pricingUrl: z.string().url().startsWith("https://").describe("Their public pricing page."),
           changelogUrl: z.string().url().startsWith("https://").nullish().describe("Their public changelog or release notes, when you know it."),
           why: z.string().min(10).max(240).describe("One sentence: what it sells and why that competes with the described business."),
+          strength: z.enum(STRENGTHS).describe("How strong a competitor it is for this business: high for a well-funded leader with a close product and a lower or similar price, low for a small or only partly overlapping one."),
+          strengthWhy: z.string().min(10).max(200).describe("One sentence of reasoning for that strength, from public facts."),
         }),
       )
       .min(1)
@@ -280,12 +284,25 @@ export default defineTool({
         addedInRun: runId,
         why: custom![i]!.why,
         evidenceUrl: null,
+        strength: custom![i]!.strength,
+        strengthWhy: custom![i]!.strengthWhy,
       }));
       await store.write(ADDED_PATH, JSON.stringify(remembered, null, 1));
       for (const a of remembered) {
         ctx.emitData("competitor-added", { runId, id: a.id, name: a.name, pricingUrl: a.pricingUrl, why: a.why }, { id: `competitor-added-${runId}-${a.id}` });
       }
     }
+
+    // How long the company lasts given how strong these competitors are: the engine's figure, from the strengths you gave.
+    const lifetime = async () => {
+      try {
+        const profile = profileSchema.parse(JSON.parse(await readRequired(sandbox, "profile.json")));
+        const estimate = estimatedLifetime(profile, custom!.map((c) => c.strength));
+        return `${estimate.runway} months with these competitors, against a baseline of ${estimate.baseline} (${estimate.delta >= 0 ? "+" : ""}${estimate.delta}). An estimate: it assumes each competitor takes a fixed share of monthly growth by its strength.`;
+      } catch {
+        return null;
+      }
+    };
 
     const leads = (await leadsJob).filter((l) => l !== null);
     const meta = { runId, runDate: today, demo: false, firstRun, competitors: chosen.map((c) => c.name) };
@@ -299,6 +316,7 @@ export default defineTool({
       notChecked,
       previousPredictions,
       // For add_competitors: recent headlines in our category, and who is already watched.
+      ...(firstRun ? { estimatedLifetime: await lifetime() } : {}),
       ...(firstRun
         ? { firstRun: "These competitors have no earlier copy to compare with. Judge recent moves from the dated news items and changelog entries in each page's currentText." }
         : {}),

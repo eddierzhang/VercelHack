@@ -11,7 +11,8 @@ import { Section } from "./_components/ui/section";
 import { Term } from "./_components/ui/trace";
 import { BriefProblem } from "./briefs/[runId]/page";
 import * as f from "@/lib/format";
-import { hasStore, loadBrief, loadIndex, loadLatestScan } from "@/lib/store";
+import { estimatedLifetime, STRENGTHS, type Strength } from "@engine/pressure";
+import { hasStore, loadAddedCompetitors, loadBrief, loadIndex, loadLatestScan } from "@/lib/store";
 import { currentProfile } from "@/lib/profile";
 import { chains } from "@/lib/workspace";
 
@@ -30,7 +31,10 @@ async function HomeBody({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
   await connection(); // the latest run is never cached
   const problem = (await searchParams).problem;
   const store = hasStore();
-  const [index, scan, { profile, baseline }] = await Promise.all([loadIndex(), loadLatestScan(), currentProfile()]);
+  const [index, scan, { profile, baseline }, watched] = await Promise.all([loadIndex(), loadLatestScan(), currentProfile(), loadAddedCompetitors()]);
+  // How long the company lasts given how strong the agent judged each competitor to be.
+  const rated = watched.filter((c): c is typeof c & { strength: Strength } => STRENGTHS.includes(c.strength as Strength));
+  const lifetime = rated.length > 0 ? estimatedLifetime(profile, rated.map((c) => c.strength)) : null;
   // The newest brief of your own; a sample-data brief only when there is nothing else.
   const latest = index.find((entry) => !entry.demo) ?? index[0];
   const loaded = latest ? await loadBrief(latest.runId) : null;
@@ -78,6 +82,25 @@ async function HomeBody({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
           {store && <Link className="underline" href="/briefs">All previous runs</Link>}
         </p>
       </RunBar>
+
+      {lifetime && (
+        <Section id="lifetime-panel" title="Estimated lifetime against your competitors">
+          <div data-testid="estimated-lifetime">
+            <HeroRunway value={lifetime.runway} delta={lifetime.delta} compared="from your baseline" />
+          </div>
+          <p className="mt-3 text-sm text-muted">
+            An estimate, not a forecast. Your baseline runway is {f.months(lifetime.baseline)} from your numbers alone; this figure assumes your
+            competitors take {Math.round(lifetime.drag * 1000) / 10} points off your monthly growth between them, by how strong each one is.
+          </p>
+          <ul className="mt-2 flex flex-col gap-1 text-sm">
+            {rated.map((c) => (
+              <li key={c.id}>
+                <span className="font-medium">{c.name}</span>: {c.strength} strength{c.strengthWhy ? `. ${c.strengthWhy}` : ""}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       {!store && (
         <p role="status" className="rounded-lg border border-warn bg-warn-bg p-3 text-sm text-warn">

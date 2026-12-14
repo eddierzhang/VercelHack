@@ -17,11 +17,18 @@ let deploymentChecked: Promise<void> | null = null;
  * Each new production deployment starts with an empty History: the first request a deployment
  * serves archives and clears what earlier deployments saved (see resetMemory). A marker file
  * named after the deployment, which can be created only once, keeps every later request and
- * every other server instance from doing it again. Preview deployments never reset.
+ * every other server instance from doing it again. Among preview deployments only the branches
+ * in RESET_PREVIEW_BRANCHES reset: every branch's previews share this one store, so a push to
+ * any other branch must not wipe it.
  */
+const RESET_PREVIEW_BRANCHES = ["startup-numbers"];
+
 function freshDeployment(): Promise<void> {
   const id = process.env.VERCEL_DEPLOYMENT_ID;
-  if (!id || process.env.VERCEL_ENV !== "production" || !hasStore()) return Promise.resolve();
+  const resets =
+    process.env.VERCEL_ENV === "production" ||
+    (process.env.VERCEL_ENV === "preview" && RESET_PREVIEW_BRANCHES.includes(process.env.VERCEL_GIT_COMMIT_REF ?? ""));
+  if (!id || !resets || !hasStore()) return Promise.resolve();
   deploymentChecked ??= (async () => {
     try {
       const { put } = await import("@vercel/blob");
@@ -98,7 +105,7 @@ export async function loadIndex(): Promise<BriefIndexEntry[]> {
   }
 }
 
-export type AddedCompetitor = { id: string; name: string; pricingUrl: string; addedOn: string; why: string; evidenceUrl: string | null };
+export type AddedCompetitor = { id: string; name: string; pricingUrl: string; addedOn: string; why: string; evidenceUrl: string | null; strength?: "low" | "medium" | "high"; strengthWhy?: string };
 
 /** Competitors that scans added on their own, newest first. Never cached. */
 export async function loadAddedCompetitors(): Promise<AddedCompetitor[]> {
