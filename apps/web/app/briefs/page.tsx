@@ -8,6 +8,9 @@ import { Term } from "../_components/ui/trace";
 import { SignalTable, type HistorySignal } from "./_history/signal-table";
 import * as f from "@/lib/format";
 import { hasStore, loadBrief, loadIndex, loadPredictions } from "@/lib/store";
+import { profileChanges } from "@/lib/history-changes";
+import { HORIZON } from "@engine/engine";
+import type { Brief } from "@engine/schemas";
 
 export default function HistoryPage() {
   return (
@@ -52,6 +55,7 @@ async function History() {
         }))
       : [],
   );
+  const byRun = new Map(briefs.map(({ entry, loaded }) => [entry.runId, loaded?.ok ? loaded.brief : undefined]));
   const predictions = await loadPredictions();
   const groups = [
     { title: "Came true", items: predictions.filter((p) => p.status === "came true") },
@@ -67,15 +71,17 @@ async function History() {
         <RunwayChart points={[...index].reverse()} />
         <table className="mt-2 w-full text-left text-sm">
           <thead className="text-xs text-muted">
-            <tr><th className="py-1 font-medium">Date</th><th className="py-1 font-medium">Runway</th><th className="py-1 font-medium">Change from the brief before</th><th className="py-1 font-medium">Changes found</th></tr>
+            <tr><th className="py-1 font-medium">Date</th><th className="py-1 font-medium">Runway</th><th className="py-1 font-medium">Change from the brief before</th><th className="py-1 font-medium">What changed</th></tr>
           </thead>
           <tbody>
             {index.map((entry, i) => (
-              <tr key={entry.runId} className="border-t border-border">
+              <tr key={entry.runId} className="border-t border-border align-top">
                 <td className="py-1"><Link className="underline underline-offset-4" href={`/briefs/${entry.runId}`}>{f.date(entry.runDate)}</Link></td>
-                <td className="py-1">{f.months(entry.runway)}</td>
+                <td className="py-1 pr-3">
+                  {entry.runway >= HORIZON ? <>{HORIZON}+ months <span className="block text-xs text-muted">cash does not run out</span></> : f.months(entry.runway)}
+                </td>
                 <td className="py-1">{index[i + 1] ? f.monthsChange(entry.runway - index[i + 1]!.runway) : "no earlier brief"}</td>
-                <td className="py-1">{entry.changes === 0 ? "no change" : entry.changes}</td>
+                <td className="py-1"><WhatChanged run={byRun.get(entry.runId)} before={index[i + 1] ? byRun.get(index[i + 1]!.runId) : undefined} first={!index[i + 1]} count={entry.changes} /></td>
               </tr>
             ))}
           </tbody>
@@ -111,5 +117,34 @@ async function History() {
         )}
       </Section>
     </>
+  );
+}
+
+/** One History row's changes in words: each competitor change, and any company numbers that differ from the brief before. */
+function WhatChanged({ run, before, first, count }: { run?: Brief; before?: Brief; first: boolean; count: number }) {
+  if (!run) return <>{count === 0 ? "No competitor change" : `${count} competitor ${count === 1 ? "change" : "changes"}`}</>;
+  const numbers = before ? profileChanges(before.profile, run.profile) : [];
+  return (
+    <ul className="flex flex-col gap-1">
+      {run.signals.map((signal) => {
+        const delta = run.results.find((r) => r.id === signal.id)?.runwayDelta;
+        return (
+          <li key={signal.id}>
+            <span className="font-medium">{signal.competitor}:</span> {signal.change}
+            {delta !== undefined && <span className="whitespace-nowrap text-muted"> ({f.monthsSigned(delta)})</span>}
+          </li>
+        );
+      })}
+      {numbers.length > 0 && (
+        <li>
+          <span className="font-medium">Company numbers changed:</span> {numbers.join("; ")}
+        </li>
+      )}
+      {run.signals.length === 0 && numbers.length === 0 && (
+        <li className="text-muted">
+          {first ? "No competitor change found" : before ? "No competitor change found, and the same company numbers as the brief before" : "No competitor change found"}
+        </li>
+      )}
+    </ul>
   );
 }
