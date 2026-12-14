@@ -11,7 +11,7 @@ export function RunButtons({ primary }: { primary: "sample" | "live" }) {
   return (
     <div className="flex flex-wrap gap-3">
       <button type="button" className={style("sample")} onClick={() => router.push(newRunHref("sample"))}>
-        See it with sample data
+        Run the demo
       </button>
       <button type="button" className={style("live")} onClick={() => router.push(newRunHref("live"))}>
         Run this week's radar

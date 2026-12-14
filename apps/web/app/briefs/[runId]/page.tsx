@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BriefView } from "@/app/_components/brief/brief-view";
-import { isSignedIn } from "@/lib/auth";
 import { loadBrief, SAMPLE_RUN_ID } from "@/lib/store";
 import { chains } from "@/lib/workspace";
 
@@ -27,7 +26,7 @@ async function LoadedBrief({ params }: Props) {
       brief={loaded.brief}
       status="published"
       library={chains}
-      canAsk={await isSignedIn()}
+      canAsk
       downloadHref={`/briefs/${runId === SAMPLE_RUN_ID ? SAMPLE_RUN_ID : runId}/download`}
     />
   );

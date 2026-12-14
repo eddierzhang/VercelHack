@@ -2,7 +2,6 @@
 
 import { cookies } from "next/headers";
 import { baselineOf } from "@engine/engine";
-import { requireUser } from "@/lib/auth";
 import { parseCompany } from "@/lib/company-input";
 import { PROFILE_COOKIE } from "@/lib/profile";
 
@@ -10,7 +9,6 @@ import { PROFILE_COOKIE } from "@/lib/profile";
 export type CompanyState = { error?: string; typed?: Record<string, string>; saved?: { name: string; runway: number } } | null;
 
 export async function saveCompany(_: CompanyState, formData: FormData): Promise<CompanyState> {
-  await requireUser();
   const result = parseCompany((name) => String(formData.get(name) ?? ""));
   if (!result.ok) {
     const typed = Object.fromEntries([...formData.entries()].filter(([key, value]) => !key.startsWith("$") && typeof value === "string")) as Record<string, string>;
@@ -27,6 +25,5 @@ export async function saveCompany(_: CompanyState, formData: FormData): Promise<
 }
 
 export async function resetCompany(): Promise<void> {
-  await requireUser();
   (await cookies()).delete(PROFILE_COOKIE);
 }

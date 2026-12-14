@@ -3,7 +3,6 @@ import { SampleBadge } from "../_components/ui/badges";
 import { Section } from "../_components/ui/section";
 import { Term } from "../_components/ui/trace";
 import { CompanyForm } from "./form";
-import { requireUser } from "@/lib/auth";
 import * as f from "@/lib/format";
 import { currentProfile } from "@/lib/profile";
 
@@ -25,7 +24,6 @@ export default function CompanyPage() {
 }
 
 async function Company() {
-  await requireUser();
   const { profile, baseline, custom } = await currentProfile();
   return (
     <Section

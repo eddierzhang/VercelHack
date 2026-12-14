@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { isSignedIn } from "@/lib/auth";
 import * as f from "@/lib/format";
 import { loadIndex } from "@/lib/store";
 import { currentProfile } from "@/lib/profile";
@@ -10,16 +9,6 @@ import { Term } from "./ui/trace";
 
 /** On every screen: whose numbers these are, the current runway, and a way to run now. */
 export async function TopBar() {
-  const signedIn = await isSignedIn();
-  if (!signedIn) {
-    return (
-      <Bar>
-        <Link href="/briefs/sample" className="font-semibold">Runway Radar</Link>
-        <span className="flex-1" />
-        <Link href="/sign-in" className="rounded-lg border border-border px-3 py-1 text-sm font-medium">Sign in</Link>
-      </Bar>
-    );
-  }
   const [index, { profile, baseline }] = await Promise.all([loadIndex(), currentProfile()]);
   const latest = index.find((entry) => !entry.demo);
   const runway = latest?.runway ?? baseline.runway;
@@ -35,6 +24,7 @@ export async function TopBar() {
         <span className="text-muted max-sm:hidden"> {latest ? `as of ${f.date(latest.runDate)}` : "baseline, no brief yet"}</span>
       </span>
       <nav aria-label="Main" className="flex gap-3 text-sm max-sm:order-last max-sm:w-full">
+        <Link className="underline-offset-4 hover:underline" href="/">Home</Link>
         <Link className="underline-offset-4 hover:underline" href="/briefs">History</Link>
         <Link className="underline-offset-4 hover:underline" href="/watch">Watchlist</Link>
         <Link className="underline-offset-4 hover:underline" href="/company">Your numbers</Link>

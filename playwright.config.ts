@@ -18,6 +18,6 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     // vercel dev starts the site and the agent as child processes; SIGINT lets it stop them too.
     gracefulShutdown: { signal: "SIGINT", timeout: 10_000 },
-    env: { RADAR_BACKEND: "local", RADAR_PASSCODE: "e2e-passcode" },
+    env: { RADAR_BACKEND: "local" },
   },
 });

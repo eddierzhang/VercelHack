@@ -2,7 +2,6 @@
 
 import { redirect } from "next/navigation";
 import { simulateSchema } from "@engine/simulate";
-import { requireUser } from "@/lib/auth";
 import { eveClient } from "@/lib/eve";
 import { numbersNote, simulatedRunMessage } from "@/lib/run-message";
 import { competitors } from "@/lib/workspace";
@@ -11,7 +10,6 @@ export type StageState = { error: string } | null;
 
 /** Starts a run on a staged competitor change and goes to its page. */
 export async function stageChange(_: StageState, formData: FormData): Promise<StageState> {
-  await requireUser();
   const text = (name: string) => String(formData.get(name) ?? "").trim();
   const number = (name: string) => Number(text(name).replace(/[$,%\s]/g, ""));
   const mode = text("mode") === "real-page" ? "real-page" : "invented";

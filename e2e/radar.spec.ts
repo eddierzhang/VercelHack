@@ -1,22 +1,23 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const PASSCODE = process.env.RADAR_PASSCODE ?? "e2e-passcode";
-
-async function signIn(page: Page) {
-  await page.goto("/sign-in");
-  await page.getByLabel("Passcode").fill(PASSCODE);
-  await page.getByRole("button", { name: "Sign in" }).click();
+// There is no sign-in. The first visit to the home address lands on the front door once.
+async function openApp(page: Page) {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/welcome$/);
+  await page.goto("/");
   await expect(page.getByTestId("topbar-runway")).toBeVisible();
 }
 
-test("company pages need the passcode; the sample brief does not", async ({ page }) => {
-  for (const path of ["/", "/briefs", "/watch", "/company", "/simulate", "/runs/anything"]) {
-    await page.goto(path);
-    await expect(page).toHaveURL(/\/sign-in/);
-  }
+test("a first visit lands on the front door, which leads to the sample brief and the app", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/welcome$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("runway");
+  await expect(page.getByRole("heading", { name: "Built with" })).toBeVisible();
   await page.goto("/briefs/sample");
   await expect(page.getByTestId("headline")).toBeVisible();
-  await expect(page.getByText("Sample data").first()).toBeVisible();
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("link", { name: "Home" })).toBeVisible();
 });
 
 test("the first chain is visible without scrolling at 1280 by 800", async ({ page }) => {
@@ -29,8 +30,8 @@ test("the first chain is visible without scrolling at 1280 by 800", async ({ pag
 });
 
 test("a sample run can be started, publishes on its own and opens, and a slider changes the runway", async ({ page }) => {
-  await signIn(page);
-  await page.getByRole("button", { name: "See it with sample data" }).click();
+  await openApp(page);
+  await page.getByRole("button", { name: "Run the demo" }).click();
   await expect(page).toHaveURL(/\/runs\//, { timeout: 60_000 });
 
   const open = page.getByRole("link", { name: "Open your brief" });
@@ -48,7 +49,7 @@ test("a sample run can be started, publishes on its own and opens, and a slider 
 });
 
 test("your own numbers can be entered, and the site's runway follows them", async ({ page }) => {
-  await signIn(page);
+  await openApp(page);
   const topbar = page.getByTestId("topbar-runway");
   const before = await topbar.innerText();
 
@@ -77,7 +78,7 @@ test("your own numbers can be entered, and the site's runway follows them", asyn
 });
 
 test("a staged change runs on your own numbers and publishes a brief marked as simulated", async ({ page }) => {
-  await signIn(page);
+  await openApp(page);
   await page.goto("/company");
   await page.getByLabel("Company name").fill("Acme AI");
   await page.getByLabel(/Monthly recurring revenue/).fill("50000");

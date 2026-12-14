@@ -77,7 +77,7 @@ export function WhatIfBox({ brief, library, value, onChange, canAsk }: {
         </>
       ) : (
         <p className="text-sm text-muted">
-          <a className="underline" href="/sign-in">Sign in</a> to ask a what-if: reading the question uses your team&apos;s analyst.
+          Open this brief in the app to ask a what-if: reading the question uses your team&apos;s analyst.
         </p>
       )}
       {problem && <p role="alert" className="mt-2 text-sm text-neg">{problem}</p>}

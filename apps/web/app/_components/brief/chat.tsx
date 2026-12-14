@@ -90,7 +90,7 @@ export function BriefChat({ brief, sessionId, canAsk }: { brief: Brief; sessionI
             <Conversation brief={brief} sessionId={sessionId} />
           ) : (
             <p className="p-4 text-sm">
-              <a className="underline" href="/sign-in">Sign in</a> to ask follow-up questions: they are answered by your team&apos;s analyst.
+              Open this brief in the app to ask follow-up questions: they are answered by your team&apos;s analyst.
             </p>
           )}
         </Dialog.Content>

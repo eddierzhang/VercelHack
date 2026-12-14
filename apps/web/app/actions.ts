@@ -1,9 +1,5 @@
 "use server";
 
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { GATE_COOKIE, gateToken } from "@engine/gate";
-import { gateConfigured, requireUser } from "@/lib/auth";
 import { eveClient } from "@/lib/eve";
 import { numbersNote } from "@/lib/run-message";
 
@@ -14,7 +10,6 @@ const MESSAGES = {
 
 /** Creates a run and returns its session. The caller is already on a page showing that it is starting. */
 export async function startRun(kind: keyof typeof MESSAGES): Promise<{ error: string } | { sessionId: string }> {
-  await requireUser();
   try {
     const client = await eveClient();
     // A live run uses the numbers from "Your numbers" when there are any; a sample run never does.
@@ -25,24 +20,4 @@ export async function startRun(kind: keyof typeof MESSAGES): Promise<{ error: st
     console.error("startRun failed", error);
     return { error: "The run could not be started: the analyst did not respond. Nothing was changed; try again in a moment." };
   }
-}
-
-export async function signIn(_: { error: string } | null, formData: FormData): Promise<{ error: string }> {
-  const given = String(formData.get("passcode") ?? "");
-  if (!gateConfigured()) return { error: "No passcode has been set for this site yet. Ask whoever deployed it to set RADAR_PASSCODE." };
-  if (gateToken(given) !== gateToken(process.env.RADAR_PASSCODE!)) return { error: "That passcode is not right." };
-  (await cookies()).set(GATE_COOKIE, gateToken(given), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 30,
-  });
-  const next = String(formData.get("next") ?? "/");
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/");
-}
-
-export async function signOut(): Promise<void> {
-  (await cookies()).delete(GATE_COOKIE);
-  redirect("/sign-in");
 }

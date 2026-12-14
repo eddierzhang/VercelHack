@@ -7,6 +7,7 @@ import { headlineOf } from "@engine/brief";
 import { useRouter } from "next/navigation";
 import { newRunHref } from "@/lib/start-run";
 import { SampleBadge } from "../ui/badges";
+import { HeroRunway } from "../ui/hero";
 import { Section, SectionBoundary } from "../ui/section";
 import { useRun } from "./use-run";
 import { changeWord } from "@/lib/brief-model";
@@ -90,12 +91,25 @@ export function RunView({ sessionId }: { sessionId: string }) {
       )}
 
       {state.finished && !state.error && state.published && (
-        <div role="status" className="rounded-lg border border-border bg-card p-3">
-          <p className="font-medium">
-            Published.{" "}
-            <Link className="underline underline-offset-4" href={briefHref}>
+        <div role="status" className="rounded-xl border-2 border-foreground/15 bg-background p-4 shadow-sm" data-testid="run-result">
+          {headline?.worst && (
+            <div className="mb-3">
+              <p className="mb-2 text-sm font-medium text-muted">
+                Your runway after {headline.worst.signal.competitor}&apos;s {changeWord(headline.worst.signal.type)}
+              </p>
+              <HeroRunway
+                value={headline.worst.result.runwayAfter}
+                range={headline.worst.result.runwayRange}
+                delta={headline.worst.result.runwayDelta}
+                compared="from your baseline"
+              />
+            </div>
+          )}
+          <p className="flex flex-wrap items-center gap-3 font-medium">
+            <Link className="rounded-lg bg-foreground px-4 py-2 text-background" href={briefHref}>
               Open your brief
             </Link>
+            <span className="text-sm font-normal text-muted">Published. Every step behind this figure is in the brief.</span>
           </p>
           {!state.published.stored && (
             <p className="mt-1 text-sm text-muted">

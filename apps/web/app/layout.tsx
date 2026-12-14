@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { TopBar, TopBarSkeleton } from "./_components/top-bar";
+import { BuiltWithFooter } from "./_components/ui/built-with";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <TopBar />
         </Suspense>
         {children}
+        <BuiltWithFooter />
       </body>
     </html>
   );

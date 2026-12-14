@@ -1,4 +1,3 @@
-import { isSignedIn } from "@/lib/auth";
 import { eveClient } from "@/lib/eve";
 import { clampWhatIf } from "@/lib/what-if";
 import { chains } from "@/lib/workspace";
@@ -22,7 +21,6 @@ const outputSchema = {
 // Reads a what-if question into a chain and the values to run it with. No figure is computed
 // here or by the model: the browser runs the engine on what this returns.
 export async function POST(request: Request) {
-  if (!(await isSignedIn())) return Response.json({ error: "Sign in to ask a what-if." }, { status: 401 });
   const body = await request.json().catch(() => null);
   const question = typeof body?.question === "string" ? body.question.trim().slice(0, 300) : "";
   if (question === "") return Response.json({ error: "Type a question first." }, { status: 400 });

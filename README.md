@@ -99,7 +99,7 @@ npx eve link
 npx eve deploy
 ```
 
-The site and the agent share one gate: a shared passcode. Set `RADAR_PASSCODE` on the project; people enter it at `/sign-in` and get a cookie that both the site (`apps/web/proxy.ts`) and the eve channel (`agent/channels/eve.ts`) check. Without `RADAR_PASSCODE`, a deployed site shows only the sign-in page and the public sample brief, and the agent refuses browser requests. Anyone with the passcode can start a run and approve a brief. Only `/briefs/sample` (fictional data, read-only) is public.
+There is no sign-in: anyone who can open the site can read it, start runs and talk to the agent (`agent/channels/eve.ts` uses `none()`). That suits a demo with a fictional company; put a gate back before entering real company numbers. A first visit to the home address lands once on the public front door, `/welcome`.
 
 For saved briefs, History and week-over-week comparison, connect a **private** Vercel Blob store to the project. Without one, a brief is visible only from the run that built it.
 
@@ -107,7 +107,6 @@ Then, on the Board, ask the agent: "Watch `radar`. When someone posts 'run now',
 
 | Variable | Purpose |
 | --- | --- |
-| `RADAR_PASSCODE` | The shared passcode for the site and the agent. Required on Vercel. |
 | `RADAR_BOARD_CHANNEL` | Board channel for the Monday thread. Default `radar`. |
 | `BLOB_READ_WRITE_TOKEN` | Set automatically when you connect a Vercel Blob store. |
 | `RADAR_BACKEND` | `vercel` or `local`, to force a sandbox backend. |

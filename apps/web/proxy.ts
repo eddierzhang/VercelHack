@@ -1,22 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { cookieHasToken } from "@engine/gate";
 
-// Sample-data pages anyone may read. Everything else shows company data and needs the passcode.
-const PUBLIC = [/^\/sign-in$/, /^\/briefs\/sample(\/download)?$/, /^\/brief\.html$/, /^\/demo\//];
+const SEEN = "radar-seen";
 
+// There is no sign-in. The only thing decided here is the first visit: someone who has never
+// opened the site lands on the front door (/welcome) once, and on Home from then on.
 export function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
-  if (PUBLIC.some((pattern) => pattern.test(pathname))) return NextResponse.next();
-  const passcode = process.env.RADAR_PASSCODE;
-  // On a developer's machine with no passcode set, the gate is open. Anywhere else it fails closed.
-  if (!passcode && process.env.NODE_ENV !== "production" && !process.env.VERCEL) return NextResponse.next();
-  if (cookieHasToken(request.headers.get("cookie"), passcode)) return NextResponse.next();
-  const signIn = request.nextUrl.clone();
-  signIn.pathname = "/sign-in";
-  signIn.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname + search)}`;
-  return NextResponse.redirect(signIn);
+  if (request.cookies.has(SEEN)) return NextResponse.next();
+  const welcome = request.nextUrl.clone();
+  welcome.pathname = "/welcome";
+  welcome.search = "";
+  const response = NextResponse.redirect(welcome);
+  response.cookies.set(SEEN, "1", { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  return response;
 }
 
-export const config = {
-  matcher: ["/((?!_next/|favicon.ico|.*\\.(?:svg|png|ico)$).*)"],
-};
+export const config = { matcher: ["/"] };

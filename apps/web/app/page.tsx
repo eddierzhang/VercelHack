@@ -64,7 +64,7 @@ async function HomeBody({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
         <p role="alert" className="rounded-lg border border-neg bg-background p-3 text-sm">{problem}</p>
       )}
 
-      <RunBar>
+      <RunBar primary={profile.sample ? "sample" : "live"}>
         {lastWhen ? (
           <p data-testid="last-run">
             <span className="font-semibold">Last run: {f.dateTime(lastWhen)}</span>{" "}
@@ -118,13 +118,13 @@ async function HomeBody({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
 }
 
 /** At the top of Home: when the last run was, and the buttons that start a new one. */
-function RunBar({ children }: { children: ReactNode }) {
+function RunBar({ children, primary }: { children: ReactNode; primary: "sample" | "live" }) {
   return (
     <section aria-label="Runs" className="no-print flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border border-border bg-background px-4 py-3 shadow-sm">
       <div className="flex flex-col gap-0.5">{children}</div>
       <div className="flex flex-col gap-2">
         <RunControls>
-          <RunButtons primary="live" />
+          <RunButtons primary={primary} />
         </RunControls>
       </div>
     </section>
