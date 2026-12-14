@@ -22,7 +22,11 @@ export function CashChart({ baseline, current, baselineRunway, currentRunway, cl
   const count = Math.min(baseline.length, current.length);
   // Show past where the later line reaches zero, leaving room for its label.
   const last = Math.max(1, Math.min(count - 1, Math.ceil(Math.max(baselineRunway, currentRunway)) + 4));
-  const top = Math.max(baseline[0] ?? 0, current[0] ?? 0, 1);
+  // The scale covers the highest cash on either line across the months shown (cash can rise
+  // above where it starts when the company turns profitable), rounded up to a tidy figure.
+  const peak = Math.max(1, ...baseline.slice(0, last + 1), ...current.slice(0, last + 1));
+  const unit = 10 ** Math.floor(Math.log10(peak));
+  const top = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map((m) => m * unit).find((v) => v >= peak) ?? peak;
   const plotW = width - pad.left - pad.right;
   const x = (month: number) => pad.left + (month / last) * plotW;
   const y = (cash: number) => pad.top + (1 - Math.max(0, cash) / top) * (height - pad.top - pad.bottom);
@@ -40,10 +44,12 @@ export function CashChart({ baseline, current, baselineRunway, currentRunway, cl
   const same = Math.abs(baselineRunway - currentRunway) < 0.05;
   const currentLater = same || currentRunway > baselineRunway;
   const yTicks = [0, top / 2, top];
-  const xTicks = Array.from({ length: Math.floor(last / 3) + 1 }, (_, i) => i * 3);
-  const summary =
-    `Cash starts at ${usd(baseline[0] ?? 0)}. On your baseline it runs out after ${monthsText(baselineRunway)}; ` +
-    `on this week's projection, after ${monthsText(currentRunway)}.`;
+  // At most seven month labels, so they never run into each other however long the chart is.
+  const step = [3, 6, 12].find((s) => last / s <= 6) ?? 12;
+  const xTicks = Array.from({ length: Math.floor(last / step) + 1 }, (_, i) => i * step);
+  // A runway that reaches the end of the projection means cash never ran out in it.
+  const outcome = (runway: number) => (runway > last ? `it does not run out in the ${count} months projected` : `it runs out after ${monthsText(runway)}`);
+  const summary = `Cash starts at ${usd(baseline[0] ?? 0)}. On your baseline ${outcome(baselineRunway)}; on this week's projection ${outcome(currentRunway)}.`;
 
   const fromPointer = (event: PointerEvent<SVGRectElement>) => {
     const box = event.currentTarget.getBoundingClientRect();

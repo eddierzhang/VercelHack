@@ -27,6 +27,7 @@ import {
   type Overrides,
 } from "@/lib/brief-model";
 import { issueUrl, pageHref } from "@/lib/config";
+import { assumptionHelp } from "@/lib/assumption-help";
 import * as f from "@/lib/format";
 import { parseWhatIf, serializeWhatIf, type WhatIf } from "@/lib/what-if";
 
@@ -491,7 +492,7 @@ export function BriefView({ brief, status, downloadHref, permalink, library, can
                             </span>
                           )}
                         </p>
-                        <p className="text-muted">{a.why}</p>
+                        <AssumptionHelpText trigger={chain.trigger} name={a.name} why={a.why} />
                         <div className="mt-1">
                           <AssumptionSlider
                             idPrefix={`assumptions-${chain.trigger}`}
@@ -568,5 +569,20 @@ function breakevenSentence(view: { breakevenMonth: number | null; cashShort: num
       You run out of cash before <Term name="breakeven" />: it would come {f.breakeven(view.breakevenMonth)}, and you would need about{" "}
       {f.usd(view.cashShort)} more to get there.
     </>
+  );
+}
+
+/** What an assumption stands for and which way to drag it, in plain words. */
+function AssumptionHelpText({ trigger, name, why }: { trigger: string; name: string; why: string }) {
+  const help = assumptionHelp(trigger, name);
+  if (!help) return <p className="text-muted">{why}</p>;
+  return (
+    <div className="mt-0.5 text-muted" data-testid="assumption-help">
+      <p className="text-foreground/90">{help.does}</p>
+      <p className="mt-0.5 text-xs">Our starting guess: {why}</p>
+      <p className="mt-0.5 text-xs">
+        <span className="font-medium">Drag left:</span> {help.left}. <span className="font-medium">Drag right:</span> {help.right}.
+      </p>
+    </div>
   );
 }

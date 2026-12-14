@@ -4,6 +4,7 @@ import { AssumedBadge, PublicBadge, SampleBadge } from "../_components/ui/badges
 import { Section } from "../_components/ui/section";
 import { Term } from "../_components/ui/trace";
 import { issueUrl } from "@/lib/config";
+import { assumptionHelp } from "@/lib/assumption-help";
 import * as f from "@/lib/format";
 import { hasStore, loadAddedCompetitors } from "@/lib/store";
 import { currentProfile } from "@/lib/profile";
@@ -83,7 +84,8 @@ export default function WatchPage() {
                       <span className="font-medium">{f.label(a.name)}:</span> {f.assumptionValue(a.name, a.default)} <AssumedBadge />
                       {a.min !== undefined && a.max !== undefined && <span className="text-xs text-muted">range {f.assumptionValue(a.name, a.min)} to {f.assumptionValue(a.name, a.max)}</span>}
                     </span>
-                    <span className="text-muted">{a.why}</span>
+                    <span className="block">{assumptionHelp(chain.trigger, a.name)?.does}</span>
+                    <span className="text-muted">Our starting guess: {a.why}</span>
                   </li>
                 ))}
               </ul>
