@@ -25,7 +25,8 @@ export default defineTool({
     "text changed, the previous and current text so you can judge whether anything material changed. A competitor " +
     "whose fetch fails is listed under notChecked and does not stop the run. Also returns open predictions from " +
     "earlier weeks. Pass demo: true to use the recorded fixture of a fictional competitor, which always contains a change. " +
-    "Pass simulate (with demo: true) only when the request gives one: it stages a change to one watched competitor for a demonstration.",
+    "Pass simulate (with demo: true) only when the request gives one: it stages a change to one watched competitor for a demonstration, " +
+    "or, with changed: false, a week in which that competitor changed nothing.",
   inputSchema: z.object({
     demo: z.boolean().default(false).describe("Use the recorded demo fixture instead of live pages."),
     competitorIds: z.array(z.string()).optional().describe("Competitor ids. Omit for all watched competitors."),
@@ -48,6 +49,22 @@ export default defineTool({
       if (!real) throw new Error(`No watched competitor "${simulate.competitorId}". Known: ${watched.map((c) => c.id).join(", ")}`);
       const shown = { id: real.id, name: `${real.name} (simulated)` };
       progress(shown, "running");
+      const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const meta = { runId, runDate: today, demo: true, simulated: true, competitors: [shown.name] };
+      if (!simulate.changed) {
+        // A staged quiet week: the page reads the same as last week's copy, so there is nothing to compare.
+        await sandbox.writeTextFile({ path: `${runDir(runId)}/snapshot.json`, content: JSON.stringify(meta) });
+        await sandbox.writeTextFile({ path: `${runDir(runId)}/pages.json`, content: "[]" });
+        progress(shown, "done", "0 pages changed (staged)");
+        return {
+          runId,
+          demo: true,
+          simulated: "A week with no change was staged: no page was fetched, and nothing differs from last week's copy.",
+          competitors: [{ id: shown.id, name: shown.name, pages: [{ kind: "pricing", url: real.pricingUrl ?? "simulated", changed: false, since }] }],
+          notChecked: [],
+          previousPredictions: [],
+        };
+      }
       let page: { kind: string; url: string; previousText: string; currentText: string };
       if (simulate.mode === "real-page") {
         if (!real.pricingUrl) throw new Error(`${real.name} has no pricing page to fetch; stage an invented change instead.`);
@@ -80,8 +97,6 @@ export default defineTool({
       } else {
         page = inventPage(real as Parameters<typeof inventPage>[0], simulate, today);
       }
-      const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-      const meta = { runId, runDate: today, demo: true, simulated: true, competitors: [shown.name] };
       const pages: PageRecord[] = [{ competitorId: shown.id, competitor: shown.name, kind: page.kind, url: page.url, previousDate: since, previousText: page.previousText, currentText: page.currentText }];
       await sandbox.writeTextFile({ path: `${runDir(runId)}/snapshot.json`, content: JSON.stringify(meta) });
       await sandbox.writeTextFile({ path: `${runDir(runId)}/pages.json`, content: JSON.stringify(pages) });

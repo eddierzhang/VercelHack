@@ -13,6 +13,15 @@ export async function numbersNote(): Promise<string> {
 }
 
 export function simulatedRunMessage(simulate: Simulate): string {
+  if (!simulate.changed) {
+    return (
+      "Run a staged Runway Radar for a demonstration. Call snapshot_competitors with demo: true and exactly this " +
+      `simulate value:\n${JSON.stringify(simulate)}\n` +
+      "It stages a week in which nothing changed, so there is no signal: call run_chains with no signals, reply " +
+      '"No material changes; runway unchanged at N months", and say that the quiet week was staged, not observed. ' +
+      "Skip predictions and do not build or publish a brief."
+    );
+  }
   return (
     "Run a staged Runway Radar for a demonstration. Call snapshot_competitors with demo: true and exactly this " +
     `simulate value, then carry on as in the weekly run (run_chains, build_brief, publish_brief):\n${JSON.stringify(simulate)}\n` +

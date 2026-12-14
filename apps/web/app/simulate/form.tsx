@@ -7,6 +7,7 @@ type Kind = "price" | "launch" | "funding";
 
 export function StageForm({ competitors }: { competitors: { id: string; name: string; hasPricingPage: boolean }[] }) {
   const [state, action, pending] = useActionState(stageChange, null);
+  const [changed, setChanged] = useState(true);
   const [mode, setMode] = useState<"invented" | "real-page">("invented");
   const [type, setType] = useState<Kind>("price");
   // Controlled, so a rejected submit does not reset what was chosen or typed.
@@ -28,6 +29,25 @@ export function StageForm({ competitors }: { competitors: { id: string; name: st
         </select>
       </label>
 
+      <fieldset className="flex flex-col gap-2 text-sm">
+        <legend className="mb-1 font-medium">Did anything change this week?</legend>
+        <label className="flex items-start gap-2">
+          <input type="radio" name="changed" value="yes" checked={changed} onChange={() => setChanged(true)} className="mt-1" />
+          <span>
+            <span className="font-medium">Yes, stage a change.</span>{" "}
+            <span className="text-muted">The run finds it, works out what it does to your runway and publishes a brief.</span>
+          </span>
+        </label>
+        <label className="flex items-start gap-2">
+          <input type="radio" name="changed" value="no" checked={!changed} onChange={() => setChanged(false)} className="mt-1" />
+          <span>
+            <span className="font-medium">No, a quiet week.</span>{" "}
+            <span className="text-muted">The run finds nothing new and reports your runway as unchanged, with no brief.</span>
+          </span>
+        </label>
+      </fieldset>
+
+      {changed && (<>
       <fieldset className="flex flex-col gap-2 text-sm">
         <legend className="mb-1 font-medium">Where the change comes from</legend>
         <label className="flex items-start gap-2">
@@ -78,9 +98,11 @@ export function StageForm({ competitors }: { competitors: { id: string; name: st
         </label>
       )}
 
+      </>)}
+
       {state?.error && <p role="alert" id="stage-error" className="text-sm text-neg">{state.error}</p>}
       <button type="submit" disabled={pending} className="cursor-pointer self-start rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background disabled:opacity-60">
-        {pending ? "Starting…" : "Run with this change"}
+        {pending ? "Starting…" : changed ? "Run with this change" : "Run a quiet week"}
       </button>
     </form>
   );

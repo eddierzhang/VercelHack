@@ -11,6 +11,12 @@ test("raising prices undoes a cut on every non-zero dollar amount", () => {
   assert.equal(raisePrices("Contact sales for pricing.", 0.3).changed, 0);
 });
 
+test("a staged run changes something unless it is told otherwise", () => {
+  const base = { competitorId: "otter", mode: "invented", type: "price" };
+  assert.equal(simulateSchema.parse(base).changed, true);
+  assert.equal(simulateSchema.parse({ ...base, changed: false }).changed, false);
+});
+
 test("an invented page differs only by the staged change and says it is simulated", () => {
   const otter = { name: "Otter.ai", pricingUrl: "https://otter.ai/pricing" };
   const price = inventPage(otter, simulateSchema.parse({ competitorId: "otter", mode: "invented", type: "price", cut: 0.3 }), "2026-12-13");
