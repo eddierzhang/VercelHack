@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import * as f from "@/lib/format";
 import { loadIndex } from "@/lib/store";
 import { currentProfile } from "@/lib/profile";
@@ -9,6 +10,9 @@ import { Term } from "./ui/trace";
 
 /** On every screen: whose numbers these are, the current runway, and a way to run now. */
 export async function TopBar() {
+  // The bar shows the latest run and this browser's numbers, so it is never prerendered.
+  // Without this, the build itself tries to read the Blob store and fails.
+  await connection();
   const [index, { profile, baseline }] = await Promise.all([loadIndex(), currentProfile()]);
   const latest = index.find((entry) => !entry.demo);
   const runway = latest?.runway ?? baseline.runway;
