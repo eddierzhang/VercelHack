@@ -106,7 +106,11 @@ async function openBox(env: Record<string, string>): Promise<Box> {
         return { ok: r.exitCode === 0, stderr: await r.stderr() };
       },
       read: async (path) => (await sandbox.readFileToBuffer({ path }))?.toString("utf8") ?? "",
-      close: async () => void (await sandbox.stop().catch(() => undefined)),
+      close: async () => {
+        await sandbox.stop().catch(() => undefined);
+        // Remove the sandbox and its snapshot so finished runs don't pile up in the project.
+        await sandbox.delete({ deleteOrphanSnapshots: true }).catch(() => undefined);
+      },
     };
   }
   const { mkdtemp, writeFile, readFile, rm } = await import("node:fs/promises");

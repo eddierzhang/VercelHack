@@ -53,6 +53,8 @@ async function runInVercelSandbox(job: BoxJob): Promise<string> {
     return buf.toString("utf8");
   } finally {
     await sandbox.stop().catch(() => undefined);
+    // Remove the sandbox and its snapshot so finished jobs don't pile up in the project.
+    await sandbox.delete({ deleteOrphanSnapshots: true }).catch(() => undefined);
   }
 }
 
