@@ -12,8 +12,8 @@ const MESSAGES = {
 export async function startRun(kind: keyof typeof MESSAGES): Promise<{ error: string } | { sessionId: string }> {
   try {
     const client = await eveClient();
-    // A live run uses the numbers from "Your numbers" when there are any; a sample run never does.
-    const numbers = kind === "live" ? await numbersNote() : "";
+    // Every run uses the visitor's own business details when they have entered any.
+    const numbers = await numbersNote();
     const { session } = await client.sessions.create({ message: MESSAGES[kind] + numbers });
     return { sessionId: session.id };
   } catch (error) {

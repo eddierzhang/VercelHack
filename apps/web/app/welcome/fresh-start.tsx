@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { newRunHref } from "@/lib/start-run";
 import { startFresh } from "./actions";
 
 /** A landing-page button that clears what earlier visits left behind, then goes on. */
@@ -21,7 +20,8 @@ export function FreshStart({ to, className, children }: { to: "demo" | "app"; cl
         } catch {
           // going on matters more than the clean-up
         }
-        router.push(to === "demo" ? newRunHref("sample") : "/");
+        // The demo asks for the visitor's business first.
+        router.push(to === "demo" ? "/start" : "/");
       }}
     >
       {busy ? "Starting fresh…" : children}
