@@ -6,12 +6,14 @@ export const simulateSchema = z.object({
   competitorId: z.string(),
   /** "real-page": today's real pricing page against an invented last-week copy with higher prices. "invented": both copies are made up. */
   mode: z.enum(["real-page", "invented"]),
-  type: z.enum(["price", "launch", "funding"]),
+  /** "described" is a change written in plain words, which the analyst reads like any other news item. */
+  type: z.enum(["price", "launch", "funding", "described"]),
   /** true: the change really happened and is being entered by hand, so the run is recorded in History like a live one. false: sample data. */
   happened: z.boolean().default(false),
   cut: z.number().min(0.01).max(0.9).default(0.3).describe("Price cut as a fraction, for type price."),
   feature: z.string().min(3).max(120).default("Automatic action-item sync to Asana and Linear").describe("What was launched, for type launch."),
   amountMillions: z.number().min(1).max(10000).default(50).describe("Round size in millions of dollars, for type funding."),
+  description: z.string().min(10).max(300).optional().describe("The change in plain words, for type described."),
 });
 export type Simulate = z.infer<typeof simulateSchema>;
 
@@ -47,6 +49,15 @@ export function inventPage(
     const page = (price: number) =>
       `${competitor.name} pricing ${note}\nFree: $0 per seat per month.\n${plan}: $${price} per seat per month, billed annually.\nBusiness: $${Math.round(before * 1.75)} per seat per month.\n`;
     return { kind: "pricing", url: competitor.pricingUrl ?? "simulated", previousText: page(before), currentText: page(after) };
+  }
+  if (sim.type === "described") {
+    const head = `News about ${competitor.name} ${note}\n`;
+    return {
+      kind: "news",
+      url: competitor.pricingUrl ?? "simulated",
+      previousText: `${head}Nothing new this week.\n`,
+      currentText: `${head}${today}: ${competitor.name}: ${(sim.description ?? "").replace(/\s+/g, " ").trim()}\n`,
+    };
   }
   if (sim.type === "launch") {
     const head = `${competitor.name} changelog ${note}\n`;

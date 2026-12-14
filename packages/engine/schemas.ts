@@ -115,7 +115,7 @@ const chainInput = { trigger: z.string(), params: z.record(z.string(), z.number(
 export const signalSchema = z.object({
   id: z.string(),
   competitor: z.string(),
-  type: z.enum(["price", "launch", "funding"]),
+  type: z.enum(["price", "launch", "funding", "other"]),
   change: z.string(),
   date: z.string(),
   sourceUrl: z.string(),

@@ -1,5 +1,6 @@
 "use client";
 
+import { combinedOf } from "@engine/brief";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Brief, Chain, ChainResult } from "@engine/schemas";
@@ -81,6 +82,12 @@ export function BriefView({ brief, status, downloadHref, permalink, library, can
   const items = useMemo(() => new Map(itemsOf(brief).map((item) => [item.id, item])), [brief]);
   const chainOf = (trigger: string) => brief.chains.find((c) => c.trigger === trigger);
   const worst = headline(brief, results);
+  // With several changes the headline is all of them in one projection, so their effects compound.
+  const combined = useMemo(
+    () => combinedOf(brief, brief.signals.flatMap((s) => (results.has(s.id) ? [results.get(s.id)!] : []))),
+    [brief, results],
+  );
+  const headlineRunway = combined?.runwayAfter ?? worst?.result.runwayAfter ?? brief.baselineRunway;
   const edited = isEdited(overrides);
   const sample = brief.meta.demo || brief.meta.sampleProfile;
   const valueOf = (trigger: string, name: string, fallback: number) => overrides[trigger]?.[name] ?? fallback;
@@ -98,7 +105,21 @@ export function BriefView({ brief, status, downloadHref, permalink, library, can
   ];
 
   const comparedWith = brief.previous ? "since last week" : "from your baseline";
-  const headlineDelta = worst ? worst.result.runwayAfter - (brief.previous?.runway ?? brief.baselineRunway) : 0;
+  const headlineDelta = worst ? headlineRunway - (brief.previous?.runway ?? brief.baselineRunway) : 0;
+  const combinedRows: TraceRow[] = combined
+    ? [
+        { label: "Your baseline runway", value: f.months(combined.runwayBefore) },
+        ...brief.signals.flatMap((s) => {
+          const r = results.get(s.id);
+          return r ? [{ label: `${s.competitor}'s ${changeWord(s.type)} on its own`, value: f.monthsChange(r.runwayDelta) }] : [];
+        }),
+        {
+          label: "All of them together",
+          value: f.monthsChange(combined.runwayDelta),
+          note: "Worked out in one projection, not by adding the lines above: each change acts on revenue the others have already reduced, so the effects compound.",
+        },
+      ]
+    : [];
   const editedIssue = issueUrl(
     "droid:add-chain",
     "Change chain assumptions",
@@ -144,13 +165,13 @@ export function BriefView({ brief, status, downloadHref, permalink, library, can
           <div className="mt-3">
             {worst ? (
               <HeroRunway
-                value={worst.result.runwayAfter}
-                range={worst.result.runwayRange}
+                value={headlineRunway}
+                range={combined ? undefined : worst.result.runwayRange}
                 delta={headlineDelta}
                 compared={comparedWith}
                 testId="headline-runway"
                 wrap={(figure) => (
-                  <Trace title="How this runway figure was worked out" rows={runwayRows(worst.result)}>
+                  <Trace title="How this runway figure was worked out" rows={combined ? combinedRows : runwayRows(worst.result)}>
                     {figure}
                   </Trace>
                 )}
@@ -161,7 +182,11 @@ export function BriefView({ brief, status, downloadHref, permalink, library, can
           </div>
           {worst ? (
             <h1 className="mt-3 text-lg leading-snug font-semibold" data-testid="headline">
-              Your <Term name="runway" /> after {worst.signal.competitor}&apos;s {changeWord(worst.signal.type)}
+              {combined ? (
+                <>Your <Term name="runway" /> after this week&apos;s {combined.count} changes together</>
+              ) : (
+                <>Your <Term name="runway" /> after {worst.signal.competitor}&apos;s {changeWord(worst.signal.type)}</>
+              )}
             </h1>
           ) : (
             <h1 className="mt-3 text-lg leading-snug font-semibold" data-testid="headline">
@@ -169,7 +194,7 @@ export function BriefView({ brief, status, downloadHref, permalink, library, can
             </h1>
           )}
           <p className="mt-1 text-sm text-muted">
-            {breakevenSentence(worst?.result ?? brief.baseline)} Your baseline runway is {f.months(brief.baselineRunway)}
+            {breakevenSentence(combined ?? worst?.result ?? brief.baseline)} Your baseline runway is {f.months(brief.baselineRunway)}
             {brief.previous ? `; last week's brief said ${f.months(brief.previous.runway)}` : ""}.
           </p>
           <div className="no-print mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
@@ -205,9 +230,9 @@ export function BriefView({ brief, status, downloadHref, permalink, library, can
         </div>
         <CashChart
           baseline={brief.baseline.cash}
-          current={worst?.result.cash ?? brief.baseline.cash}
+          current={combined?.cash ?? worst?.result.cash ?? brief.baseline.cash}
           baselineRunway={brief.baselineRunway}
-          currentRunway={worst?.result.runwayAfter ?? brief.baselineRunway}
+          currentRunway={headlineRunway}
         />
       </header>
 

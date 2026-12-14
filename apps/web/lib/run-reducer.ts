@@ -32,6 +32,8 @@ export type RunState = {
   dismissed: { competitor: string; page: string; reason: string }[];
   notChecked: { competitor: string; page: string; error: string }[];
   results: { id: string; chain: string; runway: string }[];
+  /** Several changes, or several predictions, taken together in one projection. */
+  combined: { label: string; count: number; runway: string }[];
   baselineRunway: number | null;
   /** The draft brief as the agent built it (validated by the screen that renders it). */
   brief: unknown;
@@ -64,6 +66,7 @@ export function initialRunState(): RunState {
     dismissed: [],
     notChecked: [],
     results: [],
+    combined: [],
     baselineRunway: null,
     brief: null,
     published: null,
@@ -142,6 +145,7 @@ export function reduceRun(events: readonly RunEvent[]): RunState {
             state = {
               ...state,
               results: (data.output?.results ?? []) as RunState["results"],
+              combined: (data.output?.combined ?? []) as RunState["combined"],
               baselineRunway: typeof data.output?.baselineRunway === "number" ? data.output.baselineRunway : null,
             };
           }

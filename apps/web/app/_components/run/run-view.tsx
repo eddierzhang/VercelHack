@@ -30,7 +30,9 @@ export function RunView({ sessionId }: { sessionId: string }) {
   const headline = draft.success ? headlineOf(draft.data) : null;
   const headlineText =
     draft.success && headline
-      ? headline.worst
+      ? headline.combined
+        ? `Your runway is ${f.months(headline.combined.runwayAfter)}, ${f.monthsChange(headline.combined.runwayDelta)} from your baseline, after this week's ${headline.combined.count} changes together`
+        : headline.worst
         ? `Your runway is ${f.monthsRange(headline.worst.result.runwayAfter, headline.worst.result.runwayRange)}, ${f.monthsChange(headline.worst.result.runwayDelta)} from your baseline, after ${headline.worst.signal.competitor}'s ${changeWord(headline.worst.signal.type)}`
         : `No material changes; your runway is unchanged at ${f.months(draft.data.baselineRunway)}`
       : null;
@@ -95,12 +97,14 @@ export function RunView({ sessionId }: { sessionId: string }) {
           {headline?.worst && (
             <div className="mb-3">
               <p className="mb-2 text-sm font-medium text-muted">
-                Your runway after {headline.worst.signal.competitor}&apos;s {changeWord(headline.worst.signal.type)}
+                {headline.combined
+                  ? `Your runway after this week's ${headline.combined.count} changes together`
+                  : `Your runway after ${headline.worst.signal.competitor}'s ${changeWord(headline.worst.signal.type)}`}
               </p>
               <HeroRunway
-                value={headline.worst.result.runwayAfter}
-                range={headline.worst.result.runwayRange}
-                delta={headline.worst.result.runwayDelta}
+                value={headline.combined?.runwayAfter ?? headline.worst.result.runwayAfter}
+                range={headline.combined ? undefined : headline.worst.result.runwayRange}
+                delta={headline.combined?.runwayDelta ?? headline.worst.result.runwayDelta}
                 compared="from your baseline"
               />
             </div>
@@ -282,6 +286,11 @@ function StepBody({ stepKey, state, headline, previewHref }: { stepKey: StepKey;
             </li>
           );
         })}
+        {state.combined.map((c) => (
+          <li key={c.label} className="font-semibold" data-testid="combined-runway">
+            {c.label} ({c.count}): your runway {c.runway.replace("→", "to")}
+          </li>
+        ))}
       </ul>
     );
   }

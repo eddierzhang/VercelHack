@@ -13,6 +13,9 @@ export type AddedCompetitor = Competitor & {
   addedInRun: string;
   why: string;
   evidenceUrl: string | null;
+  /** How strong a competitor it is for this business, as the agent judged it, and why. */
+  strength?: "low" | "medium" | "high";
+  strengthWhy?: string;
 };
 export type AutoAdd = { enabled: boolean; maxPerScan: number; maxTotal: number; keywords: string[]; searches: string[]; blocked: string[] };
 

@@ -34,7 +34,15 @@ test("a sample run can be started, publishes on its own and opens, and a slider 
   // The demo is started from the landing page; Home offers only the real run.
   await expect(page.getByRole("button", { name: "Run the demo" })).toHaveCount(0);
   await page.goto("/welcome");
-  await page.getByRole("link", { name: "Run the live demo" }).first().click();
+  await page.getByRole("button", { name: "Run the live demo" }).first().click();
+  // The demo asks for the visitor's business before it starts.
+  await expect(page).toHaveURL(/\/start$/, { timeout: 30_000 });
+  await page.getByRole("button", { name: "Find my competitors" }).click();
+  await expect(page).toHaveURL(/\/start$/); // nothing entered: the browser keeps the visitor on the form
+  await page.getByLabel("Company name").fill("Acme AI");
+  await page.getByLabel("What does your business do?").fill("AI contract review for small law firms, sold per seat.");
+  await page.getByLabel(/Cash in the bank/).fill("600000");
+  await page.getByRole("button", { name: "Find my competitors" }).click();
   await expect(page).toHaveURL(/\/runs\//, { timeout: 60_000 });
 
   const open = page.getByRole("link", { name: "Open your brief" });
@@ -81,6 +89,8 @@ test("your own numbers can be entered, and the site's runway follows them", asyn
 });
 
 test("a staged change runs on your own numbers and publishes a brief marked as simulated", async ({ page }) => {
+  // Staging needs a competitor the agent has already chosen, which is kept in the Blob store; there is none on a developer's machine.
+  test.skip(!process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN, "needs a stored watchlist");
   await openApp(page);
   await page.goto("/company");
   await page.getByLabel("Company name").fill("Acme AI");
@@ -93,6 +103,7 @@ test("a staged change runs on your own numbers and publishes a brief marked as s
 
   await page.getByRole("link", { name: "Stage a change" }).click();
   await page.getByLabel("Competitor").selectOption({ label: "Fireflies.ai" });
+  await page.getByLabel("What changed").selectOption("price");
   await page.getByLabel("Price cut (%)").fill("0");
   await page.getByRole("button", { name: "Run with this change" }).click();
   await expect(page.locator("#stage-error")).toContainText("between 1 and 90");

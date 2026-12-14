@@ -1,47 +1,12 @@
 {
-  "competitors": [
-    {
-      "id": "otter",
-      "name": "Otter.ai",
-      "pricingUrl": "https://otter.ai/pricing",
-      "changelogUrl": null,
-      "newsQuery": "\"Otter.ai\"",
-      "lastPrices": [],
-      "lastFunding": null
-    },
-    {
-      "id": "fireflies",
-      "name": "Fireflies.ai",
-      "pricingUrl": "https://fireflies.ai/pricing",
-      "changelogUrl": null,
-      "newsQuery": "\"Fireflies.ai\"",
-      "lastPrices": [],
-      "lastFunding": null
-    },
-    {
-      "id": "fathom",
-      "name": "Fathom",
-      "pricingUrl": "https://fathom.video/pricing",
-      "changelogUrl": null,
-      "newsQuery": "\"Fathom\" AI notetaker",
-      "lastPrices": [],
-      "lastFunding": null
-    }
-  ],
+  "competitors": [],
   "autoAdd": {
     "enabled": true,
-    "maxPerScan": 2,
+    "maxPerScan": 3,
     "maxTotal": 10,
-    "keywords": [
-      "meeting",
-      "transcri",
-      "note"
-    ],
-    "searches": [
-      "AI meeting notes app",
-      "AI notetaker alternatives"
-    ],
+    "keywords": [],
+    "searches": [],
     "blocked": []
   },
-  "fieldNotes": "lastPrices entries are {plan, pricePerSeat, period, source: 'public' | 'assumed', url}. Only mark 'public' when copied from a page, with its URL. autoAdd lets each scan add similar competitors without review: a candidate's pricing page must load, show a price and contain one of 'keywords'. 'searches' are news searches used to find candidates. 'blocked' lists names or domains the scan must never watch; adding one also removes it if it was added automatically."
+  "fieldNotes": "No competitors are listed here on purpose: the agent chooses them from the description of the business (a first run) and keeps them in storage. Add an entry here only to pin a competitor for every visitor. lastPrices entries are {plan, pricePerSeat, period, source: 'public' | 'assumed', url}. Only mark 'public' when copied from a page, with its URL. autoAdd lets each scan add similar competitors without review: a candidate's pricing page must load, show a price and contain one of 'keywords'. 'searches' are news searches used to find candidates. 'blocked' lists names or domains the scan must never watch; adding one also removes it if it was added automatically."
 }

@@ -37,3 +37,12 @@ test("an invented page differs only by the staged change and says it is simulate
   assert.equal(funding.kind, "news");
   assert.match(funding.currentText, /raises a \$80M funding round/);
 });
+
+test("a change described in plain words becomes a simulated news item", () => {
+  const sim = simulateSchema.parse({ competitorId: "otter", mode: "invented", type: "described", description: "They made the Pro plan free\n for small teams." });
+  const page = inventPage({ name: "Otter.ai", pricingUrl: "https://otter.ai/pricing" }, sim, "2026-12-13");
+  assert.equal(page.kind, "news");
+  assert.match(page.currentText, /2026-12-13: Otter\.ai: They made the Pro plan free for small teams\./);
+  assert.match(page.currentText, /SIMULATED/);
+  assert.doesNotMatch(page.previousText, /Pro plan/);
+});

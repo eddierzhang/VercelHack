@@ -1,19 +1,24 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 
+import { runCombined } from "../../packages/engine/engine.ts";
+import { chainsFileSchema, profileSchema } from "../../packages/engine/schemas.ts";
 import { runJobs } from "../lib/fanout";
 import { openStore, readJson } from "../lib/store";
 import { readRequired, runDir } from "../lib/workspace";
 
 const chainInput = {
-  trigger: z.string().describe("A trigger from chains.json: price_cut, feature_launch, funding, model_price_drop, frontier_lab."),
-  params: z.record(z.string(), z.number()).default({}).describe("Chain params, e.g. { cut: 0.3 } for a 30% price cut."),
+  trigger: z.string().describe("A trigger from chains.json: price_cut, feature_launch, funding, model_price_drop, frontier_lab, or other_event for a move none of those fit."),
+  params: z
+    .record(z.string(), z.number())
+    .default({})
+    .describe("Chain params, e.g. { cut: 0.3 } for a 30% price cut. For other_event: growthChange, churnChange, marginChange (fractions), monthlyCostChange (dollars) and months; give only the ones the move affects."),
 };
 
 const signal = z.object({
   id: z.string().describe("Short unique id, e.g. 'scribely-pro-price'."),
   competitor: z.string(),
-  type: z.enum(["price", "launch", "funding"]),
+  type: z.enum(["price", "launch", "funding", "other"]).describe("other: a move that is not a price change, a launch or a funding round."),
   change: z.string().describe("One line: what changed, with before and after."),
   date: z.string().describe("When it was seen or announced (YYYY-MM-DD)."),
   sourceUrl: z.string(),
@@ -64,6 +69,15 @@ export default defineTool({
       readRequired(sandbox, "chains.json"),
       readRequired(sandbox, `${dir}/snapshot.json`),
     ]);
+    // An other_event is the analyst's own estimate, so it is kept within plausible bounds.
+    const LIMITS: Record<string, [number, number]> = { growthChange: [-0.05, 0.05], churnChange: [-0.03, 0.03], marginChange: [-0.15, 0.15], monthlyCostChange: [-500_000, 500_000], months: [1, 24] };
+    for (const x of [...signals, ...predictions]) {
+      if (x.trigger !== "other_event") continue;
+      for (const [name, value] of Object.entries(x.params)) {
+        const limit = LIMITS[name];
+        if (limit) x.params[name] = Math.min(limit[1], Math.max(limit[0], value));
+      }
+    }
     const items = [...signals, ...predictions].map((x) => ({ id: x.id, trigger: x.trigger, params: x.params }));
     const ids = new Set(items.map((i) => i.id));
     if (ids.size !== items.length) throw new Error("Signal and prediction ids must be unique.");
@@ -84,7 +98,8 @@ export default defineTool({
 
     const analysis = { meta: JSON.parse(snapshotMeta), baselineRunway, baseline, signals, predictions, dismissed, results };
     await sandbox.writeTextFile({ path: `${dir}/analysis.json`, content: JSON.stringify(analysis) });
-    if (!analysis.meta.demo) {
+    // A demo or a first run on a visitor's business is not part of the weekly record.
+    if (!analysis.meta.demo && !analysis.meta.firstRun) {
       const store = openStore(sandbox);
       const key = `signals/${analysis.meta.runDate}.json`;
       // A change entered by hand joins the day's signals; it is not a scan, so it leaves the last-scan record alone.
@@ -98,9 +113,24 @@ export default defineTool({
       }
     }
 
+    // Several changes at once do not cost what one costs: all of a group go through one projection,
+    // so three changes of -0.5 months each come out at about three times that, compounded.
+    const together = (group: { id: string; trigger: string; params: Record<string, number> }[], label: string) => {
+      if (group.length < 2) return null;
+      try {
+        const all = runCombined(profileSchema.parse(JSON.parse(profile)), chainsFileSchema.parse(JSON.parse(chains)).chains, group.map((x) => ({ id: x.id, trigger: x.trigger, params: x.params })));
+        return { label, count: group.length, runway: `${all.runwayBefore} → ${all.runwayAfter} months (${all.runwayDelta >= 0 ? "+" : ""}${all.runwayDelta})` };
+      } catch {
+        return null;
+      }
+    };
+    const combined = [together(signals, "All of this week's changes together"), together(predictions, "If all of the predictions happen")].filter((c) => c !== null);
+
     return {
       runId,
       baselineRunway,
+      // Quote these when there are several changes or predictions; never add the single figures up yourself.
+      combined,
       results: results.map((r) => ({
         id: r.id,
         chain: r.chainName,

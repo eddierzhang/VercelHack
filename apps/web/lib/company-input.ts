@@ -49,5 +49,6 @@ export function parseCompany(get: (name: string) => string): CompanyResult {
     }
     numbers[field.name] = field.unit === "pct" ? value / 100 : value;
   }
-  return { ok: true, profile: { name, sample: false, ...numbers } };
+  const description = get("description").trim().slice(0, 300);
+  return { ok: true, profile: { name, ...(description ? { description } : {}), sample: false, ...numbers } };
 }

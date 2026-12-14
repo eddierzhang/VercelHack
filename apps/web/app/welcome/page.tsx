@@ -6,6 +6,7 @@ import { briefSchema } from "@engine/schemas";
 import { SampleBadge } from "../_components/ui/badges";
 import { BuiltWithCards } from "../_components/ui/built-with";
 import { HeroRunway } from "../_components/ui/hero";
+import { FreshStart } from "./fresh-start";
 import * as f from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -36,9 +37,9 @@ export default function WelcomePage() {
             step by step, how many months of cash that costs you.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/runs/new?kind=sample" className="rounded-lg bg-foreground px-5 py-2.5 font-medium text-background">
+            <FreshStart to="demo" className="rounded-lg bg-foreground px-5 py-2.5 font-medium text-background">
               Run the live demo
-            </Link>
+            </FreshStart>
             <Link href="/briefs/sample" className="rounded-lg border border-border bg-background px-5 py-2.5 font-medium">
               See a sample brief
             </Link>
@@ -47,8 +48,7 @@ export default function WelcomePage() {
             </Link>
           </div>
           <p className="mt-2 text-sm text-muted">
-            The live demo is for a sample business: Notewell, a fictional AI note-taking startup, not your company. It runs the
-            real agent on Notewell&apos;s numbers and takes about a minute. The sample brief opens straight away.
+            The sample brief opens straight away. The live demo asks about your business first, then the real agent finds your competitors and checks them; that takes a minute or two.
           </p>
         </div>
 
@@ -109,8 +109,8 @@ export default function WelcomePage() {
           its price, and ends on a brief you can drag, hover and question.
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
-          <Link href="/runs/new?kind=sample" className="rounded-lg bg-foreground px-5 py-2.5 font-medium text-background">Run the live demo</Link>
-          <Link href="/" className="rounded-lg border border-border px-5 py-2.5 font-medium">Open the app</Link>
+          <FreshStart to="demo" className="rounded-lg bg-foreground px-5 py-2.5 font-medium text-background">Run the live demo</FreshStart>
+          <FreshStart to="app" className="rounded-lg border border-border px-5 py-2.5 font-medium">Open the app</FreshStart>
         </div>
       </section>
     </main>

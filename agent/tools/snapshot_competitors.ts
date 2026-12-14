@@ -2,8 +2,10 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 
 import type { PageRecord } from "../../packages/engine/brief.ts";
+import { estimatedLifetime, STRENGTHS } from "../../packages/engine/pressure.ts";
+import { profileSchema } from "../../packages/engine/schemas.ts";
 import { inventPage, raisePrices, simulateSchema } from "../../packages/engine/simulate.ts";
-import { loadCompetitors, type Competitor } from "../lib/competitors";
+import { ADDED_PATH, loadCompetitors, type AddedCompetitor, type Competitor } from "../lib/competitors";
 import { describeBackend, pickBackend, runJobs } from "../lib/fanout";
 import { openStore, readJson } from "../lib/store";
 import { newRunId, readRequired, runDir } from "../lib/workspace";
@@ -30,9 +32,24 @@ export default defineTool({
   inputSchema: z.object({
     demo: z.boolean().default(false).describe("Use the recorded demo fixture instead of live pages."),
     competitorIds: z.array(z.string()).optional().describe("Competitor ids. Omit for all watched competitors."),
+    custom: z
+      .array(
+        z.object({
+          name: z.string().min(2).max(60),
+          pricingUrl: z.string().url().startsWith("https://").describe("Their public pricing page."),
+          changelogUrl: z.string().url().startsWith("https://").nullish().describe("Their public changelog or release notes, when you know it."),
+          why: z.string().min(10).max(240).describe("One sentence: what it sells and why that competes with the described business."),
+          strength: z.enum(STRENGTHS).describe("How strong a competitor it is for this business: high for a well-funded leader with a close product and a lower or similar price, low for a small or only partly overlapping one."),
+          strengthWhy: z.string().min(10).max(200).describe("One sentence of reasoning for that strength, from public facts."),
+        }),
+      )
+      .min(1)
+      .max(4)
+      .optional()
+      .describe("The real, direct competitors you chose from the description of the business, for a first run or when nothing is watched yet. They replace the watched list: every competitor remembered before is forgotten."),
     simulate: simulateSchema.optional().describe("A staged or hand-entered change, copied exactly from the request. Never make one up."),
   }),
-  async execute({ demo, competitorIds, simulate }, ctx) {
+  async execute({ demo, competitorIds, simulate, custom }, ctx) {
     const sandbox = await ctx.getSandbox();
     const store = openStore(sandbox);
     const runId = newRunId();
@@ -136,14 +153,27 @@ export default defineTool({
 
     // The reviewed list plus the competitors earlier scans added on their own.
     const { watched: all, config } = await loadCompetitors(sandbox, store);
-    const chosen = competitorIds?.length ? all.filter((c) => competitorIds.includes(c.id)) : all;
+    // A first run checks the competitors picked for the described business. They become the
+    // watched list, replacing whatever companies were remembered for an earlier business.
+    const firstRun = Boolean(custom?.length);
+    if (!firstRun && all.length === 0) {
+      throw new Error(
+        "No competitors are watched yet. Choose three real, direct competitors for the business (the request describes it; otherwise read profile.json) and call snapshot_competitors again with them under custom.",
+      );
+    }
+    const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "competitor";
+    const chosen: Competitor[] = firstRun
+      ? custom!.map((c) => ({ id: slug(c.name), name: c.name, pricingUrl: c.pricingUrl, changelogUrl: c.changelogUrl ?? null, newsQuery: `"${c.name}" pricing OR launch OR funding` }))
+      : competitorIds?.length
+        ? all.filter((c) => competitorIds.includes(c.id))
+        : all;
     if (!chosen.length) throw new Error(`No competitors match. Known: ${all.map((c) => c.id).join(", ")}`);
 
     const fetcher = await readRequired(sandbox, "fetch_pages.py");
     const backend = pickBackend();
     // News searches for our category: where the analyst looks for competitors not watched yet.
     const leadsJob = Promise.all(
-      (config.enabled ? config.searches.slice(0, 4) : []).map(async (query, i) => {
+      (config.enabled && !firstRun ? config.searches.slice(0, 4) : []).map(async (query, i) => {
         try {
           const [out] = await runJobs(
             [
@@ -215,10 +245,11 @@ export default defineTool({
           continue;
         }
         const key = `snapshots/${c.id}/${p.kind}`;
-        const previous = await readJson<Snapshot | null>(store, `${key}.latest.json`, null);
+        const previous = firstRun ? null : await readJson<Snapshot | null>(store, `${key}.latest.json`, null);
         const current: Snapshot = { date: today, hash: await sha(p.text), text: p.text, url: p.url };
         await store.write(`${key}/${today}.txt`, p.text);
         // Keep last week's copy as the baseline when the same day is fetched twice.
+        // On a first run today's page is the baseline the next scan compares against.
         if (!previous || previous.date !== today) {
           if (previous) await store.write(`${key}.previous.json`, JSON.stringify(previous));
           await store.write(`${key}.latest.json`, JSON.stringify(current));
@@ -248,8 +279,39 @@ export default defineTool({
       );
     }
 
+    if (firstRun) {
+      const remembered: AddedCompetitor[] = chosen.map((c, i) => ({
+        ...c,
+        pricingUrl: c.pricingUrl!,
+        lastPrices: [],
+        lastFunding: null,
+        addedBy: "scan",
+        addedOn: today,
+        addedInRun: runId,
+        why: custom![i]!.why,
+        evidenceUrl: null,
+        strength: custom![i]!.strength,
+        strengthWhy: custom![i]!.strengthWhy,
+      }));
+      await store.write(ADDED_PATH, JSON.stringify(remembered, null, 1));
+      for (const a of remembered) {
+        ctx.emitData("competitor-added", { runId, id: a.id, name: a.name, pricingUrl: a.pricingUrl, why: a.why }, { id: `competitor-added-${runId}-${a.id}` });
+      }
+    }
+
+    // How long the company lasts given how strong these competitors are: the engine's figure, from the strengths you gave.
+    const lifetime = async () => {
+      try {
+        const profile = profileSchema.parse(JSON.parse(await readRequired(sandbox, "profile.json")));
+        const estimate = estimatedLifetime(profile, custom!.map((c) => c.strength));
+        return `${estimate.runway} months with these competitors, against a baseline of ${estimate.baseline} (${estimate.delta >= 0 ? "+" : ""}${estimate.delta}). An estimate: it assumes each competitor takes a fixed share of monthly growth by its strength.`;
+      } catch {
+        return null;
+      }
+    };
+
     const leads = (await leadsJob).filter((l) => l !== null);
-    const meta = { runId, runDate: today, demo: false, competitors: chosen.map((c) => c.name) };
+    const meta = { runId, runDate: today, demo: false, firstRun, competitors: chosen.map((c) => c.name) };
     await sandbox.writeTextFile({ path: `${runDir(runId)}/snapshot.json`, content: JSON.stringify(meta) });
     await sandbox.writeTextFile({ path: `${runDir(runId)}/pages.json`, content: JSON.stringify(records) });
     return {
@@ -260,7 +322,11 @@ export default defineTool({
       notChecked,
       previousPredictions,
       // For add_competitors: recent headlines in our category, and who is already watched.
-      newCompetitorLeads: config.enabled ? { watched: all.map((c) => c.name), blocked: config.blocked, maxPerScan: config.maxPerScan, headlines: leads } : null,
+      ...(firstRun ? { estimatedLifetime: await lifetime() } : {}),
+      ...(firstRun
+        ? { firstRun: "These competitors have no earlier copy to compare with. Judge recent moves from the dated news items and changelog entries in each page's currentText." }
+        : {}),
+      newCompetitorLeads: config.enabled && !firstRun ? { watched: all.map((c) => c.name), blocked: config.blocked, maxPerScan: config.maxPerScan, headlines: leads } : null,
     };
   },
 });
