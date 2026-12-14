@@ -3,12 +3,13 @@
 import { useActionState, useState } from "react";
 import { stageChange } from "./actions";
 
-type Kind = "price" | "launch" | "funding";
+type Kind = "described" | "price" | "launch" | "funding";
 
 export function StageForm({ competitors }: { competitors: { id: string; name: string; hasPricingPage: boolean }[] }) {
   const [state, action, pending] = useActionState(stageChange, null);
   const [mode, setMode] = useState<"invented" | "real-page">("invented");
-  const [type, setType] = useState<Kind>("price");
+  const [type, setType] = useState<Kind>("described");
+  const [description, setDescription] = useState("");
   // Controlled, so a rejected submit does not reset what was chosen or typed.
   const [competitorId, setCompetitorId] = useState(competitors[0]?.id ?? "");
   const [cut, setCut] = useState("30");
@@ -52,6 +53,7 @@ export function StageForm({ competitors }: { competitors: { id: string; name: st
         <label className="flex flex-col gap-1 text-sm font-medium">
           What changed
           <select name="type" value={type} onChange={(event) => setType(event.target.value as Kind)} className={input}>
+            <option value="described">Describe it in your own words</option>
             <option value="price">A price cut</option>
             <option value="launch">A feature launch</option>
             <option value="funding">A funding round</option>
@@ -59,6 +61,25 @@ export function StageForm({ competitors }: { competitors: { id: string; name: st
         </label>
       )}
 
+      {kind === "described" && (
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          What happened
+          <textarea
+            name="description"
+            required
+            minLength={10}
+            maxLength={300}
+            rows={3}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder="For example: they made their Pro plan free for teams under 10, or they were acquired by Salesforce, or they had a week-long outage."
+            className={input}
+          />
+          <span className="text-xs font-normal text-muted">
+            Plain words are fine, and it can be anything: a price change, a launch, a funding round, a partnership, an acquisition, an outage, a lawsuit. The analyst reads it like a news item and decides what it does to your growth, churn, margin and costs; the engine works out the runway from that.
+          </span>
+        </label>
+      )}
       {kind === "price" && (
         <label className="flex flex-col gap-1 text-sm font-medium">
           Price cut (%)

@@ -2855,6 +2855,90 @@
      }
     ]
    }
+  },
+  {
+   "item": {
+    "id": "other_event",
+    "trigger": "other_event",
+    "params": {
+     "growthChange": -0.01,
+     "churnChange": 0.005,
+     "marginChange": 0,
+     "monthlyCostChange": 0,
+     "months": 6
+    }
+   },
+   "result": {
+    "id": "other_event",
+    "trigger": "other_event",
+    "chainName": "Another kind of competitor move",
+    "label": "Another kind of competitor move",
+    "steps": [
+     "The analyst's estimate of this move, not a researched rule: growth \u22121 pt, churn +0.5 pts, margin +0 pts for 6 months",
+     "Monthly costs change by $0k",
+     "Monthly growth 8% \u2192 6.5%",
+     "Net burn at month 6 +$10k a month",
+     "Runway 13.5 \u2192 13.2 months"
+    ],
+    "runwayBefore": 13.5,
+    "runwayAfter": 13.2,
+    "runwayDelta": -0.3,
+    "runwayRange": [
+     13.2,
+     13.2
+    ],
+    "breakevenMonth": 31,
+    "cashShort": 3628721,
+    "cash": [
+     4200000,
+     3890000,
+     3577148,
+     3261605,
+     2943548,
+     2623174,
+     2300700,
+     1976363,
+     1652053,
+     1328292,
+     1005653,
+     684766,
+     366324,
+     51083,
+     -260126,
+     -566397,
+     -866736,
+     -1160062,
+     -1445191,
+     -1720836,
+     -1985591,
+     -2237927,
+     -2476178,
+     -2698532,
+     -2903017,
+     -3087492,
+     -3249627,
+     -3386895,
+     -3496548,
+     -3575606,
+     -3620834,
+     -3628721,
+     -3595463,
+     -3516931,
+     -3388651,
+     -3205774
+    ],
+    "growthBefore": 0.08,
+    "growthAfter": 0.065,
+    "params": {
+     "growthChange": -0.01,
+     "churnChange": 0.005,
+     "marginChange": 0.0,
+     "monthlyCostChange": 0.0,
+     "months": 6.0
+    },
+    "derived": {},
+    "assumptions": []
+   }
   }
  ]
 }

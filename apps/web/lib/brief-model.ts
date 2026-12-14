@@ -133,5 +133,5 @@ export function leastCash(options: readonly ResponseOption[]): string | null {
 
 /** In words, what a signal's type means for the headline. */
 export function changeWord(type: Brief["signals"][number]["type"]): string {
-  return type === "price" ? "price change" : type === "launch" ? "launch" : "funding round";
+  return type === "price" ? "price change" : type === "launch" ? "launch" : type === "funding" ? "funding round" : "move";
 }

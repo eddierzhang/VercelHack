@@ -63,7 +63,7 @@ def headline(data, by_id):
                 f"after this week's {combined['count']} changes together")
     worst, sig = min(hits, key=lambda h: h[0]["runwayDelta"])
     return (f"Runway {months(worst['runwayAfter'])} months ({delta(worst['runwayDelta'])}) "
-            f"after {sig['competitor']}'s {sig['type'].replace('_', ' ')}")
+            f"after {sig['competitor']}'s {'move' if sig['type'] == 'other' else sig['type'].replace('_', ' ')}")
 
 
 def build(data):

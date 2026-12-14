@@ -103,6 +103,7 @@ test("a staged change runs on your own numbers and publishes a brief marked as s
 
   await page.getByRole("link", { name: "Stage a change" }).click();
   await page.getByLabel("Competitor").selectOption({ label: "Fireflies.ai" });
+  await page.getByLabel("What changed").selectOption("price");
   await page.getByLabel("Price cut (%)").fill("0");
   await page.getByRole("button", { name: "Run with this change" }).click();
   await expect(page.locator("#stage-error")).toContainText("between 1 and 90");

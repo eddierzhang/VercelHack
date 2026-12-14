@@ -8,14 +8,17 @@ import { openStore } from "../lib/store";
 import { readRequired, runDir } from "../lib/workspace";
 
 const chainInput = {
-  trigger: z.string().describe("A trigger from chains.json: price_cut, feature_launch, funding, model_price_drop, frontier_lab."),
-  params: z.record(z.string(), z.number()).default({}).describe("Chain params, e.g. { cut: 0.3 } for a 30% price cut."),
+  trigger: z.string().describe("A trigger from chains.json: price_cut, feature_launch, funding, model_price_drop, frontier_lab, or other_event for a move none of those fit."),
+  params: z
+    .record(z.string(), z.number())
+    .default({})
+    .describe("Chain params, e.g. { cut: 0.3 } for a 30% price cut. For other_event: growthChange, churnChange, marginChange (fractions), monthlyCostChange (dollars) and months; give only the ones the move affects."),
 };
 
 const signal = z.object({
   id: z.string().describe("Short unique id, e.g. 'scribely-pro-price'."),
   competitor: z.string(),
-  type: z.enum(["price", "launch", "funding"]),
+  type: z.enum(["price", "launch", "funding", "other"]).describe("other: a move that is not a price change, a launch or a funding round."),
   change: z.string().describe("One line: what changed, with before and after."),
   date: z.string().describe("When it was seen or announced (YYYY-MM-DD)."),
   sourceUrl: z.string(),
@@ -66,6 +69,15 @@ export default defineTool({
       readRequired(sandbox, "chains.json"),
       readRequired(sandbox, `${dir}/snapshot.json`),
     ]);
+    // An other_event is the analyst's own estimate, so it is kept within plausible bounds.
+    const LIMITS: Record<string, [number, number]> = { growthChange: [-0.05, 0.05], churnChange: [-0.03, 0.03], marginChange: [-0.15, 0.15], monthlyCostChange: [-500_000, 500_000], months: [1, 24] };
+    for (const x of [...signals, ...predictions]) {
+      if (x.trigger !== "other_event") continue;
+      for (const [name, value] of Object.entries(x.params)) {
+        const limit = LIMITS[name];
+        if (limit) x.params[name] = Math.min(limit[1], Math.max(limit[0], value));
+      }
+    }
     const items = [...signals, ...predictions].map((x) => ({ id: x.id, trigger: x.trigger, params: x.params }));
     const ids = new Set(items.map((i) => i.id));
     if (ids.size !== items.length) throw new Error("Signal and prediction ids must be unique.");

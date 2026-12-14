@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import * as f from "@/lib/format";
 
-export type HistorySignal = { runId: string; id: string; competitor: string; type: "price" | "launch" | "funding"; change: string; date: string; runwayDelta: number | null };
+export type HistorySignal = { runId: string; id: string; competitor: string; type: "price" | "launch" | "funding" | "other"; change: string; date: string; runwayDelta: number | null };
 
-const TYPES = { price: "Price", launch: "Launch", funding: "Funding" } as const;
+const TYPES = { price: "Price", launch: "Launch", funding: "Funding", other: "Other move" } as const;
 
 /** Every change from every published brief, newest first, with filters. */
 export function SignalTable({ signals }: { signals: HistorySignal[] }) {
