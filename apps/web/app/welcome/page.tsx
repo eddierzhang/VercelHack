@@ -42,6 +42,9 @@ export default function WelcomePage() {
             <Link href="/briefs/sample" className="rounded-lg border border-border bg-background px-5 py-2.5 font-medium">
               See a sample brief
             </Link>
+            <Link href="/" className="rounded-lg border border-border bg-background px-5 py-2.5 font-medium">
+              Open the app
+            </Link>
           </div>
           <p className="mt-2 text-sm text-muted">
             The live demo is for a sample business: Notewell, a fictional AI note-taking startup, not your company. It runs the
