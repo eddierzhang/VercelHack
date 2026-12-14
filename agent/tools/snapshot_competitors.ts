@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import type { PageRecord } from "../../packages/engine/brief.ts";
 import { inventPage, raisePrices, simulateSchema } from "../../packages/engine/simulate.ts";
-import { loadCompetitors, type Competitor } from "../lib/competitors";
+import { ADDED_PATH, loadCompetitors, type AddedCompetitor, type Competitor } from "../lib/competitors";
 import { describeBackend, pickBackend, runJobs } from "../lib/fanout";
 import { openStore, readJson } from "../lib/store";
 import { newRunId, readRequired, runDir } from "../lib/workspace";
@@ -35,12 +35,13 @@ export default defineTool({
           name: z.string().min(2).max(60),
           pricingUrl: z.string().url().startsWith("https://").describe("Their public pricing page."),
           changelogUrl: z.string().url().startsWith("https://").nullish().describe("Their public changelog or release notes, when you know it."),
+          why: z.string().min(10).max(240).describe("One sentence: what it sells and why that competes with the described business."),
         }),
       )
       .min(1)
       .max(4)
       .optional()
-      .describe("Only for a first run on a newly described business: the real, direct competitors you chose from its description. They are checked instead of the watched list."),
+      .describe("The real, direct competitors you chose from the description of the business, for a first run or when nothing is watched yet. They replace the watched list: every competitor remembered before is forgotten."),
     simulate: simulateSchema.optional().describe("A staged change for a demonstration, copied exactly from the request. Never make one up."),
   }),
   async execute({ demo, competitorIds, simulate, custom }, ctx) {
@@ -142,9 +143,14 @@ export default defineTool({
 
     // The reviewed list plus the competitors earlier scans added on their own.
     const { watched: all, config } = await loadCompetitors(sandbox, store);
-    // A first run on a newly described business checks the competitors picked for it, and leaves
-    // the watched list, its saved page copies and the weekly record alone.
+    // A first run checks the competitors picked for the described business. They become the
+    // watched list, replacing whatever companies were remembered for an earlier business.
     const firstRun = Boolean(custom?.length);
+    if (!firstRun && all.length === 0) {
+      throw new Error(
+        "No competitors are watched yet. Choose three real, direct competitors for the business (the request describes it; otherwise read profile.json) and call snapshot_competitors again with them under custom.",
+      );
+    }
     const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "competitor";
     const chosen: Competitor[] = firstRun
       ? custom!.map((c) => ({ id: slug(c.name), name: c.name, pricingUrl: c.pricingUrl, changelogUrl: c.changelogUrl ?? null, newsQuery: `"${c.name}" pricing OR launch OR funding` }))
@@ -231,9 +237,10 @@ export default defineTool({
         const key = `snapshots/${c.id}/${p.kind}`;
         const previous = firstRun ? null : await readJson<Snapshot | null>(store, `${key}.latest.json`, null);
         const current: Snapshot = { date: today, hash: await sha(p.text), text: p.text, url: p.url };
-        if (!firstRun) await store.write(`${key}/${today}.txt`, p.text);
+        await store.write(`${key}/${today}.txt`, p.text);
         // Keep last week's copy as the baseline when the same day is fetched twice.
-        if (!firstRun && (!previous || previous.date !== today)) {
+        // On a first run today's page is the baseline the next scan compares against.
+        if (!previous || previous.date !== today) {
           if (previous) await store.write(`${key}.previous.json`, JSON.stringify(previous));
           await store.write(`${key}.latest.json`, JSON.stringify(current));
         }
@@ -260,6 +267,24 @@ export default defineTool({
         "done",
         `${changedPages} of ${out.pages.length} pages changed` + (failedPages ? `, ${failedPages} not fetched` : ""),
       );
+    }
+
+    if (firstRun) {
+      const remembered: AddedCompetitor[] = chosen.map((c, i) => ({
+        ...c,
+        pricingUrl: c.pricingUrl!,
+        lastPrices: [],
+        lastFunding: null,
+        addedBy: "scan",
+        addedOn: today,
+        addedInRun: runId,
+        why: custom![i]!.why,
+        evidenceUrl: null,
+      }));
+      await store.write(ADDED_PATH, JSON.stringify(remembered, null, 1));
+      for (const a of remembered) {
+        ctx.emitData("competitor-added", { runId, id: a.id, name: a.name, pricingUrl: a.pricingUrl, why: a.why }, { id: `competitor-added-${runId}-${a.id}` });
+      }
     }
 
     const leads = (await leadsJob).filter((l) => l !== null);

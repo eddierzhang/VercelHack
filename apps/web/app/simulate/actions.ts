@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { simulateSchema } from "@engine/simulate";
 import { eveClient } from "@/lib/eve";
 import { numbersNote, simulatedRunMessage } from "@/lib/run-message";
+import { loadAddedCompetitors } from "@/lib/store";
 import { competitors } from "@/lib/workspace";
 
 export type StageState = { error: string } | null;
@@ -32,7 +33,7 @@ export async function stageChange(_: StageState, formData: FormData): Promise<St
     };
     return { error: reason[field] ?? "Choose a competitor and a kind of change." };
   }
-  const competitor = competitors.find((c) => c.id === parsed.data.competitorId);
+  const competitor = [...competitors, ...(await loadAddedCompetitors())].find((c) => c.id === parsed.data.competitorId);
   if (!competitor) return { error: "Choose a competitor from your watchlist." };
   if (mode === "real-page" && !competitor.pricingUrl) return { error: `${competitor.name} has no pricing page on the watchlist; invent the change instead.` };
 

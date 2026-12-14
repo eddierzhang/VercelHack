@@ -89,6 +89,8 @@ test("your own numbers can be entered, and the site's runway follows them", asyn
 });
 
 test("a staged change runs on your own numbers and publishes a brief marked as simulated", async ({ page }) => {
+  // Staging needs a competitor the agent has already chosen, which is kept in the Blob store; there is none on a developer's machine.
+  test.skip(!process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN, "needs a stored watchlist");
   await openApp(page);
   await page.goto("/company");
   await page.getByLabel("Company name").fill("Acme AI");

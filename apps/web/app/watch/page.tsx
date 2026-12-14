@@ -25,6 +25,12 @@ export default function WatchPage() {
       </div>
 
       <Section id="competitors" title="Your competitors">
+        {competitors.length === 0 && (
+          <p className="text-sm text-muted">
+            None are built in. The agent chooses your competitors from the description of your business; they are listed under the
+            competitors it added, below. <a className="underline underline-offset-4" href="/start">Describe your business</a> to choose them again.
+          </p>
+        )}
         <div className="grid gap-3 sm:grid-cols-2">
           {competitors.map((c) => (
             <Card key={c.id} title={c.name} propose={issueUrl("droid:add-competitor", `Change competitor: ${c.name}`, `Competitor: ${c.name} (\`${c.id}\`)\n\nWhat should change (URLs watched, plans, or remove it):\n\n`)}>
