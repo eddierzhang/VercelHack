@@ -24,10 +24,10 @@ export function StartForm({ example }: { example: Profile }) {
           maxLength={300}
           rows={3}
           defaultValue={state?.typed.description ?? ""}
-          placeholder="For example: AI meeting notes for sales teams, sold per seat."
+          placeholder="For example: AI contract review for small law firms, sold per seat."
           className={input}
         />
-        <span className="text-xs font-normal text-muted">A sentence or two: what you sell, and to whom.</span>
+        <span className="text-xs font-normal text-muted">A sentence or two: what you sell, and to whom. Your competitors are chosen from this.</span>
       </label>
       <fieldset className="flex flex-col gap-3">
         <legend className="text-sm font-medium">Your numbers</legend>
@@ -53,7 +53,7 @@ export function StartForm({ example }: { example: Profile }) {
       </fieldset>
       {state?.error && <p id="start-error" role="alert" className="text-sm text-neg">{state.error}</p>}
       <button type="submit" disabled={pending} className="cursor-pointer self-start rounded-lg bg-foreground px-5 py-2.5 font-medium text-background disabled:opacity-60">
-        {pending ? "Starting…" : "Start the demo"}
+        {pending ? "Starting…" : "Find my competitors"}
       </button>
     </form>
   );

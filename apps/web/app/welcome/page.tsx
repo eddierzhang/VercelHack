@@ -45,7 +45,7 @@ export default function WelcomePage() {
             </Link>
           </div>
           <p className="mt-2 text-sm text-muted">
-            The sample brief opens straight away. The live demo asks about your business first, then runs the real agent on it; that takes about a minute.
+            The sample brief opens straight away. The live demo asks about your business first, then the real agent finds your competitors and checks them; that takes a minute or two.
           </p>
         </div>
 

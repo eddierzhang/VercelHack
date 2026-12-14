@@ -84,7 +84,8 @@ export default defineTool({
 
     const analysis = { meta: JSON.parse(snapshotMeta), baselineRunway, baseline, signals, predictions, dismissed, results };
     await sandbox.writeTextFile({ path: `${dir}/analysis.json`, content: JSON.stringify(analysis) });
-    if (!analysis.meta.demo) {
+    // A demo or a first run on a visitor's business is not part of the weekly record.
+    if (!analysis.meta.demo && !analysis.meta.firstRun) {
       const store = openStore(sandbox);
       await store.write(`signals/${analysis.meta.runDate}.json`, JSON.stringify(signals));
       // Every live scan passes through here, including one that finds nothing and publishes no

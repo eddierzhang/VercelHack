@@ -14,7 +14,8 @@ const starting = new Map<string, Promise<Result>>();
 export function Starter() {
   const router = useRouter();
   const params = useSearchParams();
-  const kind = params.get("kind") === "sample" ? "sample" : "live";
+  const asked = params.get("kind");
+  const kind = asked === "sample" || asked === "first" ? asked : "live";
   const token = params.get("t") ?? "";
   const [problem, setProblem] = useState<"" | "reloaded" | string>("");
 
@@ -78,9 +79,9 @@ export function Starter() {
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <p className="text-xs font-medium tracking-wide text-muted uppercase">{kind === "sample" ? "Sample run" : "This week's run"}</p>
+        <p className="text-xs font-medium tracking-wide text-muted uppercase">{kind === "sample" ? "Sample run" : kind === "first" ? "Your first run" : "This week's run"}</p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight" data-testid="run-starting">Starting your run…</h1>
-        <p className="mt-1 text-sm text-muted">Waking the analyst. The steps appear here as soon as it is ready, usually within a few seconds.</p>
+        <p className="mt-1 text-sm text-muted">{kind === "first" ? "Waking the analyst. It will pick your competitors from your description, then check their pages and recent news." : "Waking the analyst. The steps appear here as soon as it is ready, usually within a few seconds."}</p>
       </header>
       <RunSkeleton />
     </div>

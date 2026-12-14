@@ -7,8 +7,9 @@ import { currentProfile } from "./profile";
 /** When numbers were entered in "Your numbers", tell the agent to use them for this run. */
 export async function numbersNote(): Promise<string> {
   const { profile, custom } = await currentProfile();
+  const about = custom && profile.description ? `\n\nThe business: ${profile.name}. ${profile.description}` : "";
   return custom
-    ? `\n\nUse these company numbers for this run. Call set_profile with exactly these values before anything else:\n${JSON.stringify(profile)}`
+    ? `${about}\n\nUse these company numbers for this run. Call set_profile with exactly these values before anything else:\n${JSON.stringify(profile)}`
     : "";
 }
 

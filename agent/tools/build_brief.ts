@@ -46,7 +46,7 @@ export default defineTool({
       madeOn: analysis.meta.runDate,
       status: "open",
     }));
-    if (!analysis.meta.demo) await store.write("predictions.json", JSON.stringify([...updated, ...fresh]));
+    if (!analysis.meta.demo && !analysis.meta.firstRun) await store.write("predictions.json", JSON.stringify([...updated, ...fresh]));
 
     // Last week's published headline, for "since last week". Sample runs are not compared.
     const index = briefIndexSchema.safeParse(await readJson<unknown>(store, "briefs/index.json", []));
@@ -66,7 +66,7 @@ export default defineTool({
       predictions: analysis.predictions,
       dismissed: analysis.dismissed ?? [],
       pages: pagesText ? (JSON.parse(pagesText) as PageRecord[]) : [],
-      previous: last && !analysis.meta.demo ? { runId: last.runId, runDate: last.runDate, runway: last.runway } : null,
+      previous: last && !analysis.meta.demo && !analysis.meta.firstRun ? { runId: last.runId, runDate: last.runDate, runway: last.runway } : null,
       scorecard: updated,
       question,
     });
@@ -99,7 +99,7 @@ export default defineTool({
       combined: headline.combined ? `${headline.combined.count} changes together: ${headline.combined.runwayBefore} → ${headline.combined.runwayAfter} months (${headline.combined.runwayDelta >= 0 ? "+" : ""}${headline.combined.runwayDelta})` : null,
       changes: brief.signals.length,
       notChecked: brief.notChecked.length,
-      predictionsSaved: analysis.meta.demo ? 0 : fresh.length,
+      predictionsSaved: analysis.meta.demo || analysis.meta.firstRun ? 0 : fresh.length,
     };
   },
 });

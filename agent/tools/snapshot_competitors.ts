@@ -29,9 +29,21 @@ export default defineTool({
   inputSchema: z.object({
     demo: z.boolean().default(false).describe("Use the recorded demo fixture instead of live pages."),
     competitorIds: z.array(z.string()).optional().describe("Competitor ids. Omit for all watched competitors."),
+    custom: z
+      .array(
+        z.object({
+          name: z.string().min(2).max(60),
+          pricingUrl: z.string().url().startsWith("https://").describe("Their public pricing page."),
+          changelogUrl: z.string().url().startsWith("https://").nullish().describe("Their public changelog or release notes, when you know it."),
+        }),
+      )
+      .min(1)
+      .max(4)
+      .optional()
+      .describe("Only for a first run on a newly described business: the real, direct competitors you chose from its description. They are checked instead of the watched list."),
     simulate: simulateSchema.optional().describe("A staged change for a demonstration, copied exactly from the request. Never make one up."),
   }),
-  async execute({ demo, competitorIds, simulate }, ctx) {
+  async execute({ demo, competitorIds, simulate, custom }, ctx) {
     const sandbox = await ctx.getSandbox();
     const store = openStore(sandbox);
     const runId = newRunId();
@@ -130,14 +142,22 @@ export default defineTool({
 
     // The reviewed list plus the competitors earlier scans added on their own.
     const { watched: all, config } = await loadCompetitors(sandbox, store);
-    const chosen = competitorIds?.length ? all.filter((c) => competitorIds.includes(c.id)) : all;
+    // A first run on a newly described business checks the competitors picked for it, and leaves
+    // the watched list, its saved page copies and the weekly record alone.
+    const firstRun = Boolean(custom?.length);
+    const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "competitor";
+    const chosen: Competitor[] = firstRun
+      ? custom!.map((c) => ({ id: slug(c.name), name: c.name, pricingUrl: c.pricingUrl, changelogUrl: c.changelogUrl ?? null, newsQuery: `"${c.name}" pricing OR launch OR funding` }))
+      : competitorIds?.length
+        ? all.filter((c) => competitorIds.includes(c.id))
+        : all;
     if (!chosen.length) throw new Error(`No competitors match. Known: ${all.map((c) => c.id).join(", ")}`);
 
     const fetcher = await readRequired(sandbox, "fetch_pages.py");
     const backend = pickBackend();
     // News searches for our category: where the analyst looks for competitors not watched yet.
     const leadsJob = Promise.all(
-      (config.enabled ? config.searches.slice(0, 4) : []).map(async (query, i) => {
+      (config.enabled && !firstRun ? config.searches.slice(0, 4) : []).map(async (query, i) => {
         try {
           const [out] = await runJobs(
             [
@@ -209,11 +229,11 @@ export default defineTool({
           continue;
         }
         const key = `snapshots/${c.id}/${p.kind}`;
-        const previous = await readJson<Snapshot | null>(store, `${key}.latest.json`, null);
+        const previous = firstRun ? null : await readJson<Snapshot | null>(store, `${key}.latest.json`, null);
         const current: Snapshot = { date: today, hash: await sha(p.text), text: p.text, url: p.url };
-        await store.write(`${key}/${today}.txt`, p.text);
+        if (!firstRun) await store.write(`${key}/${today}.txt`, p.text);
         // Keep last week's copy as the baseline when the same day is fetched twice.
-        if (!previous || previous.date !== today) {
+        if (!firstRun && (!previous || previous.date !== today)) {
           if (previous) await store.write(`${key}.previous.json`, JSON.stringify(previous));
           await store.write(`${key}.latest.json`, JSON.stringify(current));
         }
@@ -243,7 +263,7 @@ export default defineTool({
     }
 
     const leads = (await leadsJob).filter((l) => l !== null);
-    const meta = { runId, runDate: today, demo: false, competitors: chosen.map((c) => c.name) };
+    const meta = { runId, runDate: today, demo: false, firstRun, competitors: chosen.map((c) => c.name) };
     await sandbox.writeTextFile({ path: `${runDir(runId)}/snapshot.json`, content: JSON.stringify(meta) });
     await sandbox.writeTextFile({ path: `${runDir(runId)}/pages.json`, content: JSON.stringify(records) });
     return {
@@ -254,7 +274,10 @@ export default defineTool({
       notChecked,
       previousPredictions,
       // For add_competitors: recent headlines in our category, and who is already watched.
-      newCompetitorLeads: config.enabled ? { watched: all.map((c) => c.name), blocked: config.blocked, maxPerScan: config.maxPerScan, headlines: leads } : null,
+      ...(firstRun
+        ? { firstRun: "These competitors have no earlier copy to compare with. Judge recent moves from the dated news items and changelog entries in each page's currentText." }
+        : {}),
+      newCompetitorLeads: config.enabled && !firstRun ? { watched: all.map((c) => c.name), blocked: config.blocked, maxPerScan: config.maxPerScan, headlines: leads } : null,
     };
   },
 });

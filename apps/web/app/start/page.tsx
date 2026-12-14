@@ -13,8 +13,8 @@ export default function StartPage() {
         <p className="text-sm font-medium tracking-wide text-accent uppercase">Before the demo</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">Tell us about your business</h1>
         <p className="mt-2 text-muted">
-          The demo shows what a competitor&apos;s price cut does to your runway, so it needs your business to work on. Your details stay
-          in this browser and are sent only to the agent that runs your demo.
+          The agent picks your real competitors from your description, checks their pricing pages and recent news, and works out what
+          their moves do to your runway. Your details stay in this browser and are sent only to the agent that runs it.
         </p>
       </div>
       <StartForm example={example} />

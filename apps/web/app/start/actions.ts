@@ -8,7 +8,7 @@ import { newRunHref } from "@/lib/start-run";
 
 export type StartState = { error: string; typed: Record<string, string> } | null;
 
-/** Saves the visitor's business details, then starts the demo on them. */
+/** Saves the visitor's business details, then starts a first run on real competitors chosen from them. */
 export async function beginDemo(_: StartState, formData: FormData): Promise<StartState> {
   const typed = Object.fromEntries([...formData.entries()].filter(([key, value]) => !key.startsWith("$") && typeof value === "string")) as Record<string, string>;
   const fail = (error: string): StartState => ({ error, typed });
@@ -23,5 +23,5 @@ export async function beginDemo(_: StartState, formData: FormData): Promise<Star
     path: "/",
     maxAge: 60 * 60 * 24 * 365,
   });
-  redirect(newRunHref("sample"));
+  redirect(newRunHref("first"));
 }

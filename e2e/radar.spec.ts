@@ -37,12 +37,12 @@ test("a sample run can be started, publishes on its own and opens, and a slider 
   await page.getByRole("button", { name: "Run the live demo" }).first().click();
   // The demo asks for the visitor's business before it starts.
   await expect(page).toHaveURL(/\/start$/, { timeout: 30_000 });
-  await page.getByRole("button", { name: "Start the demo" }).click();
+  await page.getByRole("button", { name: "Find my competitors" }).click();
   await expect(page).toHaveURL(/\/start$/); // nothing entered: the browser keeps the visitor on the form
   await page.getByLabel("Company name").fill("Acme AI");
   await page.getByLabel("What does your business do?").fill("AI contract review for small law firms, sold per seat.");
   await page.getByLabel(/Cash in the bank/).fill("600000");
-  await page.getByRole("button", { name: "Start the demo" }).click();
+  await page.getByRole("button", { name: "Find my competitors" }).click();
   await expect(page).toHaveURL(/\/runs\//, { timeout: 60_000 });
 
   const open = page.getByRole("link", { name: "Open your brief" });
