@@ -34,7 +34,7 @@ test("a sample run can be started, publishes on its own and opens, and a slider 
   // The demo is started from the landing page; Home offers only the real run.
   await expect(page.getByRole("button", { name: "Run the demo" })).toHaveCount(0);
   await page.goto("/welcome");
-  await page.getByRole("link", { name: "Run the live demo" }).first().click();
+  await page.getByRole("button", { name: "Run the live demo" }).first().click();
   await expect(page).toHaveURL(/\/runs\//, { timeout: 60_000 });
 
   const open = page.getByRole("link", { name: "Open your brief" });

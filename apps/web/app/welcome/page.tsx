@@ -6,6 +6,7 @@ import { briefSchema } from "@engine/schemas";
 import { SampleBadge } from "../_components/ui/badges";
 import { BuiltWithCards } from "../_components/ui/built-with";
 import { HeroRunway } from "../_components/ui/hero";
+import { FreshStart } from "./fresh-start";
 import * as f from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -36,9 +37,9 @@ export default function WelcomePage() {
             step by step, how many months of cash that costs you.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/runs/new?kind=sample" className="rounded-lg bg-foreground px-5 py-2.5 font-medium text-background">
+            <FreshStart to="demo" className="rounded-lg bg-foreground px-5 py-2.5 font-medium text-background">
               Run the live demo
-            </Link>
+            </FreshStart>
             <Link href="/briefs/sample" className="rounded-lg border border-border bg-background px-5 py-2.5 font-medium">
               See a sample brief
             </Link>
@@ -104,8 +105,8 @@ export default function WelcomePage() {
           The demo watches a fictional competitor cut its price, and ends on a brief you can drag, hover and question.
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
-          <Link href="/runs/new?kind=sample" className="rounded-lg bg-foreground px-5 py-2.5 font-medium text-background">Run the live demo</Link>
-          <Link href="/" className="rounded-lg border border-border px-5 py-2.5 font-medium">Open the app</Link>
+          <FreshStart to="demo" className="rounded-lg bg-foreground px-5 py-2.5 font-medium text-background">Run the live demo</FreshStart>
+          <FreshStart to="app" className="rounded-lg border border-border px-5 py-2.5 font-medium">Open the app</FreshStart>
         </div>
       </section>
     </main>

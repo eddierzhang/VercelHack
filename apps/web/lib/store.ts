@@ -105,3 +105,41 @@ export async function loadPredictions(): Promise<StoredPrediction[]> {
     return [];
   }
 }
+
+/**
+ * A fresh start: everything the radar remembers (published briefs and History, competitors that
+ * scans added, predictions, recorded signals, the last-scan marker) is moved out of the way, so
+ * the next visitor starts from nothing. Nothing is destroyed: each file is first copied under
+ * radar-archive/<time>/. Page snapshots stay, because without last week's copy of a page the
+ * next live scan has nothing to compare with and reports no changes.
+ */
+export async function resetMemory(): Promise<{ archived: number; to: string | null }> {
+  if (!hasStore()) return { archived: 0, to: null };
+  const { copy, del, list } = await import("@vercel/blob");
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15);
+  const to = `radar-archive/${stamp}/`;
+  const paths: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix: "radar/", cursor, limit: 1000 });
+    for (const blob of page.blobs) if (!blob.pathname.startsWith("radar/snapshots/")) paths.push(blob.pathname);
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+  let archived = 0;
+  for (let i = 0; i < paths.length; i += 10) {
+    const batch = paths.slice(i, i + 10);
+    // A file is deleted only after its copy succeeded.
+    const done = await Promise.all(
+      batch.map((path) =>
+        copy(path, to + path.slice("radar/".length), { access: "private", addRandomSuffix: false, allowOverwrite: true }).then(
+          () => path,
+          (error) => (console.error("resetMemory: could not archive", path, error), null),
+        ),
+      ),
+    );
+    const copied = done.filter((path): path is string => path !== null);
+    if (copied.length) await del(copied);
+    archived += copied.length;
+  }
+  return { archived, to: archived ? to : null };
+}
