@@ -44,7 +44,8 @@ export default function WelcomePage() {
             </Link>
           </div>
           <p className="mt-2 text-sm text-muted">
-            The sample brief opens straight away. The live demo runs the real agent, and takes about a minute.
+            The live demo is for a sample business: Notewell, a fictional AI note-taking startup, not your company. It runs the
+            real agent on Notewell&apos;s numbers and takes about a minute. The sample brief opens straight away.
           </p>
         </div>
 
@@ -101,7 +102,8 @@ export default function WelcomePage() {
       <section className="rounded-2xl border border-border bg-background p-6 text-center shadow-sm">
         <h2 className="text-xl font-bold tracking-tight">See it run</h2>
         <p className="mx-auto mt-1 max-w-xl text-sm text-muted">
-          The demo watches a fictional competitor cut its price, and ends on a brief you can drag, hover and question.
+          The demo is for a sample business: Notewell, a fictional AI note-taking startup. It watches a fictional competitor cut
+          its price, and ends on a brief you can drag, hover and question.
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
           <Link href="/runs/new?kind=sample" className="rounded-lg bg-foreground px-5 py-2.5 font-medium text-background">Run the live demo</Link>
