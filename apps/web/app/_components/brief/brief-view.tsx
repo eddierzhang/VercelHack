@@ -230,9 +230,9 @@ export function BriefView({ brief, status, downloadHref, permalink, library, can
         </div>
         <CashChart
           baseline={brief.baseline.cash}
-          current={worst?.result.cash ?? brief.baseline.cash}
+          current={combined?.cash ?? worst?.result.cash ?? brief.baseline.cash}
           baselineRunway={brief.baselineRunway}
-          currentRunway={worst?.result.runwayAfter ?? brief.baselineRunway}
+          currentRunway={headlineRunway}
         />
       </header>
 

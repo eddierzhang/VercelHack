@@ -97,12 +97,14 @@ export function RunView({ sessionId }: { sessionId: string }) {
           {headline?.worst && (
             <div className="mb-3">
               <p className="mb-2 text-sm font-medium text-muted">
-                Your runway after {headline.worst.signal.competitor}&apos;s {changeWord(headline.worst.signal.type)}
+                {headline.combined
+                  ? `Your runway after this week's ${headline.combined.count} changes together`
+                  : `Your runway after ${headline.worst.signal.competitor}'s ${changeWord(headline.worst.signal.type)}`}
               </p>
               <HeroRunway
-                value={headline.worst.result.runwayAfter}
-                range={headline.worst.result.runwayRange}
-                delta={headline.worst.result.runwayDelta}
+                value={headline.combined?.runwayAfter ?? headline.worst.result.runwayAfter}
+                range={headline.combined ? undefined : headline.worst.result.runwayRange}
+                delta={headline.combined?.runwayDelta ?? headline.worst.result.runwayDelta}
                 compared="from your baseline"
               />
             </div>
