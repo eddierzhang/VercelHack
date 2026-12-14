@@ -10,8 +10,39 @@ const RUN_ID = /^[0-9]{8}-[0-9]{6}$/;
 
 export const hasStore = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 
+// One check per server instance; the marker file makes it one reset per deployment.
+let deploymentChecked: Promise<void> | null = null;
+
+/**
+ * Each new production deployment starts with an empty History: the first request a deployment
+ * serves archives and clears what earlier deployments saved (see resetMemory). A marker file
+ * named after the deployment, which can be created only once, keeps every later request and
+ * every other server instance from doing it again. Preview deployments never reset.
+ */
+function freshDeployment(): Promise<void> {
+  const id = process.env.VERCEL_DEPLOYMENT_ID;
+  if (!id || process.env.VERCEL_ENV !== "production" || !hasStore()) return Promise.resolve();
+  deploymentChecked ??= (async () => {
+    try {
+      const { put } = await import("@vercel/blob");
+      // Fails when the marker exists: this deployment has already been reset.
+      await put(`radar-meta/deployed-${id}`, new Date().toISOString(), { access: "private", addRandomSuffix: false, allowOverwrite: false });
+    } catch {
+      return;
+    }
+    try {
+      const { archived, to } = await resetMemory();
+      console.log(`New deployment ${id}: archived ${archived} stored files${to ? ` to ${to}` : ""}`);
+    } catch (error) {
+      console.error("New deployment: clearing stored memory failed", error);
+    }
+  })();
+  return deploymentChecked;
+}
+
 async function readText(path: string): Promise<string | null> {
   if (!hasStore()) return null;
+  await freshDeployment();
   const { get } = await import("@vercel/blob");
   const found = await get(`radar/${path}`, { access: "private", useCache: false }).catch(() => null);
   return found ? await new Response(found.stream).text() : null;
