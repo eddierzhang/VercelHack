@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { briefSchema } from "@engine/schemas";
 import { headlineOf } from "@engine/brief";
-import { startRun } from "@/app/actions";
+import { useRouter } from "next/navigation";
+import { newRunHref } from "@/lib/start-run";
 import { SampleBadge } from "../ui/badges";
 import { Section, SectionBoundary } from "../ui/section";
 import { useRun } from "./use-run";
@@ -21,8 +22,8 @@ const STATUS: Record<StepStatus, { icon: string; word: string; tone: string }> =
 
 export function RunView({ sessionId }: { sessionId: string }) {
   const { agent, state, loading } = useRun(sessionId);
+  const router = useRouter();
   const [restarting, startRestart] = useTransition();
-  const [restartError, setRestartError] = useState("");
   const briefHref = state.published?.stored && state.runId ? `/briefs/${state.runId}` : `/runs/${encodeURIComponent(sessionId)}/brief`;
   const draft = briefSchema.safeParse(state.brief);
   const headline = draft.success ? headlineOf(draft.data) : null;
@@ -52,12 +53,7 @@ export function RunView({ sessionId }: { sessionId: string }) {
       type="button"
       disabled={restarting}
       className="cursor-pointer rounded-lg border border-border px-3 py-1.5 text-sm font-medium disabled:opacity-60"
-      onClick={() =>
-        startRestart(async () => {
-          const result = await startRun(state.sample ? "sample" : "live");
-          if (result?.error) setRestartError(result.error);
-        })
-      }
+      onClick={() => startRestart(() => router.push(newRunHref(state.sample ? "sample" : "live")))}
     >
       {restarting ? "Starting…" : "Run again"}
     </button>
@@ -113,7 +109,6 @@ export function RunView({ sessionId }: { sessionId: string }) {
           <p className="font-medium">{state.error}</p>
           <p className="mt-1 text-sm">{state.published ? "The brief was published before the run stopped." : "Nothing was published."} Your earlier briefs are unchanged.</p>
           <div className="mt-2">{runAgain}</div>
-          {restartError && <p className="mt-2 text-sm text-neg">{restartError}</p>}
         </div>
       )}
       {agent.error && state.started && !state.finished && (

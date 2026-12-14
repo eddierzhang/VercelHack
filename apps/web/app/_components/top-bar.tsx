@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { startRunFromForm } from "@/app/actions";
 import { isSignedIn } from "@/lib/auth";
 import * as f from "@/lib/format";
 import { loadIndex } from "@/lib/store";
 import { currentProfile } from "@/lib/profile";
 import { ActiveRunBadge } from "./active-run";
+import { RunNowButton } from "./run-now-button";
 import { SampleBadge } from "./ui/badges";
 import { Term } from "./ui/trace";
 
@@ -42,10 +42,7 @@ export async function TopBar() {
       </nav>
       <span className="flex-1" />
       <ActiveRunBadge />
-      <form action={startRunFromForm}>
-        <input type="hidden" name="kind" value="live" />
-        <button type="submit" className="cursor-pointer rounded-lg bg-foreground px-3 py-1 text-sm font-medium text-background">Run now</button>
-      </form>
+      <RunNowButton />
     </Bar>
   );
 }
